@@ -68,12 +68,12 @@ class CraftDocument:
         for node in self.nodes:
             for key in ('attN','srfN'):
                 for v in node.values(key):
-                    target=v.text.split(',')[-1].strip()
-                    if target not in known|{'None','-1',''}:issues.append('Craft has a missing attachment reference.')
+                    fields=v.text.split(',');target=fields[1].strip() if len(fields)>1 else ''
+                    if target not in known|{'None','-1',''} and not any(target.startswith(k+'_') for k in known):issues.append('Craft has a missing attachment reference.')
             for v in node.values('sym'):
-                if v.text not in known:issues.append('Craft has a missing symmetry reference.')
+                if v.text not in known|{'None','-1',''}:issues.append('Craft has a missing symmetry reference.')
             for entry in node.children():
-                if entry.name not in {'MODULE','RESOURCE','EVENTS','ACTIONS','PARTDATA'}:issues.append('Unknown part relationship node: '+entry.name)
+                if entry.name not in {'MODULE','RESOURCE','EVENTS','ACTIONS','PARTDATA','VESSELNAMING'}:issues.append('Unknown part relationship node: '+entry.name)
         issues=list(dict.fromkeys(issues))
         return {'name':self.root.get('ship','Untitled'),'description':self.root.get('description',''),'facility':self.root.get('type','VAB'),'instances':instances,'issues':issues,'preservationOnly':bool(issues)}
 

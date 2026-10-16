@@ -38,15 +38,20 @@ class Node:
 
 
 class ConfigDocument:
-    def __init__(self, data, text, root):
+    def __init__(self, data, text, root, encoding='utf-8'):
         self.data, self.text, self.root = data, text, root
+        self.encoding = encoding
         self.newline = '\r\n' if '\r\n' in text else '\n'
 
     @classmethod
     def parse(cls, data):
         if len(data) > MAX_INPUT: raise ManagerError('Configuration exceeds the 16 MiB limit.')
-        try: text = data.decode('utf-8')
-        except UnicodeDecodeError as error: raise ManagerError('Configuration is not UTF-8 text.') from error
+        encoding='utf-16' if data.startswith((b'\xff\xfe',b'\xfe\xff')) else 'utf-8'
+        try: text = data.decode(encoding)
+        except UnicodeDecodeError:
+            encoding='cp1252'
+            try:text=data.decode(encoding)
+            except UnicodeDecodeError as error:raise ManagerError('Configuration text encoding is unsupported.') from error
         if '\0' in text: raise ManagerError('Configuration contains binary data.')
         root = Node('', 0, len(text), len(text)); stack = [root]; pending = None
         offset = 0; count = 0
@@ -80,7 +85,7 @@ class ConfigDocument:
             if count>500000: raise ManagerError('Configuration has too many entries.')
             offset += len(line)
         if len(stack)!=1 or pending is not None: raise ManagerError('Configuration braces do not match.')
-        return cls(data,text,root)
+        return cls(data,text,root,encoding)
 
     def to_bytes(self): return self.data
 
@@ -89,7 +94,8 @@ class ConfigDocument:
         for start,end,value in sorted(edits,key=lambda e:(e[0],e[1]),reverse=True):
             if not 0<=start<=end<=len(self.text) or end>last: raise ManagerError('Conflicting document edits.')
             result=result[:start]+str(value)+result[end:]; last=start
-        return result.encode('utf-8')
+        try:return result.encode(self.encoding)
+        except UnicodeEncodeError as error:raise ManagerError('This name cannot be represented in the original craft encoding.') from error
 
     def set_value(self, node, name, value):
         if any(c in str(value) for c in '\r\n\0'): raise ManagerError('A setting must occupy one line.')

@@ -43,5 +43,12 @@ class CraftTests(unittest.TestCase):
     def test_unknown_setting_is_not_editable(self):
         with self.assertRaises(ManagerError):CraftDocument(SOURCE).apply({'type':'setting','id':'pod_1','module':'MysteryPlugin','field':'unknown','value':'changed'}, {})
 
+    def test_legacy_encoding_and_extended_attachment_references_survive(self):
+        data=SOURCE[3:].replace(b'Original',b'Old\xa8ship').replace(b'\tlink = tank_2',b'\tlink = tank_2\r\n\tattN = bottom,tank_2_0|-1|0_0|1|0')
+        doc=CraftDocument(data)
+        self.assertEqual(doc.validate(),[])
+        self.assertEqual(doc.to_bytes(),data)
+        self.assertEqual(doc.apply({'type':'stage','id':'pod_1','stage':2},{}).count(b'Old\xa8ship'),1)
+
 
 if __name__=='__main__':unittest.main()
