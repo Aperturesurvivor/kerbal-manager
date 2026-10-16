@@ -1,6 +1,17 @@
 import Cocoa
 import WebKit
 
+final class WindowDragArea: NSView {
+    override var mouseDownCanMoveWindow: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
+    }
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .openHand)
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKUIDelegate {
     var window: NSWindow!
     var webView: WKWebView!
@@ -12,6 +23,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         NSApp.setActivationPolicy(.regular)
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.add(self, name: "kerbal")
+        configuration.userContentController.addUserScript(WKUserScript(source: """
+            const syncWindowTheme = () => window.webkit.messageHandlers.kerbal.postMessage({
+                command: 'appearance', theme: document.documentElement.dataset.theme
+            });
+            new MutationObserver(syncWindowTheme).observe(document.documentElement, {
+                attributes: true, attributeFilter: ['data-theme']
+            });
+            syncWindowTheme();
+            """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -23,7 +43,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window.titlebarSeparatorStyle = .none
         window.minSize = NSSize(width: 900, height: 640)
         window.backgroundColor = .black
-        window.contentView = webView
+        let content = NSView()
+        let dragArea = WindowDragArea()
+        dragArea.setAccessibilityElement(true)
+        dragArea.setAccessibilityRole(.group)
+        dragArea.setAccessibilityLabel("Drag window")
+        dragArea.setAccessibilityHelp("Drag this top strip to move Kerbal Manager.")
+        window.contentView = content
+        content.addSubview(webView)
+        content.addSubview(dragArea)
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        dragArea.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            dragArea.topAnchor.constraint(equalTo: content.topAnchor),
+            dragArea.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            dragArea.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            dragArea.heightAnchor.constraint(equalToConstant: 40),
+            webView.topAnchor.constraint(equalTo: dragArea.bottomAnchor),
+            webView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            webView.bottomAnchor.constraint(equalTo: content.bottomAnchor)
+        ])
         window.center()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -92,7 +132,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == "127.0.0.1", message.frameInfo.securityOrigin.port == 8908,
-              let body = message.body as? [String: Any], body["command"] as? String == "chooseInstallation" else { return }
+              let body = message.body as? [String: Any] else { return }
+        if body["command"] as? String == "appearance", let theme = body["theme"] as? String, ["dark", "light"].contains(theme) {
+            window.backgroundColor = theme == "dark" ? .black : .white
+            window.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
+            return
+        }
+        guard body["command"] as? String == "chooseInstallation" else { return }
         let panel = NSOpenPanel(); panel.canChooseFiles = false; panel.canChooseDirectories = true; panel.allowsMultipleSelection = false
         panel.message = "Choose the Kerbal Space Program folder containing GameData."
         panel.prompt = "Add installation"
