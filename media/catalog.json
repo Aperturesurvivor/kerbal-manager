@@ -1,0 +1,2789 @@
+{
+  "schema": 1,
+  "ranking": "CKAN cached download counts; related packages grouped by upstream project. Counts are not unique users and are not summed across variants.",
+  "checked": "2026-10-16T04:48:24.875903+00:00",
+  "projects": [
+    {
+      "primary": "EnvironmentalVisualEnhancements",
+      "rank": 1,
+      "name": "Environmental Visual Enhancements Redux",
+      "downloads": 4416741,
+      "members": [
+        "EnvironmentalVisualEnhancements"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/blackrack_378/Environmental_Visual_Enhancements_Redux/Environmental_Visual_Enhancements_Redux-1612103426.839672.jpg",
+          "source": "https://spacedock.info/mod/2631/Environmental%20Visual%20Enhancements%20Redux",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "bb9a702bd95a311433d2a7c348dd67849d1effc11c9ecb9a57b3473ef07d0af5",
+          "credit": "rbray89, WazWaz, R-T-B, blackrack",
+          "width": 5120,
+          "height": 1440,
+          "mime": "image/jpeg",
+          "contentSha256": "3d7e41a0500c72962c048f15130d13552dff4a63a46c0adc0f7ea14d03e1e98d"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "EnvironmentalVisualEnhancements-HR",
+      "rank": 2,
+      "name": "EVE - Stock Planet Configs",
+      "downloads": 3076928,
+      "members": [
+        "EnvironmentalVisualEnhancements-HR"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/WazWaz/EnvironmentalVisualEnhancements/HEAD/Releases/Logo.jpg",
+          "source": "https://github.com/WazWaz/EnvironmentalVisualEnhancements/blob/HEAD/Releases/Logo.jpg",
+          "alt": "Releases/Logo.jpg",
+          "kind": "project-icon",
+          "key": "c47f30008cd2f29e94c057b62acbe4ba6f02ae926f6961b0ec0f319169dbb9d4",
+          "credit": "rbray89, WazWaz",
+          "width": 720,
+          "height": 720,
+          "mime": "image/jpeg",
+          "contentSha256": "52073942cad882dcfb80d72f5c7d36eb787f98f2749ec3076c49c8f8d68aabcb"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "Scatterer",
+      "rank": 3,
+      "name": "Scatterer",
+      "downloads": 2664610,
+      "members": [
+        "Scatterer",
+        "Scatterer-config",
+        "Scatterer-sunflare"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/UshyS6r.jpeg?fb",
+          "source": "https://spacedock.info/mod/141/Scatterer",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "29ba4757765b6e07755f32ff31f705d70464b2de7f55214375d53db03a6696e8",
+          "credit": "blackrack",
+          "width": 1728,
+          "height": 1080,
+          "mime": "image/jpeg",
+          "contentSha256": "2044ed327b10cd9831a53f89298a0bcb15e849cecef0659d39af7b96b3819b01"
+        },
+        {
+          "url": "https://i.imgur.com/r7JpU6x.jpeg?fb",
+          "source": "https://spacedock.info/mod/141/Scatterer",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "156118709f068adced9553e514fcd8f0ed28d96e513a8829a16e0284e3bccdb0",
+          "credit": "blackrack",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/jpeg",
+          "contentSha256": "4605330a69325ee43c7f1cefe376094b4540f8e83c70656964383c1d3234f95d"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "CommunityResourcePack",
+      "rank": 4,
+      "name": "Community Resource Pack",
+      "downloads": 2308951,
+      "members": [
+        "CommunityResourcePack"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "Parallax",
+      "rank": 5,
+      "name": "Parallax (OLD)",
+      "downloads": 2070147,
+      "members": [
+        "Parallax-StockTextures",
+        "Parallax-StockScatterTextures",
+        "Parallax",
+        "Parallax-OuterPlanetsMod"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/TNLmpEr.jpg",
+          "source": "https://github.com/Gameslinx/Tessellation",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "21c9ee9048ec416315ffd15fd37c02d3625d0ce46b0bd21e59d2da4513c5b383",
+          "credit": "Linx",
+          "width": 5907,
+          "height": 960,
+          "mime": "image/jpeg",
+          "contentSha256": "0385d898bee1050713f3869cca5cfee7441189ed910e0420a861f29b517bca95"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "RasterPropMonitor",
+      "rank": 6,
+      "name": "RasterPropMonitor",
+      "downloads": 2034384,
+      "members": [
+        "RasterPropMonitor",
+        "RasterPropMonitor-Core"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/JonnyOThan_33590/RasterPropMonitor/RasterPropMonitor-1683294207.png",
+          "source": "https://spacedock.info/mod/2534/RasterPropMonitor",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "1258651f8d9b39d682321b16e692c24c3548f28c935216f3ac31c56ed3b05453",
+          "credit": "Mihara, MOARdV, JonnyOThan",
+          "width": 1922,
+          "height": 1112,
+          "mime": "image/png",
+          "contentSha256": "2641638c194950104cdeca12e35b0a286d6155ff0549f9c073d0b9eb4c2552bb"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "B9PartSwitch",
+      "rank": 7,
+      "name": "B9 Part Switch",
+      "downloads": 2001796,
+      "members": [
+        "B9PartSwitch"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "ClickThroughBlocker",
+      "rank": 8,
+      "name": "ClickThrough Blocker",
+      "downloads": 1916746,
+      "members": [
+        "ClickThroughBlocker"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "ParallaxContinued",
+      "rank": 9,
+      "name": "Parallax Continued",
+      "downloads": 1915470,
+      "members": [
+        "ParallaxContinued",
+        "ParallaxContinued-Lifeless-Eve-Patch",
+        "ParallaxContinued-Planet-Textures",
+        "ParallaxContinued-Scatter-Textures",
+        "ParallaxContinued-Terrain-Textures"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/gQovVKS.png",
+          "source": "https://www.patreon.com/linx_/posts/parallax-leaves-125362921",
+          "alt": "Parallax Continued public-release artwork",
+          "kind": "publisher-art",
+          "key": "58f4baabea0e905d281b2abfe2c6fc343b248d0c68f64b7d7e72ad96ed7c36e6",
+          "credit": "Linx",
+          "width": 2560,
+          "height": 1136,
+          "mime": "image/png",
+          "contentSha256": "600b713c60f242fb90a4cda1c7b0d3445b7686e417444c8f1effc965b0aeb90e"
+        },
+        {
+          "url": "https://github.com/user-attachments/assets/d8e0b245-d8ce-4329-aa6f-2be22fdf395a",
+          "source": "https://github.com/Gameslinx/Parallax-Continued/releases",
+          "kind": "publisher-art",
+          "alt": "image",
+          "key": "418971140d7de3bae6f3c6fed57d21020e4314f4686834ac1a8e9a57590f992a",
+          "credit": "Linx",
+          "width": 2560,
+          "height": 1244,
+          "mime": "image/png",
+          "contentSha256": "0d9b01cd5a9bf228b548d52c8ca5279817e0b773cc44f46dd3a4462f0ad1b43b"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "KerbalEngineerRedux",
+      "rank": 10,
+      "name": "Kerbal Engineer Redux",
+      "downloads": 1913795,
+      "members": [
+        "KerbalEngineerRedux"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/jrbudda/KerbalEngineer/HEAD/Publishing/CurseLogo.png",
+          "source": "https://github.com/jrbudda/KerbalEngineer/blob/HEAD/Publishing/CurseLogo.png",
+          "alt": "Publishing/CurseLogo.png",
+          "kind": "project-icon",
+          "key": "8ac0b3dc95222a03dafbeccdcf87e752f8897f772370204c58d7c4b22813884a",
+          "credit": "CYBUTEK, jrbudda",
+          "width": 128,
+          "height": 128,
+          "mime": "image/png",
+          "contentSha256": "5900512d20c79d1347f0f3ee57bb634568a646cf389a7f4bee37055f3b08a462"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "ReStock",
+      "rank": 11,
+      "name": "ReStock",
+      "downloads": 1888114,
+      "members": [
+        "ReStock",
+        "ReStockPlus",
+        "RestockRigidLegs"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Nertea_200/Restock/Restock-1552666657.631237.jpg",
+          "source": "https://spacedock.info/mod/2098/Restock",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "d9563e93360d1ea017ce1344e57cc345f2b1768b46f62c7ea783aca7147141c4",
+          "credit": "ReStock Team",
+          "width": 1024,
+          "height": 576,
+          "mime": "image/jpeg",
+          "contentSha256": "9130f0a1b7959d64179f20812b1273a417390e939a36052d529b2ac224f07b86"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "ToolbarController",
+      "rank": 12,
+      "name": "Toolbar Controller",
+      "downloads": 1769125,
+      "members": [
+        "ToolbarController"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "Firespitter",
+      "rank": 13,
+      "name": "Firespitter",
+      "downloads": 1749333,
+      "members": [
+        "Firespitter",
+        "FirespitterCore",
+        "FirespitterResourcesConfig"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "AstronomersVisualPack",
+      "rank": 14,
+      "name": "Astronomer's Visual Pack",
+      "downloads": 1622936,
+      "members": [
+        "AVP-8kTextures",
+        "AstronomersVisualPack",
+        "AVP-4kTextures",
+        "AVP-2kTextures"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/6je8EKX.png",
+          "source": "https://forum.kerbalspaceprogram.com/topic/160878-112x-astronomers-visual-pack-beyond-v413-july-17th-2022/",
+          "alt": "Astronomer\u2019s Visual Pack publisher artwork",
+          "kind": "publisher-art",
+          "key": "49ab3d8980a3aa14ec9f9518c2f7d9c9b007019d06c02b0178e6117478c97320",
+          "credit": "themaster402",
+          "width": 2073,
+          "height": 629,
+          "mime": "image/png",
+          "contentSha256": "49a1721849c1bc899ac46a099c1e7da9f4cb5990b89b23f2b90897254904159f"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "TweakScale",
+      "rank": 15,
+      "name": "TweakScale - Rescale Everything!",
+      "downloads": 1514249,
+      "members": [
+        "TweakScale-Redist",
+        "TweakScale"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Pellinor_227/TweakScale/TweakScale-1540681746.7632673.png",
+          "source": "https://spacedock.info/mod/127/TweakScale",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "3899c0a3ae4079332154e53008f86e42faf569b345311cec9ea8a08e089770e0",
+          "credit": "Biotronic, pellinor, LisiasT",
+          "width": 861,
+          "height": 767,
+          "mime": "image/png",
+          "contentSha256": "14f44ca406bf405c7c97d068c44d088324c5fb0dbcd53dde38333d7f2c70e012"
+        },
+        {
+          "url": "https://i.imgur.com/uzqeB84.gif",
+          "source": "https://spacedock.info/mod/127/TweakScale",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "7d4e60f504c4a1ccec8c9eddae45b20a6ebab5d50fd6da68a0fc7238a79fd9d0",
+          "credit": "Biotronic, pellinor, LisiasT",
+          "width": 580,
+          "height": 490,
+          "mime": "image/gif",
+          "contentSha256": "c0e79671cfcaed9cfd0570b11b9f481beb0dcd09c35d02b0bb50955213451361"
+        },
+        {
+          "url": "https://github.com/TweakScale/TweakScale/raw/master/PR_material/img/NxMyyTK.png",
+          "source": "https://github.com/TweakScale/TweakScale",
+          "alt": "NxMyyTK.png",
+          "kind": "publisher-art",
+          "key": "289ded90ad5de020f1d2c64187878f8edbaf611f65cd8946658da01732e8aaf9",
+          "credit": "Biotronic, pellinor, LisiasT",
+          "width": 598,
+          "height": 627,
+          "mime": "image/png",
+          "contentSha256": "cb3bb0ed1d55ab5f456a2a23b7c6bc4e45af03eb5f7e5b3a42cef8772c17da18"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "CommunityTechTree",
+      "rank": 16,
+      "name": "Community Tech Tree",
+      "downloads": 1495333,
+      "members": [
+        "CommunityTechTree"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Nertea_200/Community_Tech_Tree/Community_Tech_Tree-1596930331.1756384.png",
+          "source": "https://spacedock.info/mod/534/Community%20Tech%20Tree",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "b36b03eb8de3830f6a252a2771c0cd901af9aa24d6791b3776c403cd6397df32",
+          "credit": "Nertea",
+          "width": 1920,
+          "height": 257,
+          "mime": "image/png",
+          "contentSha256": "9df21148c9b6947ae397c90a69a8fc209d2d2ce5946af5fa764139a1dbfe9470"
+        },
+        {
+          "url": "https://i.imgur.com/XCkHCrs.png",
+          "source": "https://github.com/post-kerbin-mining-corporation/CommunityTechTree",
+          "alt": "Tree",
+          "kind": "publisher-art",
+          "key": "4f6f83e7d647c80f88145bf4046b75faf4a836ca858eeb8cb2f7dac750a99032",
+          "credit": "Nertea",
+          "width": 2525,
+          "height": 1572,
+          "mime": "image/png",
+          "contentSha256": "1de36a8b726efdebb9ed24d5a7f267e52ed4ff256c4afda2c90c51c40650bad5"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "ContractConfigurator",
+      "rank": 17,
+      "name": "Contract Configurator",
+      "downloads": 1492475,
+      "members": [
+        "ContractConfigurator"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "NearFutureSolar",
+      "rank": 18,
+      "name": "Near Future Solar",
+      "downloads": 1491124,
+      "members": [
+        "NearFutureSolar-Core",
+        "NearFutureSolar"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/OslPpEN.png?fb",
+          "source": "https://spacedock.info/mod/559/Near%20Future%20Solar",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "5a4c94c12ca651147cefe68ee96ebd99f24e8fbe1340375d51867eabf8edf884",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "7e1e32eae3406d5d6a49e1e12ff21600aa694792be26b544a2978221218cc9ea"
+        },
+        {
+          "url": "https://spacedock.info/content/Nertea_200/Near_Future_Solar/Near_Future_Solar-1461341963.6733372.png",
+          "source": "https://spacedock.info/mod/559/Near%20Future%20Solar",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "bda00bd16a75c449176392bfb9925d426132e225461af90b7eecb2f59c12b2a3",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "ae8c776ab0297a174b04bddf4f5e90410f9a165e48ae6b7bcc71950786bfd556"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "SCANsat",
+      "rank": 19,
+      "name": "SCANsat",
+      "downloads": 1428175,
+      "members": [
+        "SCANsat"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/VEPL3oN.gif",
+          "source": "https://github.com/KSPModStewards/SCANsat",
+          "alt": "scan your planetoid like the big boys do",
+          "kind": "publisher-art",
+          "key": "6ed1d7ff5a5acfa17bf591cbd32bf3e607b854fefc883a110596c9810eb69108",
+          "credit": "DMagic, JonnyOThan",
+          "width": 867,
+          "height": 434,
+          "mime": "image/gif",
+          "contentSha256": "5cba8d2c1fed0ddfcc377bee659b2d56eb3d663e0825fdb4b973db60f53d6b09"
+        },
+        {
+          "url": "https://img.youtube.com/vi/UY7eBuReSYU/0.jpg",
+          "source": "https://github.com/KSPModStewards/SCANsat",
+          "alt": "",
+          "kind": "video-poster",
+          "key": "110f39c161fc7cf381337175c496dc7686e01fa63f0de2de81265cb9fcfb27b9",
+          "credit": "DMagic, JonnyOThan",
+          "width": 480,
+          "height": 360,
+          "mime": "image/jpeg",
+          "contentSha256": "a7d05584a019f1f6ab85b1d22b7b37485d691b962b0ed98854cade9b004688bb"
+        },
+        {
+          "url": "https://i.imgur.com/cS1Lu5w.jpg",
+          "source": "https://spacedock.info/mod/129/SCANsat",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "7aa5f7b2c41a12d5df3830a874ce7d40600f39f15bfa77de6d634acbbccbcc44",
+          "credit": "DMagic, JonnyOThan",
+          "width": 298,
+          "height": 234,
+          "mime": "image/jpeg",
+          "contentSha256": "4b74abe0a124fc1309a1cd5d6383ff2e2fbfb1382b7a510ebf288417e70b2d54"
+        },
+        {
+          "url": "https://i.imgur.com/aimhLzU.png",
+          "source": "https://spacedock.info/mod/129/SCANsat",
+          "alt": "Support for MKS",
+          "kind": "publisher-art",
+          "key": "ea8a9b346fb04c77c84175243bc4df36c65c56b06e6033de144df52b35a445bb",
+          "credit": "DMagic, JonnyOThan",
+          "width": 310,
+          "height": 80,
+          "mime": "image/png",
+          "contentSha256": "fce1b966b25cf592c0cbed56aca86aa898dfe9eba028dca2b25fde3aeb56b52d"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "NearFutureElectrical",
+      "rank": 20,
+      "name": "Near Future Electrical",
+      "downloads": 1427994,
+      "members": [
+        "NearFutureElectrical-Core",
+        "NearFutureElectrical-DecayingRTGs",
+        "NearFutureElectrical"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/kz0PlHa.png?fb",
+          "source": "https://spacedock.info/mod/558/Near%20Future%20Electrical",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "f386c176343c5d3585f679d29f2928238bbcb08d723ac4858d0139e59c9f5acd",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1024,
+          "height": 768,
+          "mime": "image/png",
+          "contentSha256": "2c70470ead4e7b0021f34fc86dc0d6dbb87d007cba2f17d558b4196c9baa3d5a"
+        },
+        {
+          "url": "https://spacedock.info/content/Nertea_200/Near_Future_Electrical/Near_Future_Electrical-1461341733.2071052.png",
+          "source": "https://spacedock.info/mod/558/Near%20Future%20Electrical",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "4a63e7437f02694d04e13421133d800163beed9a0262c1a1fba9a7ecd9bc7964",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "424e71716079bf43d106dcc5100222abea26a7f5f5ed37b77b801504967a96a3"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "NearFuturePropulsion",
+      "rank": 21,
+      "name": "Near Future Propulsion",
+      "downloads": 1422031,
+      "members": [
+        "NearFuturePropulsion-XenonHETs",
+        "NearFuturePropulsion"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/euhDVJk.png?fb",
+          "source": "https://spacedock.info/mod/557/Near%20Future%20Propulsion",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "4485038f5b80998ee16853c5006fe1fa720800f2552991436569293dfdb3d4c3",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1024,
+          "height": 768,
+          "mime": "image/png",
+          "contentSha256": "21e95943c5d041e50c309e7a25606e0c4930a0f81a8c0e3df93b112d7852290a"
+        },
+        {
+          "url": "https://spacedock.info/content/Nertea_200/Near_Future_Propulsion/Near_Future_Propulsion-1461341391.2874317.png",
+          "source": "https://spacedock.info/mod/557/Near%20Future%20Propulsion",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "6aab4547deec8fce3fc7e816421742ad05790201dbfd56637517bfcd1cfce34e",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "d49b764e8afde834e7c84f737a19e4847fe2bdc96bb863cc951f3f2e31fd3a79"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "KerbalJointReinforcementContinued",
+      "rank": 22,
+      "name": "Kerbal Joint Reinforcement Continued",
+      "downloads": 1420876,
+      "members": [
+        "KerbalJointReinforcementContinued"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "Kopernicus",
+      "rank": 23,
+      "name": "Kopernicus Planetary System Modifier",
+      "downloads": 1412030,
+      "members": [
+        "Kopernicus"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/Kopernicus/Kopernicus/HEAD/build/KSP19PLUS/GameData/Kopernicus/Graphics/KopernicusIcon.png",
+          "source": "https://github.com/Kopernicus/Kopernicus/blob/HEAD/build/KSP19PLUS/GameData/Kopernicus/Graphics/KopernicusIcon.png",
+          "alt": "build/KSP19PLUS/GameData/Kopernicus/Graphics/KopernicusIcon.png",
+          "kind": "project-icon",
+          "key": "e3550bc067542de8b86061a12caf01c48b9f70883bd4bea81ab095f7296877bd",
+          "credit": "BryceSchroeder, Teknoman117, Thomas P., NathanKell, KillAshley, Gravitasi, KCreator, Sigma88, R-T-B, prestja, steamroller",
+          "width": 128,
+          "height": 128,
+          "mime": "image/png",
+          "contentSha256": "63efeb84f8317a52de5961e9e1e5037cf94a19ed95ddd63744b3dc9869aaf3c5"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "AdvancedPQSTools",
+      "rank": 24,
+      "name": "Advanced PQS Tools",
+      "downloads": 1353401,
+      "members": [
+        "AdvancedPQSTools"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "KSPInterstellarExtended",
+      "rank": 25,
+      "name": "KSP Interstellar Extended",
+      "downloads": 1330071,
+      "members": [
+        "InterstellarFuelSwitch",
+        "InterstellarFuelSwitch-Core",
+        "KSPInterstellarExtended",
+        "PhotonSailor",
+        "InterstellarRedistributable"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/FreeThinker_517/KSP_Interstellar_Extended/KSP_Interstellar_Extended-1470128568.7429862.png",
+          "source": "https://spacedock.info/mod/172/KSP%20Interstellar%20Extended",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "6906e45b66a1c73f0329b85153718d3dc4807911c043dc5df7615f21876e3380",
+          "credit": "FreeThinker",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "a0b835bffe8329c5b31d16119e63cb7451155f81ecba6cb87f99b14dce54fe00"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "CommunityCategoryKit",
+      "rank": 26,
+      "name": "Community Category Kit",
+      "downloads": 1326413,
+      "members": [
+        "CommunityCategoryKit"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "NearFutureSpacecraft",
+      "rank": 27,
+      "name": "Near Future Spacecraft",
+      "downloads": 1326267,
+      "members": [
+        "NearFutureSpacecraft-OrbitalLFOEngines",
+        "NearFutureSpacecraft"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Nertea_200/Near_Future_Spacecraft/Near_Future_Spacecraft-1463532778.5485678.png",
+          "source": "https://spacedock.info/mod/708/Near%20Future%20Spacecraft",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "fc939fdd50b8b1bd34991f801b92b327aa81e9f055b6eda96242b35e1af13a81",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "c07b1c7dd63745f673c61fc1a5e153284769cd84b7faf7f35c6bc3de1105f75c"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "KerbalAlarmClock",
+      "rank": 28,
+      "name": "Kerbal Alarm Clock Updated",
+      "downloads": 1323893,
+      "members": [
+        "KerbalAlarmClock"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/linuxgurugamer_179/Kerbal_Alarm_Clock_Updated/Kerbal_Alarm_Clock_Updated-1780080131.png",
+          "source": "https://spacedock.info/mod/4287/Kerbal%20Alarm%20Clock%20Updated",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "7f61736bb4206c6294bdad9988c97a812b66788f1b1e61d556171a05f56fab13",
+          "credit": "linuxgurugamer",
+          "width": 970,
+          "height": 335,
+          "mime": "image/png",
+          "contentSha256": "a29f273ac737b70c27608bab27b43aa06d13b3e4776548cb9b01736fc7302dd9"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "RealSolarSystem",
+      "rank": 29,
+      "name": "Real Solar System",
+      "downloads": 1315246,
+      "members": [
+        "RealSolarSystem",
+        "RSSTextures16K",
+        "RSSTextures8192",
+        "RSSTextures4096",
+        "RSSTextures2048"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/sNjTCrw.png",
+          "source": "https://forum.kerbalspaceprogram.com/topic/177216-112-real-solar-system/",
+          "alt": "Real Solar System publisher image; visual companions may be present",
+          "kind": "publisher-art",
+          "key": "171fbbd3459af26f05c993497994f6deb8bf6e62b5764b51d15674fb96589f3c",
+          "credit": "KSP-RO Team",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "93fbbc29eec32c913137d71d4d61c83d63330e2c44173091622f9d4676d2f28d"
+        },
+        {
+          "url": "https://i.imgur.com/4EmMp3X.png?fb",
+          "source": "https://imgur.com/a/XvaCEKQ",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "326ba75a0e0c7f442c5a7dd5ac0ebb56696e13f49814cb6509ebf5298502c148",
+          "credit": "KSP-RO Team",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "b24d570c201f533e4993651c004fb4904506435d9ed39d968ef351c59c7adf3f"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "Waterfall",
+      "rank": 30,
+      "name": "Waterfall Core",
+      "downloads": 1313939,
+      "members": [
+        "Waterfall"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://imgur.com/h3tRq4J.jpg",
+          "source": "https://github.com/KSPModStewards/Waterfall/wiki/Ingame-Editor-Introduction",
+          "alt": "Publisher documentation image",
+          "kind": "publisher-art",
+          "key": "bee298611df074c56f9a53ab6dd7a10c32c1ee7644c911d61330a125e90572c2",
+          "credit": "Chris Adderley (Nertea)",
+          "width": 797,
+          "height": 767,
+          "mime": "image/jpeg",
+          "contentSha256": "25ee63d2d1ae795c9eb229cb7676f3eecf3d72e22293548e8a6312d19ddd3c81"
+        },
+        {
+          "url": "https://i.imgur.com/RR3z9uN.jpg",
+          "source": "https://github.com/KSPModStewards/Waterfall/wiki/Ingame-Editor-Introduction",
+          "alt": "Publisher documentation image",
+          "kind": "publisher-art",
+          "key": "e86bfe7a75e15c310158e6504ba8673810ed77dc67a6577210f1ce900e6d239d",
+          "credit": "Chris Adderley (Nertea)",
+          "width": 630,
+          "height": 437,
+          "mime": "image/jpeg",
+          "contentSha256": "66ba0f3ca8396128de07ddb9f3775d09c7f296f37c22a1476b2b725d0b13ec99"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "KSPBurst",
+      "rank": 31,
+      "name": "KSPBurst Compiler",
+      "downloads": 1265548,
+      "members": [
+        "KSPBurst",
+        "KSPBurst-Lite"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "NearFutureConstruction",
+      "rank": 32,
+      "name": "Near Future Construction",
+      "downloads": 1195805,
+      "members": [
+        "NearFutureConstruction"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/NM4AxV5.png?fb",
+          "source": "https://spacedock.info/mod/563/Near%20Future%20Construction",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "94d3b078803580bbfe038cde60140abea581df7883aef3b5a6aefde04bc9244b",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1024,
+          "height": 768,
+          "mime": "image/png",
+          "contentSha256": "d62f8ee5e0f60eea9c19b30f7c8e911a5ecf57804c386760bb3ad69636da7542"
+        },
+        {
+          "url": "https://spacedock.info/content/Nertea_200/Near_Future_Construction/Near_Future_Construction-1461355818.018581.png",
+          "source": "https://spacedock.info/mod/563/Near%20Future%20Construction",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "5184cd2f4ea5def3f0813ab89a7858cdf872f3f38bb40749a4d3783820af8f72",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "5a559a1cdccc8a2586af24e1a2dff195c6cbd8f38cf64bf455a7bf81bd9825a9"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "ProceduralFairings",
+      "rank": 33,
+      "name": "Procedural Fairings",
+      "downloads": 1186211,
+      "members": [
+        "ProceduralFairings"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "FilterExtensions",
+      "rank": 34,
+      "name": "Filter Extensions - Plugin",
+      "downloads": 1164779,
+      "members": [
+        "FilterExtensions",
+        "FilterExtensionsDefaultConfig"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/linuxgurugamer_179/Filter_Extensions/Filter_Extensions-1537624808.6939957.jpg",
+          "source": "https://spacedock.info/mod/1972/Filter%20Extensions",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "62066c613a346e2b8156bb37d27553fbb535102335ff412dce66131b1faa06c0",
+          "credit": "linuxgurugamer",
+          "width": 418,
+          "height": 404,
+          "mime": "image/jpeg",
+          "contentSha256": "d456641464a2dc0ad49428f5a2eae60d8fa8201497ea1c34d89a43e5fe0453d0"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "Trajectories",
+      "rank": 35,
+      "name": "Trajectories",
+      "downloads": 1092333,
+      "members": [
+        "Trajectories"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "RealPlume",
+      "rank": 36,
+      "name": "Real Plume",
+      "downloads": 1089235,
+      "members": [
+        "RealPlume"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/KSP-RO/RealPlume/HEAD/Screenshots/SquadFX/SRB_Large.PNG",
+          "source": "https://github.com/KSP-RO/RealPlume/blob/HEAD/Screenshots/SquadFX/SRB_Large.PNG",
+          "alt": "Screenshots/SquadFX/SRB_Large.PNG",
+          "kind": "publisher-art",
+          "key": "fa8337eea0c656c22ea87942b6971dac630462f5a2d07f04ce3eae8c226fefa6",
+          "credit": "Zorg, Blowfish, Felger",
+          "width": 314,
+          "height": 297,
+          "mime": "image/png",
+          "contentSha256": "ad44aeb23f3ff88c24265fe5810932ce1c9ccacf9d5240ce25d77e4a8f402fe1"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/KSP-RO/RealPlume/HEAD/Screenshots/HoojiwanaFX/MPmed0.PNG",
+          "source": "https://github.com/KSP-RO/RealPlume/blob/HEAD/Screenshots/HoojiwanaFX/MPmed0.PNG",
+          "alt": "Screenshots/HoojiwanaFX/MPmed0.PNG",
+          "kind": "publisher-art",
+          "key": "6fc0c014f2ef44397fd8b0543b670127397e6fe119f287c95a337fd36ac8d0d1",
+          "credit": "Zorg, Blowfish, Felger",
+          "width": 244,
+          "height": 302,
+          "mime": "image/png",
+          "contentSha256": "99693e54b5dad86f2dc5a4721c187d3a41c0adcf56d5a658cffde73d808edc56"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/KSP-RO/RealPlume/HEAD/Screenshots/HoojiwanaFX/MPmed1.PNG",
+          "source": "https://github.com/KSP-RO/RealPlume/blob/HEAD/Screenshots/HoojiwanaFX/MPmed1.PNG",
+          "alt": "Screenshots/HoojiwanaFX/MPmed1.PNG",
+          "kind": "publisher-art",
+          "key": "cd6e79a59da6903cbb68c6d59c75f1762ed9ec6706eaa8f371e3b9ea20aa2114",
+          "credit": "Zorg, Blowfish, Felger",
+          "width": 183,
+          "height": 288,
+          "mime": "image/png",
+          "contentSha256": "4c1b49d59418fe256c791a9bc6c9e5cf4ea3a1f90362f735750cbb89fda48841"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/KSP-RO/RealPlume/HEAD/Screenshots/HoojiwanaFX/MPvac0.PNG",
+          "source": "https://github.com/KSP-RO/RealPlume/blob/HEAD/Screenshots/HoojiwanaFX/MPvac0.PNG",
+          "alt": "Screenshots/HoojiwanaFX/MPvac0.PNG",
+          "kind": "publisher-art",
+          "key": "ae76b3f3bd1d9bbf2a65aae557e653e3c41c1b8750a7020db79161147fa761de",
+          "credit": "Zorg, Blowfish, Felger",
+          "width": 351,
+          "height": 459,
+          "mime": "image/png",
+          "contentSha256": "eac88eaa4789843105d3489fc5184da559dd48afb9dd84dfe3032eb33e63b39e"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "KSPCommunityFixes",
+      "rank": 37,
+      "name": "KSP Community Fixes",
+      "downloads": 1076234,
+      "members": [
+        "KSPCommunityFixes"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://github.com/KSPModdingLibs/KSPCommunityFixes/raw/master/Screenshots/settings.gif",
+          "source": "https://github.com/KSPModdingLibs/KSPCommunityFixes",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "64645ef995c8f73e470a4bde44376654793969e3e78209e0be4bbbe6290b81c7",
+          "credit": "Gotmachine",
+          "width": 393,
+          "height": 251,
+          "mime": "image/gif",
+          "contentSha256": "6a0781317a2bded059281e487eff043fab57210ae55f47fb79918bd39d44a65f"
+        },
+        {
+          "url": "https://github.com/KSPModdingLibs/KSPCommunityFixes/raw/master/Screenshots/PAWCollapsedInventories.gif",
+          "source": "https://github.com/KSPModdingLibs/KSPCommunityFixes",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "7ba53a5d9e82a6d358e07760b13472114c6b6bcabbed2d58636d001167db7fc6",
+          "credit": "Gotmachine",
+          "width": 560,
+          "height": 252,
+          "mime": "image/gif",
+          "contentSha256": "a7041f80d97f5cc6881d944d205e29aa167dd84f07a507b7eda6b6429aaac638"
+        },
+        {
+          "url": "https://github.com/KSPModdingLibs/KSPCommunityFixes/raw/master/Screenshots/AltimeterHorizontalPosition.gif",
+          "source": "https://github.com/KSPModdingLibs/KSPCommunityFixes",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "596a878b942133b142f61ab304f7713e33e4645e74d93f7bff898d3c3bd22472",
+          "credit": "Gotmachine",
+          "width": 875,
+          "height": 220,
+          "mime": "image/gif",
+          "contentSha256": "b81761d49db99bed8d579fc30889c57d3741b414dc23281fdfefe5eba39b2496"
+        },
+        {
+          "url": "https://github.com/KSPModdingLibs/KSPCommunityFixes/raw/master/Screenshots/PAWGroups.png",
+          "source": "https://github.com/KSPModdingLibs/KSPCommunityFixes",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "0eb15084eef56d8ea7757d31cff65b495d957e0eeefc40307f943ea5965e4676",
+          "credit": "Gotmachine",
+          "width": 706,
+          "height": 160,
+          "mime": "image/png",
+          "contentSha256": "4891a660e4430ece5be4643d908c9d3d426299b5cbc499b611978603f8f15a9c"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "ProceduralParts",
+      "rank": 38,
+      "name": "Procedural Parts",
+      "downloads": 1070602,
+      "members": [
+        "ProceduralParts"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/YZyRRBN.jpg",
+          "source": "https://github.com/KSP-RO/ProceduralParts",
+          "alt": "image",
+          "kind": "publisher-art",
+          "key": "354e1bfb83f4798229e2ed187770010312713b56866641267f4cd5f0367c7909",
+          "credit": "Ancient Gammoner, NathanKell, Swamp-Ig, Starwaster, Tidal-Stream, jrodrigv, KSP-RO",
+          "width": 1366,
+          "height": 768,
+          "mime": "image/png",
+          "contentSha256": "b4128d397ad6167ac070911cd33beef73c6ce4945ef0ac14a16f6a472eb892c5"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "TweakScaleRescaled",
+      "rank": 39,
+      "name": "TweakScale Rescaled",
+      "downloads": 1058227,
+      "members": [
+        "TweakScaleRescaled-SafetyNet",
+        "TweakScaleRescaled-Redist",
+        "TweakScaleRescaled"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/JonnyOThan_33590/TweakScale_Rescaled/TweakScale_Rescaled-1707076072.png",
+          "source": "https://spacedock.info/mod/3514/TweakScale%20Rescaled",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "7a63628a1e8aa14e6c5ffd5df84bdadf28392b086ae17328ced5d2ca634dc45e",
+          "credit": "Biotronic, pellinor, JonnyOThan",
+          "width": 1922,
+          "height": 1112,
+          "mime": "image/png",
+          "contentSha256": "6ec26ab74b7c17dd1c6b67651e8b9181632cc1dcafb1e2e0a306dd0f0a8449d3"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "Toolbar",
+      "rank": 40,
+      "name": "Toolbar",
+      "downloads": 1053416,
+      "members": [
+        "Toolbar"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "FerramAerospaceResearchContinued",
+      "rank": 41,
+      "name": "Ferram Aerospace Research Continued",
+      "downloads": 1026681,
+      "members": [
+        "FerramAerospaceResearchContinued"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "WaypointManager",
+      "rank": 42,
+      "name": "WaypointManager",
+      "downloads": 1000566,
+      "members": [
+        "WaypointManager"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "Harmony2",
+      "rank": 43,
+      "name": "Harmony 2",
+      "downloads": 986742,
+      "members": [
+        "Harmony2"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "RealismOverhaul",
+      "rank": 44,
+      "name": "Realism Overhaul",
+      "downloads": 984606,
+      "members": [
+        "RealismOverhaul",
+        "RealismOverhaulCraftFiles"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://github.com/KSP-RO/RealismOverhaul/raw/master/Source/RO%20Logo.png",
+          "source": "https://github.com/KSP-RO/RealismOverhaul",
+          "alt": "RO Logo",
+          "kind": "publisher-art",
+          "key": "95a3d70437065fa9350d2641f2b95452ce7e5f5f303b31f073456d02688b22f1",
+          "credit": "al2me6, blowfishpro, Capkirk123, NathanKell, pjf, rsparkyc, SirKeplan, StollD, StonesmileGit, stratochief66, zorg2044, siimav",
+          "width": 2100,
+          "height": 2100,
+          "mime": "image/png",
+          "contentSha256": "06459d1b57bee6ad956abb3f59ca003482f37de843a3f53eae701d9a6e42880a"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "StationPartsExpansionRedux",
+      "rank": 45,
+      "name": "Stockalike Station Parts Expansion Redux",
+      "downloads": 983014,
+      "members": [
+        "StationPartsExpansionRedux",
+        "StationPartsExpansionRedux-IVAs"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Nertea_200/Stockalike_Station_Parts_Expansion_Redux/Stockalike_Station_Parts_Expansion_Redux-1517167763.862289.png",
+          "source": "https://spacedock.info/mod/1682/Stockalike%20Station%20Parts%20Expansion%20Redux",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "cf15da6927d06da353f3dec67aabcedf38609faaf23ce113142a951f68ebc023",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 3840,
+          "height": 2160,
+          "mime": "image/png",
+          "contentSha256": "1336c58806a877cb1516c176d97fae8cb8238f6d38105c13b1ab841aa71203a4"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "RealChute",
+      "rank": 46,
+      "name": "RealChute Parachute Systems",
+      "downloads": 971661,
+      "members": [
+        "RealChute",
+        "RealChuteForStock"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "BDArmoryForRunwayProject",
+      "rank": 47,
+      "name": "BDArmory Plus",
+      "downloads": 963060,
+      "members": [
+        "BDArmoryForRunwayProject"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/josue_43006/BDArmory_Plus/BDArmory_Plus-1658613767.png",
+          "source": "https://spacedock.info/mod/2487/BDArmory%20Plus",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "518bfb3c59ac6ea7bfe32a633b117b76a3039faaa45286a6a94a88b9bafa1d6f",
+          "credit": "BahamutoD, Papa_Joe, jrodrigv, ouloul, Scott Manley, JR, DocNappers, Cl0by, josue, aubranium, benbenwilde, TheKurgan",
+          "width": 2600,
+          "height": 800,
+          "mime": "image/png",
+          "contentSha256": "e93084c4e0d7e1cce8df4cf954524d20e666a3dc3bda2c3bab3691be17308ad9"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "NearFutureProps",
+      "rank": 48,
+      "name": "Near Future IVA Props",
+      "downloads": 962417,
+      "members": [
+        "NearFutureProps"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "HangerExtenderExtended",
+      "rank": 49,
+      "name": "Hangar Extender",
+      "downloads": 961515,
+      "members": [
+        "HangerExtenderExtended"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/linuxgurugamer_179/HangerExtender/HangerExtender-1498944923.9047995.png",
+          "source": "https://spacedock.info/mod/1428/HangarExtender",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "716c06b4d39a7e49360096ae8b0bdc963c26caa1e3468c6a9ed107c51c92e99c",
+          "credit": "linuxgurugamer",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "fb9208b643eb89cf5e4f680eaa8b9b5f17da48310e55c0e793912f580a01644d"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "KerbalPlanetaryBaseSystems",
+      "rank": 50,
+      "name": "Kerbal Planetary Base Systems",
+      "downloads": 938380,
+      "members": [
+        "KerbalPlanetaryBaseSystems"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/jJw9V0a.png?fb",
+          "source": "https://spacedock.info/mod/173/Kerbal%20Planetary%20Base%20Systems",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "4ae070a31cfaa2b3e0f8f39eca913a6b2a607e4da2976a42b6204bff72084700",
+          "credit": "Nils277",
+          "width": 824,
+          "height": 840,
+          "mime": "image/png",
+          "contentSha256": "5977b602bf7df2f050a77012266658f687b96a0181624e4d3e6ae6985b508d78"
+        },
+        {
+          "url": "https://i.imgur.com/Zim5rrb.png?fb",
+          "source": "https://spacedock.info/mod/173/Kerbal%20Planetary%20Base%20Systems",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "102bf71c2a9a084af1ca94df6d89c2388283ab57d68a33bf31825f2de368a383",
+          "credit": "Nils277",
+          "width": 1440,
+          "height": 900,
+          "mime": "image/png",
+          "contentSha256": "575e17c0484bce58ade3972779eba91516fe847322fd86a8678ec408adc70a29"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "KerbalAtomics",
+      "rank": 51,
+      "name": "Kerbal Atomics",
+      "downloads": 928679,
+      "members": [
+        "KerbalAtomics-NTRModSupport",
+        "KerbalAtomics-NTRsUseLF",
+        "KerbalAtomics"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Nertea_200/Kerbal_Atomics/Kerbal_Atomics-1463537395.8438432.png",
+          "source": "https://spacedock.info/mod/710/Kerbal%20Atomics",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "decdf67d560386569c1cd2601e101b5ba29d6b7defd125c356a3381ba9a9e682",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1600,
+          "height": 1024,
+          "mime": "image/png",
+          "contentSha256": "4e1c3ab1a6c28e91984efdcd9de8203a8dd6edcd12f90eeab834e4e219236ca0"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "TexturesUnlimited",
+      "rank": 52,
+      "name": "Textures Unlimited",
+      "downloads": 913531,
+      "members": [
+        "TexturesUnlimited"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "SpaceTuxLibrary",
+      "rank": 53,
+      "name": "SpaceTux Library",
+      "downloads": 913296,
+      "members": [
+        "SpaceTuxLibrary"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "SolverEngines",
+      "rank": 54,
+      "name": "Solver Engines plugin",
+      "downloads": 881786,
+      "members": [
+        "SolverEngines"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "DynamicBatteryStorage",
+      "rank": 55,
+      "name": "Dynamic Battery Storage",
+      "downloads": 871532,
+      "members": [
+        "DynamicBatteryStorage"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "Chatterer",
+      "rank": 56,
+      "name": "Chatterer",
+      "downloads": 865168,
+      "members": [
+        "Chatterer"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Athlonic_476/Chatterer/Chatterer-1466941135.9980326.png",
+          "source": "https://spacedock.info/mod/208/Chatterer",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "ce3b7633ffe2a318e94b911092cf7d887d94b14819d75244a406c22836478c56",
+          "credit": "Athlonic",
+          "width": 680,
+          "height": 410,
+          "mime": "image/png",
+          "contentSha256": "b28dadb4a94bea48ad5abf3bed37b307004454b285e91583efb44e67fc2548df"
+        },
+        {
+          "url": "https://i.imgur.com/pERoqSP.jpg",
+          "source": "https://spacedock.info/mod/208/Chatterer",
+          "alt": "Different tabs :",
+          "kind": "publisher-art",
+          "key": "ff16094d8c6d43f108865b98569d5bf11dadc0199f41013ade92cf23cbdd3df2",
+          "credit": "Athlonic",
+          "width": 800,
+          "height": 240,
+          "mime": "image/jpeg",
+          "contentSha256": "e851878c25edc64f7e99e9178aa09d2a063bb9fe28a4b3dfd2608351bee6c20e"
+        },
+        {
+          "url": "https://i.imgur.com/rQDc8Jj.png",
+          "source": "https://spacedock.info/mod/208/Chatterer",
+          "alt": "KSP Application Launcher buttons :",
+          "kind": "publisher-art",
+          "key": "ae3aeac3640e0ea2f4780fbc8aa2918906a17b81d5b3718c67a9c0e318f83442",
+          "credit": "Athlonic",
+          "width": 225,
+          "height": 266,
+          "mime": "image/png",
+          "contentSha256": "6d161402eaf9f88f664bda7702a1126671c9875000e1bfc401d08a78239242c9"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "NearFutureLaunchVehicles",
+      "rank": 57,
+      "name": "Near Future Launch Vehicles",
+      "downloads": 861762,
+      "members": [
+        "NearFutureLaunchVehicles"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/vhL0jsl.png?fb",
+          "source": "https://spacedock.info/mod/1434/Near%20Future%20Launch%20Vehicles",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "2f07fe2ae68cbb5f5d494fb8bd3b849ed39b7b9c9b386994cd059361c2cc66c0",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1600,
+          "height": 1024,
+          "mime": "image/png",
+          "contentSha256": "38aa4ea2bbec6eb4082ea331f26e209b08d04b8c5a81a836cae19c461c868489"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "DistantObject",
+      "rank": 58,
+      "name": "Distant Object Enhancement /L",
+      "downloads": 842593,
+      "members": [
+        "DistantObject-default",
+        "DistantObject"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/8090EYq.png",
+          "source": "https://spacedock.info/mod/2274/Distant%20Object%20Enhancement%20/L",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "b75f68ca925b42ae568e918761d827014ba6b7d60518b520060c5a32726b233a",
+          "credit": "Rubber Ducky, MOARdV, TheDarkBadger, LisiasT",
+          "width": 800,
+          "height": 500,
+          "mime": "image/png",
+          "contentSha256": "1fda380d571b88638c79fbce26f98a961f3acd184c492c007ccdc2d6f0c7f7a7"
+        },
+        {
+          "url": "https://i.imgur.com/mYIBwXw.png",
+          "source": "https://spacedock.info/mod/2274/Distant%20Object%20Enhancement%20/L",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "9a0e784207579fc5cd8bc7f89d546655891bda5bde7620047eb557552f4082f3",
+          "credit": "Rubber Ducky, MOARdV, TheDarkBadger, LisiasT",
+          "width": 800,
+          "height": 200,
+          "mime": "image/png",
+          "contentSha256": "d19d26bf1cf7694ad27b7440e6ea0e8dcd0c02a104aa9e4e6a5554417bb3cd07"
+        },
+        {
+          "url": "https://i.imgur.com/VYMvQjd.png",
+          "source": "https://spacedock.info/mod/2274/Distant%20Object%20Enhancement%20/L",
+          "alt": "",
+          "kind": "publisher-art",
+          "key": "84a17ecd6f4236fd3e377e6b932adff357cf3a9927fd57a2a50cded263b01fb6",
+          "credit": "Rubber Ducky, MOARdV, TheDarkBadger, LisiasT",
+          "width": 800,
+          "height": 800,
+          "mime": "image/png",
+          "contentSha256": "08d0fe0c838a5c1a475eb44155bcde494a33d8c65711d52bcef03462f01017d9"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "DockingPortAlignmentIndicator",
+      "rank": 59,
+      "name": "Docking Port Alignment Indicator",
+      "downloads": 833853,
+      "members": [
+        "DockingPortAlignmentIndicator"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/NavyFish_3644/Docking_Port_Alignment_Indicator/Docking_Port_Alignment_Indicator-1461132930.9594877.png",
+          "source": "https://spacedock.info/mod/543/Docking%20Port%20Alignment%20Indicator",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "1197c0f0b7288cc6fefc14d8da1bff92ca00955864f363a7fd888f41735767ca",
+          "credit": "NavyFish, micha",
+          "width": 1920,
+          "height": 511,
+          "mime": "image/png",
+          "contentSha256": "a5d5e5c9246471a73f966496f1206dbd3a5a8d6a717000ba7a19af7c124c6c55"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "SVE-LowResolution",
+      "rank": 60,
+      "name": "Stock Visual Enhancements-Low Resolution Textures",
+      "downloads": 833131,
+      "members": [
+        "SVE-HighResolution",
+        "SVE-MediumResolution",
+        "SVE-LowResolution"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "TACLS",
+      "rank": 61,
+      "name": "TAC Life Support (TACLS)",
+      "downloads": 829331,
+      "members": [
+        "TACLS",
+        "BackgroundResources"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/Ii7k2oH.png?fb",
+          "source": "https://spacedock.info/mod/915/TAC%20Life%20Support",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "08396603c86485d09a58e519763c247bc29208b29c1e687f790bc3716a8875a8",
+          "credit": "KSP-RO Group/JPLRepo, Taranis Elsu",
+          "width": 1405,
+          "height": 719,
+          "mime": "image/png",
+          "contentSha256": "00a251bb5478bb73a9f0ac662938f9425838c61c0bfb37e410bcbc826430a5df"
+        },
+        {
+          "url": "https://spacedock.info/content/Jplrepo_405/TAC_Life_Support/TAC_Life_Support-1472037913.618099.png",
+          "source": "https://spacedock.info/mod/915/TAC%20Life%20Support",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "7e86a8d2c82e0c1af907699e6774041ac7559a78a4b8910ed335c48df458b051",
+          "credit": "KSP-RO Group/JPLRepo, Taranis Elsu",
+          "width": 1500,
+          "height": 400,
+          "mime": "image/png",
+          "contentSha256": "a3c2f13b0dcb7379f124fdbf67d222c2c5d5d82240d56fd0b260b7721d2378d3"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "CryoEngines",
+      "rank": 62,
+      "name": "Cryogenic Engines",
+      "downloads": 823542,
+      "members": [
+        "CryoEngines-NFAero",
+        "CryoEngines-LFO",
+        "CryoEngines"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/ULtfSsd.png",
+          "source": "https://forum.kerbalspaceprogram.com/topic/106089-112x-cryogenic-engines-liquid-hydrogen-and-methane-rockets-august-13-2024/",
+          "alt": "Cryogenic Engines publisher artwork",
+          "kind": "publisher-art",
+          "key": "c1c9b696f89800e105f009d3ce5f1e3d81f0ed65f18501e7dffa4f7c3f59f5d7",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1000,
+          "height": 226,
+          "mime": "image/png",
+          "contentSha256": "28606e81c032668bb0a31bfc889c01fb23531a071ce2ca7b4674d3881d487cfa"
+        },
+        {
+          "url": "https://i.imgur.com/iOlGMTk.png",
+          "source": "https://forum.kerbalspaceprogram.com/topic/106089-112x-cryogenic-engines-liquid-hydrogen-and-methane-rockets-august-13-2024/",
+          "alt": "Cryogenic Engines publisher image",
+          "kind": "publisher-art",
+          "key": "d4fec49d1987e16ec2f713929e97f15eecf4121474a1191e44e1af4210f60e8b",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 2560,
+          "height": 1440,
+          "mime": "image/png",
+          "contentSha256": "be445ceff6f97a3f3dad3dd0be407746bd5d6469a4f4857da2336ea703c94986"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "BetterTimeWarpCont",
+      "rank": 63,
+      "name": "BetterTimeWarpContinued",
+      "downloads": 800555,
+      "members": [
+        "BetterTimeWarpCont"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/linuxgurugamer_179/BetterTimeWarpContinued/BetterTimeWarpContinued-1624747684.0638006.png",
+          "source": "https://spacedock.info/mod/1162/BetterTimeWarpContinued",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "1ee89d6215f3e9b9ed3298bee62b6f8460fdd275fd24e9fb0ef65cd8862ad0df",
+          "credit": "linuxgurugamer",
+          "width": 1280,
+          "height": 720,
+          "mime": "image/png",
+          "contentSha256": "7632423da7e8157c99ba2fdaa0bac7cfb22617e3cfd5b7da1970db62ba01ec2f"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "RealFuels",
+      "rank": 64,
+      "name": "Real Fuels",
+      "downloads": 767928,
+      "members": [
+        "RealFuels"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "USITools",
+      "rank": 65,
+      "name": "USI Tools",
+      "downloads": 765469,
+      "members": [
+        "USITools"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/UmbraSpaceIndustries/USITools/HEAD/docs/images/USILogo_tran.png",
+          "source": "https://github.com/UmbraSpaceIndustries/USITools/blob/HEAD/docs/images/USILogo_tran.png",
+          "alt": "docs/images/USILogo_tran.png",
+          "kind": "project-icon",
+          "key": "4b6ec744b7fdeb55e84ac6c39ffcd87b90d1151aed5b642525ac81e0d015f92a",
+          "credit": "RoverDude",
+          "width": 389,
+          "height": 159,
+          "mime": "image/png",
+          "contentSha256": "61eb73eb4dccd5e51cae6f55fc1bb6c66f06c865058aca92dca05fa4f0b20f56"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/UmbraSpaceIndustries/USITools/HEAD/FOR_RELEASE/GameData/000_USITools/Agency/USILogo.png",
+          "source": "https://github.com/UmbraSpaceIndustries/USITools/blob/HEAD/FOR_RELEASE/GameData/000_USITools/Agency/USILogo.png",
+          "alt": "FOR_RELEASE/GameData/000_USITools/Agency/USILogo.png",
+          "kind": "project-icon",
+          "key": "04aa30fec5d8e5d3f54e89d45c0c87f40935035b1107cf9ddff5228bbd5a27bf",
+          "credit": "RoverDude",
+          "width": 256,
+          "height": 160,
+          "mime": "image/png",
+          "contentSha256": "8a7b60d60ef697d36fd7fc76ff8386493f01a1f41665980981ff755d059933f2"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "KerbalJointReinforcementNext",
+      "rank": 66,
+      "name": "Kerbal Joint Reinforcement - Next",
+      "downloads": 754683,
+      "members": [
+        "KerbalJointReinforcementNext"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/meirumeiru/Kerbal-Joint-Reinforcement/HEAD/Resources/Unity-UI/Assets/TextMesh%20Pro/Examples%20%26%20Extras/Textures/Text%20Overflow%20-%20Linked%20Text%20UI%20Screenshot.png",
+          "source": "https://github.com/meirumeiru/Kerbal-Joint-Reinforcement/blob/HEAD/Resources/Unity-UI/Assets/TextMesh%20Pro/Examples%20%26%20Extras/Textures/Text%20Overflow%20-%20Linked%20Text%20UI%20Screenshot.png",
+          "alt": "Resources/Unity-UI/Assets/TextMesh Pro/Examples & Extras/Textures/Text Overflow - Linked Text UI Screenshot.png",
+          "kind": "publisher-art",
+          "key": "de92307c7c1802c7a8574c4fc236ffebb22d330e1d1886df2e83552b1ec6b9ca",
+          "credit": "ferram4, Rudolf Meier",
+          "width": 500,
+          "height": 357,
+          "mime": "image/png",
+          "contentSha256": "6085a191a9981df78a26f7218bc051fd113430674b545f0889dd757e87df0941"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/meirumeiru/Kerbal-Joint-Reinforcement/HEAD/Resources/Unity-UI/Assets/Images/IRWindowBG.png",
+          "source": "https://github.com/meirumeiru/Kerbal-Joint-Reinforcement/blob/HEAD/Resources/Unity-UI/Assets/Images/IRWindowBG.png",
+          "alt": "Resources/Unity-UI/Assets/Images/IRWindowBG.png",
+          "kind": "publisher-art",
+          "key": "0c1e7bca509afb137ff432c4cf7c4e6386d1a431c7fc7e6cea6499b6808239f5",
+          "credit": "ferram4, Rudolf Meier",
+          "width": 256,
+          "height": 256,
+          "mime": "image/png",
+          "contentSha256": "f8098b7cb640bb43dcf91fe241555999216e7dd54da6e9cf2934df0d1c0b20cc"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/meirumeiru/Kerbal-Joint-Reinforcement/HEAD/Resources/Unity-UI/Assets/Images/IRWindowBox.png",
+          "source": "https://github.com/meirumeiru/Kerbal-Joint-Reinforcement/blob/HEAD/Resources/Unity-UI/Assets/Images/IRWindowBox.png",
+          "alt": "Resources/Unity-UI/Assets/Images/IRWindowBox.png",
+          "kind": "publisher-art",
+          "key": "1fd538d779b097a4912ee8db7020c72b1e23beaeb67904247af222dfd7ac8900",
+          "credit": "ferram4, Rudolf Meier",
+          "width": 256,
+          "height": 256,
+          "mime": "image/png",
+          "contentSha256": "46568df7f3fab825789bc46c77fe8b6cb26051ba60f27dc38be81bf5e3e9176d"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "PlanetShine",
+      "rank": 67,
+      "name": "PlanetShine",
+      "downloads": 698846,
+      "members": [
+        "PlanetShine",
+        "PlanetShine-Config-Default"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "CryoTanks",
+      "rank": 68,
+      "name": "Cryo Tanks",
+      "downloads": 695302,
+      "members": [
+        "CryoTanks-Core",
+        "CryoTanks"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "DeployableEngines",
+      "rank": 69,
+      "name": "Deployable Engines Plugin",
+      "downloads": 689324,
+      "members": [
+        "DeployableEngines"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "KSP-Recall",
+      "rank": 70,
+      "name": "KSP Recall",
+      "downloads": 688339,
+      "members": [
+        "KSP-Recall"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Lisias_20517/KSP-Recall/KSP-Recall-1590183070.4064715.jpg",
+          "source": "https://spacedock.info/mod/2434/KSP-Recall",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "5b354aa63f43c4722e8bfcf011f483a45c0e0e7e8ba3562c4c92f62ec3c38654",
+          "credit": "LisiasT",
+          "width": 650,
+          "height": 650,
+          "mime": "image/jpeg",
+          "contentSha256": "ad6b7dd50a6bbcbb1a8f433730a03e8e0ee1c852ffe9b767afc1d5697a5194a3"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "SpaceXLegs",
+      "rank": 71,
+      "name": "Kerbal Reusability Expansion",
+      "downloads": 677242,
+      "members": [
+        "SpaceXLegs"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/EmbersArc_2817/Kerbal_Reusability_Expansion/Kerbal_Reusability_Expansion-1498812129.835737.png",
+          "source": "https://spacedock.info/mod/841/Kerbal%20Reusability%20Expansion",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "ac0b49b8c1ff06d1baf87929f0589032ddcd3e1f91fa0dae0ce9dea1decbc4ad",
+          "credit": "EmbersArc, damon",
+          "width": 1876,
+          "height": 816,
+          "mime": "image/png",
+          "contentSha256": "5da16d5abddaf8b9365dea34c03d9cfb164292b75b88c6854015224ccd3f0cf8"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "USI-Core",
+      "rank": 72,
+      "name": "USI Core",
+      "downloads": 673405,
+      "members": [
+        "USI-Core"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/UmbraSpaceIndustries/USI_Core/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/ReactorPack/Parts/%40thumbs/USI.Nuke.625_icon.png",
+          "source": "https://github.com/UmbraSpaceIndustries/USI_Core/blob/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/ReactorPack/Parts/%40thumbs/USI.Nuke.625_icon.png",
+          "alt": "FOR_RELEASE/GameData/UmbraSpaceIndustries/ReactorPack/Parts/@thumbs/USI.Nuke.625_icon.png",
+          "kind": "project-icon",
+          "key": "eb4f94e1fd37d332f4cd31d096ea0a332bf2ca4c53b40c77a0ea94be1a43575b",
+          "credit": "RoverDude",
+          "width": 256,
+          "height": 256,
+          "mime": "image/png",
+          "contentSha256": "f66aa6e0dfe3a89ea573e0a4387ce6339fb4d857fa80279124d9e9e6d67d8f52"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/UmbraSpaceIndustries/USI_Core/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/ReactorPack/Parts/%40thumbs/USI.Nuke.125.S_icon.png",
+          "source": "https://github.com/UmbraSpaceIndustries/USI_Core/blob/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/ReactorPack/Parts/%40thumbs/USI.Nuke.125.S_icon.png",
+          "alt": "FOR_RELEASE/GameData/UmbraSpaceIndustries/ReactorPack/Parts/@thumbs/USI.Nuke.125.S_icon.png",
+          "kind": "project-icon",
+          "key": "671927c932f7d7d958e7487714e9672357b1274a51f1bda6d86dff8b7bcb1397",
+          "credit": "RoverDude",
+          "width": 256,
+          "height": 256,
+          "mime": "image/png",
+          "contentSha256": "98f9cc76468d8aeaa0f836ee78892673968aede571520885370d90ba326706bc"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "Kerbalism",
+      "rank": 73,
+      "name": "Kerbalism",
+      "downloads": 671171,
+      "members": [
+        "Kerbalism",
+        "Kerbalism-Config-Default",
+        "Kerbalism-SystemHeat",
+        "KerbalismEngineFailures",
+        "KerbalismSystemHeatCompat"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://github.com/Kerbalism/Kerbalism/raw/master/misc/img/banner.png",
+          "source": "https://github.com/Kerbalism/Kerbalism",
+          "alt": "KerbalismBanner",
+          "kind": "publisher-art",
+          "key": "5fc36f7d34cd13c253dc8e0ca8d5d8058849ddf5cd5c6a3f9a656659aeb65dfa",
+          "credit": "Kerbalism Contributors",
+          "width": 1600,
+          "height": 676,
+          "mime": "image/png",
+          "contentSha256": "96903474a8eb645d95f2721b38f3f1f4ec1a271b3add0789f2549c9d531e81f8"
+        },
+        {
+          "url": "https://spacedock.info/content/N70_4889/Kerbalism/Kerbalism-1596930544.4230936.png",
+          "source": "https://spacedock.info/mod/1774/Kerbalism",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "5560d6b1455eb0b815909ee220ceb0b96dfd0f7070f55081d1962a24ce7e808f",
+          "credit": "Kerbalism Contributors",
+          "width": 520,
+          "height": 600,
+          "mime": "image/png",
+          "contentSha256": "121eec6822bb9dbea59ce06da96546c5ab289c4b70d53b57b05119df3f473cf7"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "RealPlume-StockConfigs",
+      "rank": 74,
+      "name": "Real Plume - Stock Configs",
+      "downloads": 666421,
+      "members": [
+        "RealPlume-StockConfigs"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "KerbalKonstructs",
+      "rank": 75,
+      "name": "Kerbal Konstructs",
+      "downloads": 651314,
+      "members": [
+        "KerbalKonstructs"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/GER_Space_8909/Kerbal-Konstructs/Kerbal-Konstructs-1479250625.5826087.png",
+          "source": "https://spacedock.info/mod/1052/Kerbal-Konstructs",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "52f27e6a05a042098976b277827e78bb623e16f3a5e529637de1da24f4feffbd",
+          "credit": "AlphaAsh, ozraven, Ger_space, ryanc55, KSP-RO",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "19d81345cf241a4784a40c29a1d6a005bf8c89585da3be1dbbaa0e7f7bd05def"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "JanitorsCloset",
+      "rank": 76,
+      "name": "The Janitor's Closet",
+      "downloads": 650196,
+      "members": [
+        "JanitorsCloset"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/linuxgurugamer_179/The_Janitors_Closet/The_Janitors_Closet-1477536060.0319965.png",
+          "source": "https://spacedock.info/mod/944/The%20Janitor's%20Closet",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "902beb545461d12ffacca307fb3a150c168a05b12660a38abaa6517397a1c848",
+          "credit": "linuxgurugamer",
+          "width": 570,
+          "height": 326,
+          "mime": "image/png",
+          "contentSha256": "ba8b14c81b7030a1dc2994c09b6251a09af9395935523fa0e4f1a40d06f75c26"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "FreeIva",
+      "rank": 77,
+      "name": "FreeIva",
+      "downloads": 641170,
+      "members": [
+        "FreeIva"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/JonnyOThan_33590/FreeIva/FreeIva-1668095034.png",
+          "source": "https://spacedock.info/mod/3151/FreeIva",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "e13b6fec688c56959f3c0df28d614825caaabee05f73706ca4bb07860718d7a8",
+          "credit": "pizzaoverhead, Icecovery, JonnyOThan",
+          "width": 3840,
+          "height": 2160,
+          "mime": "image/png",
+          "contentSha256": "6f46f8af9e31ce002b4bafe6ae6544b43278bf57ffe19fa7b72a761fe6a3611b"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "AlternateResourcePanel",
+      "rank": 78,
+      "name": "Alternate Resource Panel",
+      "downloads": 637627,
+      "members": [
+        "TriggerAu-Flags",
+        "AlternateResourcePanel"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/TriggerAu_4023/Alternate_Resource_Panel/Alternate_Resource_Panel-1465713331.515267.png",
+          "source": "https://spacedock.info/mod/763/Alternate%20Resource%20Panel",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "14450f236fbd9f1f24bc76fb3a179e474f92a1f0d3f904323d5507987a3aebaa",
+          "credit": "TriggerAu",
+          "width": 480,
+          "height": 171,
+          "mime": "image/png",
+          "contentSha256": "b0ddfb66babc1f303be544649412fbeb3a8c24b3501cb9cf001814758d82bd36"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "ContractConfigurator-KerbinSpaceStation",
+      "rank": 79,
+      "name": "Contract Pack: Bases and Stations Reborn",
+      "downloads": 636264,
+      "members": [
+        "ContractConfigurator-KerbinSpaceStation"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/linuxgurugamer/KerbinSpaceStation/HEAD/GameData/ContractPacks/KerbinSpaceStation/Agents/StationLogo.png",
+          "source": "https://github.com/linuxgurugamer/KerbinSpaceStation/blob/HEAD/GameData/ContractPacks/KerbinSpaceStation/Agents/StationLogo.png",
+          "alt": "GameData/ContractPacks/KerbinSpaceStation/Agents/StationLogo.png",
+          "kind": "project-icon",
+          "key": "f3c5199a6c08bffaba2253343fba7e5554f62c39bbf5f3fcfecf49f3cd6eb6af",
+          "credit": "severedsolo, Aelfhe1m, linuxgurugamer",
+          "width": 256,
+          "height": 160,
+          "mime": "image/png",
+          "contentSha256": "a3bcb6a8de94368d7263fec13850b4c7728a4e0a75c31ab5df19ce0ed9b05090"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "HeatControl",
+      "rank": 80,
+      "name": "Heat Control",
+      "downloads": 635281,
+      "members": [
+        "HeatControl"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/LglT484.png?fb",
+          "source": "https://spacedock.info/mod/537/Heat%20Control",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "b854fa4e10d3a3e4f5a17fe1f4bf0a402447ff97d375f3c0544125cd29439f9a",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1024,
+          "height": 768,
+          "mime": "image/png",
+          "contentSha256": "1992352bfc2478be0005c7fd7551ac55ba8650ab053425bead0c70f5ae99b020"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "SystemHeat",
+      "rank": 81,
+      "name": "System Heat",
+      "downloads": 635090,
+      "members": [
+        "SystemHeat-Converters",
+        "SystemHeat-FissionEngines",
+        "SystemHeat-FissionReactors",
+        "SystemHeat-Harvesters",
+        "SystemHeat-CryoTanks",
+        "SystemHeat-IonEngines",
+        "SystemHeat"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/VIlv86n.png",
+          "source": "https://github.com/KSPModStewards/SystemHeat/wiki/Building-Cooling-Loops",
+          "alt": "Publisher documentation image",
+          "kind": "publisher-art",
+          "key": "59a49619fdf10d15b053b769fa6d09bbd1ff6b248f9e349c6aa4dd628834931d",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 995,
+          "height": 1010,
+          "mime": "image/png",
+          "contentSha256": "fd1a1fd93d0ac213de7cb433d6406212cc527444e06cbd06e8ad49732b355c5e"
+        },
+        {
+          "url": "https://i.imgur.com/9fltvFM.png",
+          "source": "https://github.com/KSPModStewards/SystemHeat/wiki/Building-Cooling-Loops",
+          "alt": "Publisher documentation image",
+          "kind": "publisher-art",
+          "key": "b3cd639a53c9b4c7891d7fd37b99aca33a3d053408202f38a15d3119ab030a5a",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1025,
+          "height": 917,
+          "mime": "image/png",
+          "contentSha256": "c3dd304d5f784215bbf9fca562e001fb12e9a2410a4b151f885349a156a69af3"
+        },
+        {
+          "url": "https://i.imgur.com/T1vfwaZ.png",
+          "source": "https://github.com/KSPModStewards/SystemHeat/wiki/Building-Cooling-Loops",
+          "alt": "Publisher documentation image",
+          "kind": "publisher-art",
+          "key": "135873c710d4b2c6bd08a6218018a271ce394b7cec95d1b16fbc837e13c2154d",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 405,
+          "height": 315,
+          "mime": "image/png",
+          "contentSha256": "91f2a899d5f379ae00c09358054bfed7e1a2d379cf7f3dd7ef331017d03c6ea7"
+        },
+        {
+          "url": "https://i.imgur.com/5tyH281.png",
+          "source": "https://github.com/KSPModStewards/SystemHeat/wiki/Building-Cooling-Loops",
+          "alt": "Publisher documentation image",
+          "kind": "publisher-art",
+          "key": "2a3ca1d5f6fa1250199f925cbb34b69eda286897b7ee875b85ad5cf6f90f053d",
+          "credit": "Nertea (Chris Adderley)",
+          "width": 1637,
+          "height": 885,
+          "mime": "image/png",
+          "contentSha256": "3f70ad1a33c6c24ebcdf82cd2f84fbd1925eb6a26c36a93705f70d889c585a95"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "RealHeat",
+      "rank": 82,
+      "name": "RealHeat",
+      "downloads": 631393,
+      "members": [
+        "RealHeat"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "KSPTextureLoader",
+      "rank": 83,
+      "name": "KSP Texture Loader",
+      "downloads": 629415,
+      "members": [
+        "KSPTextureLoader"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "TUFX",
+      "rank": 84,
+      "name": "TUFX",
+      "downloads": 624764,
+      "members": [
+        "TUFX"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/KSPModStewards/TUFX/HEAD/Assets/screenshot65.png",
+          "source": "https://github.com/KSPModStewards/TUFX/blob/HEAD/Assets/screenshot65.png",
+          "alt": "Assets/screenshot65.png",
+          "kind": "publisher-art",
+          "key": "a057efc0f659d769328faf8add2821724e1e47e705378af79c65ff3c121d8f55",
+          "credit": "shadowmage45, JonnyOThan",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "dfeec303873a77c6c437c6697dfb367a75f9401335acc4b810bb477abaa339c5"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/KSPModStewards/TUFX/HEAD/Assets/screenshot67.png",
+          "source": "https://github.com/KSPModStewards/TUFX/blob/HEAD/Assets/screenshot67.png",
+          "alt": "Assets/screenshot67.png",
+          "kind": "publisher-art",
+          "key": "cbdad544361e6de2b95f6850b43c2743652f9773d526a723fe06a5d2794f6299",
+          "credit": "shadowmage45, JonnyOThan",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "861bb4c86cd7050a2d2cc6e192aff69ac3050ff826608dfd1e1fbef742c7bad4"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/KSPModStewards/TUFX/HEAD/Assets/screenshot68.png",
+          "source": "https://github.com/KSPModStewards/TUFX/blob/HEAD/Assets/screenshot68.png",
+          "alt": "Assets/screenshot68.png",
+          "kind": "publisher-art",
+          "key": "62595bd05941403358c16772e9a68662b2ac31a9f37015bc611a1f1210525b30",
+          "credit": "shadowmage45, JonnyOThan",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "aaff8c20867287a0ccceb923d818bc039ea88c3ec5e136c3a2641bb834e20b40"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "TransferWindowPlannerFork",
+      "rank": 85,
+      "name": "Transfer Window Planner - Fork",
+      "downloads": 623989,
+      "members": [
+        "TransferWindowPlannerFork"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/Nazfib/TransferWindowPlanner/HEAD/PluginFiles/GameData/TriggerTech/Flags/TriggerTechLogo.png",
+          "source": "https://github.com/Nazfib/TransferWindowPlanner/blob/HEAD/PluginFiles/GameData/TriggerTech/Flags/TriggerTechLogo.png",
+          "alt": "PluginFiles/GameData/TriggerTech/Flags/TriggerTechLogo.png",
+          "kind": "project-icon",
+          "key": "1dd37aa598247f38eeecaf37a9032aeafb163a8c57e4c798661f8b8241de6d81",
+          "credit": "TriggerAu, Nazfib",
+          "width": 256,
+          "height": 160,
+          "mime": "image/png",
+          "contentSha256": "2b4561659f63c8fdbdf45fb3ea4bc1e24be88cc58fb0bbca97de5b58b50b56c9"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Nazfib/TransferWindowPlanner/HEAD/PluginFiles/GameData/TriggerTech/Flags/TriggerTechLogo2.png",
+          "source": "https://github.com/Nazfib/TransferWindowPlanner/blob/HEAD/PluginFiles/GameData/TriggerTech/Flags/TriggerTechLogo2.png",
+          "alt": "PluginFiles/GameData/TriggerTech/Flags/TriggerTechLogo2.png",
+          "kind": "project-icon",
+          "key": "b61cfec2acef208342e855d8be2df95475a382e8174c3a42663c4152d6bc0e1f",
+          "credit": "TriggerAu, Nazfib",
+          "width": 256,
+          "height": 160,
+          "mime": "image/png",
+          "contentSha256": "3eb22af6392242af71fe3f66639bc442147e4cf6416801d99b9e5ca586b3ae3e"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Nazfib/TransferWindowPlanner/HEAD/Images/img_dvLegend.png",
+          "source": "https://github.com/Nazfib/TransferWindowPlanner/blob/HEAD/Images/img_dvLegend.png",
+          "alt": "Images/img_dvLegend.png",
+          "kind": "publisher-art",
+          "key": "2da86b2340d26602989e2a7f3c8e22e939e0af504e322bf568fe1434b3540372",
+          "credit": "TriggerAu, Nazfib",
+          "width": 540,
+          "height": 360,
+          "mime": "image/png",
+          "contentSha256": "21077d5c945f5d067fad2dfd62df19a7a40073d9edd3319c4de5837e248099fa"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Nazfib/TransferWindowPlanner/HEAD/Images/img_PorkChopAxis.png",
+          "source": "https://github.com/Nazfib/TransferWindowPlanner/blob/HEAD/Images/img_PorkChopAxis.png",
+          "alt": "Images/img_PorkChopAxis.png",
+          "kind": "publisher-art",
+          "key": "d94f5ee8ceec383f7dc0d2910f6264ce8a3d2fd514c67fa4c4cb3459c5b1a736",
+          "credit": "TriggerAu, Nazfib",
+          "width": 314,
+          "height": 314,
+          "mime": "image/png",
+          "contentSha256": "196b426d507ad02122c7f2e741714f1c10b5bf10f2537744b2709cbe2df48758"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "VenStockRevamp",
+      "rank": 86,
+      "name": "Ven's Stock Part Revamp",
+      "downloads": 622593,
+      "members": [
+        "VenStockRevamp-Core",
+        "VenStockRevamp-NewParts",
+        "VenStockRevamp"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/Kerbas-ad-astra/Stock-Revamp/master/comparison.png",
+          "source": "https://github.com/Kerbas-ad-astra/Stock-Revamp",
+          "alt": "Left: stock; Right: revamped",
+          "kind": "publisher-art",
+          "key": "343b5b2b4a859b12a1c2e3cbce6b8f3ff413f0d2eb4fa5bdd0494b29106130a3",
+          "credit": "VenVen, Kerbas-ad-astra",
+          "width": 1164,
+          "height": 1440,
+          "mime": "image/png",
+          "contentSha256": "0acd91fc9da2e00a0aeeaf26398da448254f3035d65c8a619dd215093a85f8da"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "PatchManager",
+      "rank": 87,
+      "name": "Patch Manager",
+      "downloads": 612617,
+      "members": [
+        "PatchManager"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "KAS",
+      "rank": 88,
+      "name": "Kerbal Attachment System",
+      "downloads": 592087,
+      "members": [
+        "KAS"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/cwqR7In.jpeg?fb",
+          "source": "https://spacedock.info/mod/1987/Kerbal%20Attachment%20System%20(KAS)",
+          "alt": "Publisher gallery cover",
+          "kind": "publisher-art",
+          "key": "fd11dde66b242c7af7dc9fc3e817cd1d2a9814f8881980832787852e2becf118",
+          "credit": "IgorZ",
+          "width": 1768,
+          "height": 992,
+          "mime": "image/jpeg",
+          "contentSha256": "831f6516a52ba17d946bda2578930f8875b5a917455f9ccbd0c5711afba4772b"
+        },
+        {
+          "url": "https://i.imgur.com/h802Kys.jpeg",
+          "source": "https://spacedock.info/mod/1987/Kerbal%20Attachment%20System%20(KAS)",
+          "alt": "Publisher gallery",
+          "kind": "publisher-art",
+          "key": "afbea42a3838b4200582c024c13f492b29ec1285e03c165a15860b16425de520",
+          "credit": "IgorZ",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/jpeg",
+          "contentSha256": "f3df7bf0da918a635fab366ae100e75c1b5e3f871c124b13ae198c5c2de0d5ba"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "RP-0",
+      "rank": 89,
+      "name": "RP-1 Legacy Version",
+      "downloads": 580729,
+      "members": [
+        "RP-0",
+        "RP-1"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://github.com/KSP-RO/RP-1/raw/master/Source/RP-1%20Logo.png",
+          "source": "https://github.com/KSP-RO/RP-1",
+          "alt": "RP-1 Logo",
+          "kind": "publisher-art",
+          "key": "ae4b679eb8d2b1e6533ec0777c7d967424aea87a86009170473dd39ef23af21f",
+          "credit": "RP-1 Group",
+          "width": 2100,
+          "height": 2100,
+          "mime": "image/png",
+          "contentSha256": "828a427ce444898ea71646ff2e52acfd43a9ca1b27558cc53cbc748f30ba5f7e"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "Shabby",
+      "rank": 90,
+      "name": "Shabby",
+      "downloads": 580673,
+      "members": [
+        "Shabby"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "KSP-AVC",
+      "rank": 91,
+      "name": "KSP AVC",
+      "downloads": 576337,
+      "members": [
+        "KSP-AVC"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://media.forgecdn.net/avatars/thumbnails/6/299/256/256/635354962572200678.png",
+          "source": "https://www.curseforge.com/kerbal/ksp-mods/ksp-avc-add-on-version-checker",
+          "alt": "Publisher project icon",
+          "kind": "project-icon",
+          "key": "1733cb02ec0833cc44c18387e67bc6604545c7287feab2e43dca58559f3307f5",
+          "credit": "cybutek, linuxgurugamer",
+          "width": 256,
+          "height": 208,
+          "mime": "image/png",
+          "contentSha256": "a9cdaf5eba70c606b5cf65e23e72bef2feb51e39085452aa85b3fe69bcb01653"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "USI-LS",
+      "rank": 92,
+      "name": "USI Life Support",
+      "downloads": 572445,
+      "members": [
+        "USI-LS"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/UmbraSpaceIndustries/USI-LS/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/%40thumbs/USILS.Recycler_icon.png",
+          "source": "https://github.com/UmbraSpaceIndustries/USI-LS/blob/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/%40thumbs/USILS.Recycler_icon.png",
+          "alt": "FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/@thumbs/USILS.Recycler_icon.png",
+          "kind": "project-icon",
+          "key": "0e62e5f55fe9b472f6262d406247aea9255c7fc683052960f2d65cf09fed34b1",
+          "credit": "RoverDude",
+          "width": 256,
+          "height": 256,
+          "mime": "image/png",
+          "contentSha256": "86ce81ff94972e4547ab70ae34ce7a0620612eba1197dbeeede50b2e4bed9b86"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/UmbraSpaceIndustries/USI-LS/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/%40thumbs/USILS.SmCupola_icon.png",
+          "source": "https://github.com/UmbraSpaceIndustries/USI-LS/blob/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/%40thumbs/USILS.SmCupola_icon.png",
+          "alt": "FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/@thumbs/USILS.SmCupola_icon.png",
+          "kind": "project-icon",
+          "key": "be9e71ed3045189edbefe74b0b98aa865af37f6626d7bcc43704d7fe7de63b59",
+          "credit": "RoverDude",
+          "width": 256,
+          "height": 256,
+          "mime": "image/png",
+          "contentSha256": "45e60b6828d03da7bbe1bbe6228397d6b0312548bc35a329113da6c06ce1beda"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/UmbraSpaceIndustries/USI-LS/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/%40thumbs/USILS.LgRecycler_icon.png",
+          "source": "https://github.com/UmbraSpaceIndustries/USI-LS/blob/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/%40thumbs/USILS.LgRecycler_icon.png",
+          "alt": "FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/@thumbs/USILS.LgRecycler_icon.png",
+          "kind": "project-icon",
+          "key": "7f50292c4dd05e66c249a96af7ec5f3d164d3c21d2ad9e5270ce7e652a66741c",
+          "credit": "RoverDude",
+          "width": 256,
+          "height": 256,
+          "mime": "image/png",
+          "contentSha256": "9bcf64f2a095f867cdf6a03fa6a527f8a63bd6aa6881f02896f99d78c41ffc99"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/UmbraSpaceIndustries/USI-LS/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/%40thumbs/LifeSupportMiniPack_icon.png",
+          "source": "https://github.com/UmbraSpaceIndustries/USI-LS/blob/HEAD/FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/%40thumbs/LifeSupportMiniPack_icon.png",
+          "alt": "FOR_RELEASE/GameData/UmbraSpaceIndustries/LifeSupport/Parts/@thumbs/LifeSupportMiniPack_icon.png",
+          "kind": "project-icon",
+          "key": "9f8399fb7d709da4deef5ff54028f7d1f9d3a508166d444e7be9c1d078e85d27",
+          "credit": "RoverDude",
+          "width": 256,
+          "height": 256,
+          "mime": "image/png",
+          "contentSha256": "8511d03eae3a21eaf3051ee6ec1edb9f54c625c77ef8903f3299af7f84af20ad"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "KIS",
+      "rank": 93,
+      "name": "Kerbal Inventory System",
+      "downloads": 571432,
+      "members": [
+        "KIS"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/ihsoft_20222/Kerbal_Inventory_System_KIS/Kerbal_Inventory_System_KIS-1532072779.569956.jpg",
+          "source": "https://spacedock.info/mod/1909/Kerbal%20Inventory%20System%20(KIS)",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "e5d6394e8e02b98d22621e7c304a65f9b68781b1cff46bfad8c2dc0007a851f8",
+          "credit": "IgorZ, KospY, Winn75",
+          "width": 737,
+          "height": 529,
+          "mime": "image/jpeg",
+          "contentSha256": "8a81693052c4dd23c5bec0652c4bd0b1f7adbbf06b1ab73bebd714bb4af82c28"
+        },
+        {
+          "url": "https://github.com/ihsoft/KIS/raw/master/WikiImages/Cover.jpg",
+          "source": "https://github.com/ihsoft/KIS",
+          "alt": "Cover",
+          "kind": "publisher-art",
+          "key": "da6ec0416e31bb5cb40d5c54f0a8232c4857462b74ed39af6bad0173fefd1fc7",
+          "credit": "IgorZ, KospY, Winn75",
+          "width": 837,
+          "height": 529,
+          "mime": "image/jpeg",
+          "contentSha256": "c875f860e42f7218cecb00d64b756a7e1bdb1b0b964ace1a416dfc8fe39b1db6"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "HideEmptyTechNodes",
+      "rank": 94,
+      "name": "Hide Empty Tech Tree Nodes",
+      "downloads": 567268,
+      "members": [
+        "HideEmptyTechNodes"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "BDAnimationModules",
+      "rank": 95,
+      "name": "BahamutoD Animation Modules",
+      "downloads": 563178,
+      "members": [
+        "BDAnimationModules"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "BDArmoryContinued",
+      "rank": 96,
+      "name": "BD Armory Continued",
+      "downloads": 562432,
+      "members": [
+        "BDArmoryContinued"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Papa_Joe_926/BDArmoryContinued/BDArmoryContinued-1470103192.4904277.png",
+          "source": "https://spacedock.info/mod/867/BDArmoryContinued",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "9d42276aa4b2cdf6add2258241911981745e44f60b2865bc4f3d666c735949c1",
+          "credit": "BahamutoD, Papa_Joe, jrodrigv, ouloul",
+          "width": 1190,
+          "height": 397,
+          "mime": "image/png",
+          "contentSha256": "36c765f19bb209f3932b755b3dcc1d816bb7d433af2595f455bf4e9502749d3f"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "OuterPlanetsMod",
+      "rank": 97,
+      "name": "Outer Planets Mod",
+      "downloads": 557063,
+      "members": [
+        "OuterPlanetsMod"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/CaptRobau_1263/Outer_Planets_Mod/Outer_Planets_Mod-1700674670.png",
+          "source": "https://spacedock.info/mod/233/Outer%20Planets%20Mod",
+          "alt": "Publisher cover",
+          "kind": "publisher-art",
+          "key": "5a0ba8a1dac5177c71d8baf991e450da2921f72fa2f4865c7ebe9847223218f1",
+          "credit": "CaptRobau, Poodmund, Galileo88",
+          "width": 1920,
+          "height": 515,
+          "mime": "image/png",
+          "contentSha256": "3eced63618038fdb472d41702ec98ddd7b9f12790b41b666ca46d2feb7b1157e"
+        },
+        {
+          "url": "https://i.imgur.com/UK9iFdW.png",
+          "source": "https://spacedock.info/mod/233/Outer%20Planets%20Mod",
+          "alt": "https://i.imgur.com/UK9iFdW.png",
+          "kind": "publisher-art",
+          "key": "3b19aba1d64ab1e17239434c7617c835efb707bc1f5f3a5ad8c463d89a211cd9",
+          "credit": "CaptRobau, Poodmund, Galileo88",
+          "width": 1123,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "7da3abdfae0720e899060e0764eac0d0d48c9362e394ee736248ddeddf043f7a"
+        },
+        {
+          "url": "https://i.imgur.com/BAAuPqq.png",
+          "source": "https://spacedock.info/mod/233/Outer%20Planets%20Mod",
+          "alt": "https://i.imgur.com/BAAuPqq.png",
+          "kind": "publisher-art",
+          "key": "03eb2b2059790e6b1b77cdee38c42563cb612772fc2c8fe3b088a929f2fc2986",
+          "credit": "CaptRobau, Poodmund, Galileo88",
+          "width": 1123,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "e90edc13007a55fcd7852153e03bdaf1c69e54e9a4c09605a9058144ed1e86d5"
+        },
+        {
+          "url": "https://i.imgur.com/zSVXpQp.png",
+          "source": "https://spacedock.info/mod/233/Outer%20Planets%20Mod",
+          "alt": "https://i.imgur.com/zSVXpQp.png",
+          "kind": "publisher-art",
+          "key": "ce79d85c3df0a3b4be41f136965d42c5cdc211f7c4c4889505debd07069e985d",
+          "credit": "CaptRobau, Poodmund, Galileo88",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "4b62b7288e72b053b726da8f29026dcbad810dc6f90677b232d4e5c88d6ebc7b"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    },
+    {
+      "primary": "SASS-OPM",
+      "rank": 98,
+      "name": "SASS-OPM",
+      "downloads": 556160,
+      "members": [
+        "SASS-OPM"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "KSCSwitcher",
+      "rank": 99,
+      "name": "KSC Switcher",
+      "downloads": 554583,
+      "members": [
+        "KSCSwitcher"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+    },
+    {
+      "primary": "Deferred",
+      "rank": 100,
+      "name": "Deferred",
+      "downloads": 551045,
+      "members": [
+        "Deferred"
+      ],
+      "checked": "2026-10-16T04:48:24.875903+00:00",
+      "images": [
+        {
+          "url": "https://i.imgur.com/RIjNtSZ.png",
+          "source": "https://github.com/LGhassen/Deferred",
+          "alt": "enter image description here",
+          "kind": "publisher-art",
+          "key": "a6a171b3ca6222c13066d7008d4d5b1b64d51ff4478f767d8ad22eab872b205e",
+          "credit": "Blackrack",
+          "width": 1404,
+          "height": 965,
+          "mime": "image/png",
+          "contentSha256": "491d49244877da309717df60a0e2f09b96ebaf0ffbab1c2f0de3edb69d590b9c"
+        },
+        {
+          "url": "https://i.imgur.com/ZgSDZnu.jpeg",
+          "source": "https://github.com/LGhassen/Deferred",
+          "alt": "enter image description here",
+          "kind": "publisher-art",
+          "key": "c5af57b45c0c863933c4c6caab0923f9faf6057b9309f0176ee2b59b1f28df35",
+          "credit": "Blackrack",
+          "width": 5120,
+          "height": 4320,
+          "mime": "image/jpeg",
+          "contentSha256": "6a2a569d884369754a80096f67638c6147801ec5fe2fb3ca13c1d245c7278626"
+        }
+      ],
+      "imageStatus": "publisher",
+      "note": "Publisher imagery for this project; not specific to the selected release."
+    }
+  ]
+}

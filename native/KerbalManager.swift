@@ -21,6 +21,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"), let image = NSImage(contentsOf: iconURL) {
+            NSApp.applicationIconImage = image
+        }
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.add(self, name: "kerbal")
         configuration.userContentController.addUserScript(WKUserScript(source: """
@@ -116,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             let log = try FileHandle(forWritingTo: logURL); try log.seekToEnd()
             let process = Process()
             process.executableURL = URL(fileURLWithPath: runtime)
-            process.arguments = ["-m", "kerbal", "--port", "8908"]
+            process.arguments = ["-B", "-m", "kerbal", "--port", "8908"]
             process.currentDirectoryURL = resources
             process.environment = ProcessInfo.processInfo.environment.merging(["PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "PYTHONUNBUFFERED": "1"]) { _, new in new }
             process.standardOutput = log; process.standardError = log

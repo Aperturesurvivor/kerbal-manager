@@ -10,15 +10,17 @@ mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources" .build/mo
 # Only terminate this project's previous desktop window; keep the local server and jobs alive.
 /usr/bin/pkill -f "^$APP_BUNDLE/Contents/MacOS/KerbalManager$" || true
 /usr/bin/xcrun swiftc native/KerbalManager.swift -o "$APP_BUNDLE/Contents/MacOS/KerbalManager" -framework Cocoa -framework WebKit -module-cache-path "$ROOT_DIR/.build/module-cache" -target "$(/usr/bin/uname -m)-apple-macosx14.0"
+"$PYTHON" script/build_icon.py
 "$PYTHON" - "$APP_BUNDLE" "$PYTHON" <<'PY'
 import pathlib,plistlib,shutil,sys
 bundle=pathlib.Path(sys.argv[1]); resources=bundle/'Contents/Resources'
-for name in ('kerbal','web'):
+for name in ('kerbal','web','media'):
  target=resources/name
  if target.exists():shutil.rmtree(target)
  shutil.copytree(name,target,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+shutil.copy2('.build/AppIcon.icns',resources/'AppIcon.icns')
 with (bundle/'Contents/Info.plist').open('wb') as f:
- plistlib.dump({'CFBundleExecutable':'KerbalManager','CFBundleIdentifier':'dev.kerbal.manager','CFBundleName':'Kerbal Manager','CFBundleDisplayName':'Kerbal Manager','CFBundleShortVersionString':'0.1.0','CFBundleVersion':'1','CFBundlePackageType':'APPL','LSMinimumSystemVersion':'14.0','NSPrincipalClass':'NSApplication','NSAppTransportSecurity':{'NSAllowsLocalNetworking':True}},f)
+ plistlib.dump({'CFBundleExecutable':'KerbalManager','CFBundleIdentifier':'dev.kerbal.manager','CFBundleName':'Kerbal Manager','CFBundleDisplayName':'Kerbal Manager','CFBundleShortVersionString':'0.1.0','CFBundleVersion':'2','CFBundleIconFile':'AppIcon','CFBundlePackageType':'APPL','LSMinimumSystemVersion':'14.0','NSPrincipalClass':'NSApplication','NSAppTransportSecurity':{'NSAllowsLocalNetworking':True}},f)
 with (resources/'runtime.plist').open('wb') as f:plistlib.dump({'Python':sys.argv[2]},f)
 PY
 /usr/bin/codesign --force --deep --sign - "$APP_BUNDLE"

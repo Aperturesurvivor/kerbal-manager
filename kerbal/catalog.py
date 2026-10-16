@@ -40,8 +40,9 @@ def category(mod):
 
 
 class Catalog:
-    def __init__(self, file):
+    def __init__(self, file, media=None):
         self.file = Path(file)
+        self.media = media
         self.lock = threading.RLock()
         self.signature = None
         self.modules = {}
@@ -79,24 +80,28 @@ class Catalog:
         author = mod.get("author", [])
         author = [author] if isinstance(author, str) else author
         resources = mod.get("resources", {})
-        return {"id": mod["identifier"], "name": mod.get("name", mod["identifier"]), "author": ", ".join(author), "version": str(mod["version"]), "description": mod.get("abstract", ""), "detail": mod.get("description", mod.get("abstract", "")), "category": category(mod), "tags": mod.get("tags", []), "size": mod.get("download_size", 0), "installSize": mod.get("install_size", 0), "license": mod.get("license", "Unspecified"), "compatible": compatible(mod, game), "gameMin": mod.get("ksp_version_min", mod.get("ksp_version", "Any")), "gameMax": mod.get("ksp_version_max", mod.get("ksp_version", "Any")), "released": mod.get("release_date"), "depends": mod.get("depends", []), "conflicts": mod.get("conflicts", []), "recommends": mod.get("recommends", []), "resources": {k: v for k, v in resources.items() if isinstance(v, str) and v.startswith("https://")}, "kind": mod.get("kind", "package"), "downloads": self.downloads.get(mod["identifier"], 0)}
+        return {"media": self.media.summary(mod["identifier"]) if self.media else None, "id": mod["identifier"], "name": mod.get("name", mod["identifier"]), "author": ", ".join(author), "version": str(mod["version"]), "description": mod.get("abstract", ""), "detail": mod.get("description", mod.get("abstract", "")), "category": category(mod), "tags": mod.get("tags", []), "size": mod.get("download_size", 0), "installSize": mod.get("install_size", 0), "license": mod.get("license", "Unspecified"), "compatible": compatible(mod, game), "gameMin": mod.get("ksp_version_min", mod.get("ksp_version", "Any")), "gameMax": mod.get("ksp_version_max", mod.get("ksp_version", "Any")), "released": mod.get("release_date"), "depends": mod.get("depends", []), "conflicts": mod.get("conflicts", []), "recommends": mod.get("recommends", []), "resources": {k: v for k, v in resources.items() if isinstance(v, str) and v.startswith("https://")}, "kind": mod.get("kind", "package"), "downloads": self.downloads.get(mod["identifier"], 0)}
 
-    def search(self, game, query="", selected="All mods", only_compatible=True, offset=0, limit=36):
+    def search(self, game, query="", selected="All mods", only_compatible=True, offset=0, limit=36, collection="all"):
+        if collection not in ("all", "popular"): raise ManagerError("Unknown catalog collection.")
         self.load()
         result = []
         query = query.casefold().strip()
         for identifier in list(self.modules):
             mod = self.metadata(identifier, game=game)
             if not mod or mod.get("kind") == "dlc": continue
+            if collection == "popular":
+                project = self.media.by_mod.get(identifier) if self.media else None
+                if not project or project["primary"] != identifier: continue
             if only_compatible and not compatible(mod, game): continue
             if selected != "All mods" and category(mod) != selected: continue
             author = mod.get("author", [])
             text = " ".join(str(x) for x in (identifier, mod.get("name", ""), mod.get("abstract", ""), author)).casefold()
             if query and query not in text: continue
             result.append(self.summary(mod, game))
-        featured = {"Scatterer": 0, "Waterfall": 1, "ReStock": 2, "KerbalEngineerRedux": 3, "ParallaxContinued": 4}
-        result.sort(key=lambda m: (featured.get(m["id"], 99), m["name"].casefold()))
-        return {"items": result[offset:offset+limit], "total": len(result), "offset": offset, "limit": limit, "catalogTotal": len(self.modules), "updated": self.file.stat().st_mtime, "source": "CKAN KSP-default"}
+        if collection == "popular": result.sort(key=lambda m: m["media"]["rank"])
+        else: result.sort(key=lambda m: (-int(m.get("downloads") or 0), m["name"].casefold()))
+        return {"items": result[offset:offset+limit], "total": len(result), "offset": offset, "limit": limit, "catalogTotal": len(self.modules), "updated": self.file.stat().st_mtime, "source": "CKAN KSP-default", "collection": collection, "curatedTotal": len(self.media.projects) if self.media else 0}
 
     def detail(self, identifier, game, version=None):
         mod = self.metadata(identifier, game=game, version=version)

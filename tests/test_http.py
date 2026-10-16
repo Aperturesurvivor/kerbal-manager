@@ -6,7 +6,15 @@ from urllib.request import Request, urlopen
 from kerbal.server import make_server
 
 
+class Artwork:
+    def fetch(self, key):
+        from kerbal.files import ManagerError
+        if key != 'known': raise ManagerError('Unknown artwork')
+        return b'fixture-raster', 'image/png'
+
+
 class Fixture:
+    media = Artwork()
     def bootstrap(self): return {'active': None, 'profiles': []}
     def switch(self, identifier): return {'active': identifier}
 
@@ -33,6 +41,14 @@ class HTTPTests(unittest.TestCase):
             self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])
         for route in ['/kerbal/SPEC.md', '/kerbal/../kerbal/server.py', '/state.sqlite3']:
             self.assertEqual(self.request(route)[0], 404)
+    def test_artwork_is_same_origin_cacheable_and_unknown_keys_are_not_proxied(self):
+        code, body, headers = self.request('/kerbal/api/media/known')
+        self.assertEqual(code, 200)
+        self.assertEqual(body, b'fixture-raster')
+        self.assertEqual(headers['Content-Type'], 'image/png')
+        self.assertIn('private', headers['Cache-Control'])
+        self.assertEqual(self.request('/api/media/http%3A%2F%2Flocalhost')[0], 404)
+
     def test_host_and_tailnet_identity_are_required(self):
         self.assertEqual(self.request('/api/health', headers={'Host': 'attacker.test'})[0], 403)
         self.assertEqual(self.request('/api/health', headers={'Host': 'example.ts.net'})[0], 403)

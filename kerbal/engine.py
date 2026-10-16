@@ -15,6 +15,7 @@ from .catalog import Catalog, compatible
 from .ckan import CKAN, parse_changes, same_changes
 from .files import ManagerError, check_space, copy_profile, independent_copy, managed_root, operation_lock, profile_fingerprint, read_json, running_in, stage_restore, tree_bytes, validate_game
 from .store import Store
+from .media import MediaLibrary
 
 
 def now(): return datetime.now(timezone.utc).isoformat()
@@ -28,7 +29,8 @@ class Engine:
         (self.home / "profiles").mkdir(exist_ok=True)
         (self.home / "snapshots").mkdir(exist_ok=True)
         catalog_file = catalog_file or Path.home() / "Library/Application Support/CKAN/repos/4A85405A-KSP-default.json"
-        self.catalog = Catalog(catalog_file)
+        self.media = MediaLibrary(self.home)
+        self.catalog = Catalog(catalog_file, media=self.media)
         self.ckan = ckan or CKAN()
         self.job_lock = threading.Lock()
         self.cancel_events = {}

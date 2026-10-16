@@ -48,6 +48,14 @@ tailscale serve --bg --https=443 --set-path=/kerbal http://127.0.0.1:8908
 
 The receiving device must use the same owner's authorized Tailscale identity. The serving Mac must be awake, connected, and running the manager. Other tailnet identities are denied. Native access uses loopback and needs no Tailscale account.
 
+## Mod imagery and app icon
+
+Discover now opens a curated **Popular 100** collection. The selector also exposes the complete CKAN catalog. Texture resolutions and related package variants share project pages, while the underlying install queue still uses exact CKAN identifiers and releases.
+
+The collection has 113 reviewed publisher images across 64 projects, with original colors, galleries, visible credits, source links, and local caching. The remaining 36 projects have clearly labeled metadata cards rather than invented screenshots. Media is not tied to the selected release. The browser never contacts external image hosts directly. See [the media ledger](media/README.md) for coverage and provenance; `python3 script/cache_media.py` optionally prefetches everything for offline browsing.
+
+The native app has a generated monochrome orbital icon, packaged at all standard macOS sizes and used as its browser favicon. The source and generation prompt are retained in `native/Assets/`.
+
 ## MCP foundation
 
 A read-only MCP stdio adapter exposes profiles, inventory, catalog search, release details, diagnostics, and recovery-point listings. It reads the same running local manager; no model integration or key is needed. Filesystem changes remain in the app's review flow for this alpha.
@@ -76,7 +84,7 @@ Live evidence on the development Mac: a clean independent 1.12.5 profile; actual
 - In-place upgrades, automatic unmanaged-mod adoption, save backups, provider-choice dialogs, modpack import/export, and recovery-point deletion are not implemented. To change a managed mod's version, review removal and then install the desired release.
 - Recovery points cover mods and configuration, not saves. An interrupted operation with a recovery point blocks further mutations until restored. A machine failure during the final directory swap may require manual recovery; this is not a crash-atomic filesystem transaction.
 - Checking version bounds is for display/filtering. Package solving, conflict checks, checksums, and extraction belong to CKAN.
-- No AI chat, remote model, telemetry, public release, or automatic game repair is connected. Artwork is illustrative, not actual KSP screenshots.
+- No AI chat, remote model, telemetry, public release, or automatic game repair is connected. Mod imagery comes from credited publishers; the app icon is generated artwork.
 
 ## Open-source preparation
 

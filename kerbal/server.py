@@ -15,7 +15,7 @@ from .engine import Engine
 from .files import ManagerError
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icons.js": "icons.js", "/assets/lunar-frontier.png": "assets/lunar-frontier.png", "/assets/catalog-atlas.png": "assets/catalog-atlas.png"}
+STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icons.js": "icons.js", "/assets/app-icon.png": "assets/app-icon.png"}
 
 
 def tailnet_identity():
@@ -60,11 +60,11 @@ def make_server(engine, port=8908, identity=None):
             if self.headers.get("Sec-Fetch-Site") in ("cross-site", "same-site"): return False
             return self.headers.get("Content-Type", "").split(";", 1)[0] == "application/json"
 
-        def send_bytes(self, data, content_type, code=200):
+        def send_bytes(self, data, content_type, code=200, cache_control="no-store"):
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", cache_control)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
@@ -86,7 +86,13 @@ def make_server(engine, port=8908, identity=None):
                 if route == "/api/bootstrap": return self.json({**engine.bootstrap(), "csrf": token})
                 if route == "/api/catalog":
                     p = engine.profile(query.get("profile"))
-                    return self.json(engine.catalog.search(p["version"], query=query.get("q", "")[:200], selected=query.get("category", "All mods"), only_compatible=query.get("compatible", "1") != "0", offset=max(0, int(query.get("offset", 0))), limit=min(60, max(1, int(query.get("limit", 36))))))
+                    return self.json(engine.catalog.search(p["version"], query=query.get("q", "")[:200], selected=query.get("category", "All mods"), only_compatible=query.get("compatible", "1") != "0", offset=max(0, int(query.get("offset", 0))), limit=min(60, max(1, int(query.get("limit", 36)))), collection=query.get("collection", "all")))
+                if route.startswith("/api/media/"):
+                    try:
+                        data, mime = engine.media.fetch(route.split("/")[-1])
+                        return self.send_bytes(data, mime, cache_control="private, max-age=86400")
+                    except (ManagerError, OSError, ValueError):
+                        return self.json({"error": "Publisher artwork is unavailable."}, 404)
                 if route.startswith("/api/mods/"):
                     p = engine.profile(query.get("profile")); return self.json(engine.catalog.detail(route.split("/")[-1], p["version"], query.get("version")))
                 if route.startswith("/api/jobs/"): return self.json(engine.get_job(route.split("/")[-1]))
