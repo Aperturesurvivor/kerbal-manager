@@ -1,0 +1,122 @@
+import Cocoa
+import WebKit
+
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKUIDelegate {
+    var window: NSWindow!
+    var webView: WKWebView!
+    var server: Process?
+    var attempts = 0
+    let baseURL = URL(string: "http://127.0.0.1:8908/")!
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        let configuration = WKWebViewConfiguration()
+        configuration.userContentController.add(self, name: "kerbal")
+        webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
+        webView.setValue(false, forKey: "drawsBackground")
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 940), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+        window.title = "Kerbal Manager"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
+        window.minSize = NSSize(width: 900, height: 640)
+        window.backgroundColor = .black
+        window.contentView = webView
+        window.center()
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        let mainMenu = NSMenu()
+        let appMenuItem = NSMenuItem(); mainMenu.addItem(appMenuItem)
+        let appMenu = NSMenu(); appMenuItem.submenu = appMenu
+        appMenu.addItem(withTitle: "About Kerbal Manager", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Quit Kerbal Manager", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let editItem = NSMenuItem(); mainMenu.addItem(editItem)
+        let edit = NSMenu(title: "Edit"); editItem.submenu = edit
+        for (name, selector, key) in [("Undo", "undo:", "z"), ("Cut", "cut:", "x"), ("Copy", "copy:", "c"), ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")] {
+            edit.addItem(withTitle: name, action: Selector(selector), keyEquivalent: key)
+        }
+        NSApp.mainMenu = mainMenu
+        checkServer(startIfNeeded: true)
+    }
+
+    func checkServer(startIfNeeded: Bool) {
+        var request = URLRequest(url: baseURL.appendingPathComponent("api/health"))
+        request.timeoutInterval = 2
+        URLSession.shared.dataTask(with: request) { data, response, _ in
+            let httpStatus = (response as? HTTPURLResponse)?.statusCode
+            var managerName: String?
+            if let data = data, let object = try? JSONSerialization.jsonObject(with: data), let dictionary = object as? [String: Any] {
+                managerName = dictionary["name"] as? String
+            }
+            let valid = httpStatus == 200 && managerName == "Kerbal Manager"
+            DispatchQueue.main.async {
+                if valid { self.webView.load(URLRequest(url: self.baseURL)); return }
+                if startIfNeeded { self.startServer() }
+                self.attempts += 1
+                if self.attempts < 30 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.checkServer(startIfNeeded: false) }
+                } else { self.showError("The local manager could not start. Check ~/Library/Application Support/KerbalManager/server.log and ensure port 8908 is available.") }
+            }
+        }.resume()
+    }
+
+    func startServer() {
+        guard let resources = Bundle.main.resourceURL,
+              let runtime = NSDictionary(contentsOf: resources.appendingPathComponent("runtime.plist"))?["Python"] as? String else {
+            showError("The application runtime is missing. Rebuild Kerbal Manager."); return
+        }
+        let home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/KerbalManager")
+        do {
+            try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+            let logURL = home.appendingPathComponent("server.log")
+            if !FileManager.default.fileExists(atPath: logURL.path) { FileManager.default.createFile(atPath: logURL.path, contents: nil) }
+            let log = try FileHandle(forWritingTo: logURL); try log.seekToEnd()
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: runtime)
+            process.arguments = ["-m", "kerbal", "--port", "8908"]
+            process.currentDirectoryURL = resources
+            process.environment = ProcessInfo.processInfo.environment.merging(["PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "PYTHONUNBUFFERED": "1"]) { _, new in new }
+            process.standardOutput = log; process.standardError = log
+            try process.run(); server = process
+            try log.close()
+        } catch { showError("Could not start the local manager: \(error.localizedDescription)") }
+    }
+
+    func showError(_ message: String) {
+        let alert = NSAlert(); alert.messageText = "Kerbal Manager needs attention"; alert.informativeText = message; alert.runModal()
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == "127.0.0.1", message.frameInfo.securityOrigin.port == 8908,
+              let body = message.body as? [String: Any], body["command"] as? String == "chooseInstallation" else { return }
+        let panel = NSOpenPanel(); panel.canChooseFiles = false; panel.canChooseDirectories = true; panel.allowsMultipleSelection = false
+        panel.message = "Choose the Kerbal Space Program folder containing GameData."
+        panel.prompt = "Add installation"
+        panel.beginSheetModal(for: window) { result in
+            guard result == .OK, let url = panel.url,
+                  let json = try? JSONSerialization.data(withJSONObject: [url.path]),
+                  let serialized = String(data: json, encoding: .utf8) else { return }
+            self.webView.evaluateJavaScript("window.dispatchEvent(new CustomEvent('kerbal-installation-selected',{detail:\(serialized)[0]}));")
+        }
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url else { decisionHandler(.cancel); return }
+        if url.scheme == "http", url.host == "127.0.0.1", url.port == 8908 { decisionHandler(.allow); return }
+        if url.scheme == "https", navigationAction.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
+        decisionHandler(.cancel)
+    }
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url, url.scheme == "https" { NSWorkspace.shared.open(url) }
+        return nil
+    }
+}
+
+let application = NSApplication.shared
+let delegate = AppDelegate()
+application.delegate = delegate
+application.run()

@@ -1,0 +1,38 @@
+const ICONS={
+ orbit:'<ellipse cx="12" cy="12" rx="11" ry="4.5" transform="rotate(-42 12 12)"/><circle cx="12" cy="12" r="6.8"/><path d="m19 3 2-2"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ box:'<path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9M7.5 5.25l9 4.5"/>',
+ layers:'<path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+ pulse:'<path d="M2 12h5l3-9 4 18 3-9h5"/>',
+ settings:'<path d="m9 3-.7 3-2.6 1-2.7-.7-1.5 2.6L3.5 11v3L2 16.1l1.5 2.6 2.7-.7 2.6 1 .7 3h3l.7-3 2.6-1 2.7.7 1.5-2.6-1.5-2.1v-3l1.5-2.1-1.5-2.6-2.7.7-2.6-1L12.5 3Z"/><circle cx="10.5" cy="12.5" r="3"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+ moon:'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>',
+ arrowUpRight:'<path d="M6 18 18 6M6 6h12v12"/>',
+ arrowRight:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+ arrowUp:'<path d="M12 20V4m-6 6 6-6 6 6"/>',
+ chevronUp:'<path d="m6 15 6-6 6 6"/>',
+ chevronRight:'<path d="m9 5 7 7-7 7"/>',
+ chevrons:'<path d="m8 8 4-4 4 4m-8 8 4 4 4-4"/>',
+ play:'<path d="m8 4 12 8-12 8V4Z"/>',
+ chat:'<path d="M21 11.5a8.5 8.5 0 0 1-9 8.5c-1.4 0-2.8-.3-4-.9L3 21l1.6-4.8A8 8 0 0 1 3 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5Z"/>',
+ spark:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/>',
+ panelRight:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16m-6-11 3 3-3 3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ check:'<path d="m5 12 4 4L20 5"/>',
+ close:'<path d="m6 6 12 12M6 18 18 6"/>',
+ shield:'<path d="m12 2 8 4v7c0 5-8 9-8 9s-8-4-8-9V6l8-4Z"/><path d="m8 12 3 3 5-6"/>',
+ alert:'<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3v.5"/>',
+ trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
+ cloud:'<path d="M6 19a5 5 0 1 1 .5-10A6 6 0 0 1 18 8a5.5 5.5 0 0 1 0 11H6Z"/>',
+ flame:'<path d="M12 2c3 5-1 7 2 10 1-2 2-3 3-4 5 6 4 14-5 14S1 14 7 8c-1 5 3 7 3 3 0-3-1-5 2-9Z"/>',
+ wrench:'<path d="M21 3a6 6 0 0 1-7 8L6 20a2 2 0 0 1-3-3l9-8a6 6 0 0 1 8-7l-4 4 2 2 3-5Z"/>',
+ code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/>',
+ history:'<path d="M3 11a9 9 0 1 1 3 8M3 4v7h7m2-5v6l4 2"/>',
+ folder:'<path d="M3 20V4h6l2 3h10v13H3Z"/>',
+ link:'<path d="m10 14 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 0 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>'
+};
+const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||ICONS.box}</svg>`;
+
+window.KerbalIcon = icon;
