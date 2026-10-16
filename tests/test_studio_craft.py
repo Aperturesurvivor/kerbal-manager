@@ -44,7 +44,7 @@ class CraftTests(unittest.TestCase):
         with self.assertRaises(ManagerError):CraftDocument(SOURCE).apply({'type':'setting','id':'pod_1','module':'MysteryPlugin','field':'unknown','value':'changed'}, {})
 
     def test_legacy_encoding_and_extended_attachment_references_survive(self):
-        data=SOURCE[3:].replace(b'Original',b'Old\xa8ship').replace(b'\tlink = tank_2',b'\tlink = tank_2\r\n\tattN = bottom,tank_2_0|-1|0_0|1|0')
+        data=SOURCE[3:].replace(b'Original',b'Old\xa8ship').replace(b'\tlink = tank_2',b'\tlink = tank_2\r\n\tattN = bottom,tank_2_0|-1|0_0|1|0\r\n\tattN = top,Null_0_0|1|0_0|-1|0')
         doc=CraftDocument(data)
         self.assertEqual(doc.validate(),[])
         self.assertEqual(doc.to_bytes(),data)

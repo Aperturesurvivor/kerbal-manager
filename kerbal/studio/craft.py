@@ -69,7 +69,7 @@ class CraftDocument:
             for key in ('attN','srfN'):
                 for v in node.values(key):
                     fields=v.text.split(',');target=fields[1].strip() if len(fields)>1 else ''
-                    if target not in known|{'None','-1',''} and not any(target.startswith(k+'_') for k in known):issues.append('Craft has a missing attachment reference.')
+                    if target not in known|{'None','-1','','Null_0'} and not target.startswith('Null_0_') and not any(target.startswith(k+'_') for k in known):issues.append('Craft has a missing attachment reference.')
             for v in node.values('sym'):
                 if v.text not in known|{'None','-1',''}:issues.append('Craft has a missing symmetry reference.')
             for entry in node.children():
