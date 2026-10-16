@@ -16,6 +16,10 @@ from .files import ManagerError
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icons.js": "icons.js", "/assets/app-icon.png": "assets/app-icon.png"}
+for name in ('studio.js','studio-view.js','studio-math.js','studio.css'):
+    STATIC['/'+name]=name
+for name in ('three.module.js','three.core.js','OrbitControls.js','TransformControls.js','DDSLoader.js'):
+    STATIC['/vendor/three/'+name]='vendor/three/'+name
 
 
 def tailnet_identity():

@@ -85,7 +85,7 @@ class StudioService:
                     try:safe_file(file,root)
                     except ManagerError:continue
                     ship_id=digest((profile_id+':'+str(file.relative_to(root))).encode())[:24]
-                    ships[ship_id]={'path':file,'id':ship_id,'name':file.stem,'facility':Path(relative).name,'location':label,'bytes':file.stat().st_size}
+                    ships[ship_id]={'path':file,'id':ship_id,'name':file.stem,'facility':Path(relative).name,'location':label,'destination':key,'bytes':file.stat().st_size}
         return ships,destinations
 
     def ships(self,profile_id):
@@ -130,7 +130,8 @@ class StudioService:
     def response(self,record):
         p=self.engine.profile(record['profile']);craft=CraftDocument(decode(record['history'][record['cursor']])).summary()
         index=self.index(p['id']);missing=sorted({i['part'] for i in craft['instances'] if i['part'] not in index.parts})
-        return {k:record[k] for k in ('id','profile','revision','source','sourceDigest','indexSignature')}|{'craft':craft,'canSave':bool(p.get('managed')),'missingParts':missing,'issues':craft['issues']+(['Part definitions changed; reopen the ship before publishing.'] if index.signature!=record['indexSignature'] else [])}
+        craft['displayName']=getattr(index,'localized',{}).get(craft['name'],craft['name'])
+        return {k:record[k] for k in ('id','profile','revision','source','sourceDigest','indexSignature')}|{'craft':craft,'canUndo':record['cursor']>0,'canRedo':record['cursor']<len(record['history'])-1,'canSave':bool(p.get('managed')),'missingParts':missing,'issues':craft['issues']+(['Part definitions changed; reopen the ship before publishing.'] if index.signature!=record['indexSignature'] else [])}
 
     def draft(self,profile_id,draft_id):
         with self.guard:return self.response(self.load(profile_id,draft_id))

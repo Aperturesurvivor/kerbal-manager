@@ -54,6 +54,10 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('/api/health', headers={'Host': 'example.ts.net'})[0], 403)
         self.assertEqual(self.request('/api/health', headers={'Host': 'example.ts.net', 'Tailscale-User-Login': 'other@example.com'})[0], 403)
         self.assertEqual(self.request('/api/health', headers={'Host': 'example.ts.net', 'Tailscale-User-Login': 'owner@example.com'})[0], 200)
+    def test_studio_modules_are_local_and_prefixed(self):
+        for route in ('studio.js','studio-view.js','studio-math.js','studio.css','vendor/three/three.module.js','vendor/three/three.core.js','vendor/three/OrbitControls.js'):
+            self.assertEqual(self.request('/kerbal/'+route)[0],200)
+        self.assertEqual(self.request('/vendor/three/../../kerbal/server.py')[0],404)
     def test_csrf_and_origin_protect_mutations(self):
         token = json.loads(self.request('/api/bootstrap')[1])['csrf']
         headers = {'Content-Type': 'application/json'}

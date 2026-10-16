@@ -161,7 +161,7 @@ def model_scene(index,part_id):
                     for ext in ('','.dds','.png','.jpg','.jpeg','.tga','.mbm'):
                         try:key=index.asset_id(Path(str(candidate)+ext))
                         except ManagerError:continue
-                        if key:texture['asset']=key;break
+                        if key:texture['asset']=key;texture['format']=index.asset(key).suffix.lower();break
                     if texture['asset']:break
             scene['transform']={k:reference[k] for k in ('position','rotation','scale')};scenes.append(scene)
             issues.extend(scene['warnings'])

@@ -112,6 +112,7 @@ class PartIndex:
                     try:add_asset(file)
                     except (ManagerError,OSError):pass
             self.parts,self.assets,self.signature,self.issues=parts,assets,signature,issues
+            self.localized=localized
             return self.result()
 
     def result(self):return {'parts':[{k:v for k,v in part.items() if k!='template'} for part in self.parts.values()],'signature':self.signature,'issues':self.issues,'fidelity':'Raw definitions; ModuleManager patches are not evaluated.'}

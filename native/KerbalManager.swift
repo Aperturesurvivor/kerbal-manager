@@ -12,11 +12,12 @@ final class WindowDragArea: NSView {
     }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKUIDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKUIDelegate, WKDownloadDelegate {
     var window: NSWindow!
     var webView: WKWebView!
     var server: Process?
     var attempts = 0
+    var downloads: [WKDownload] = []
     let baseURL = URL(string: "http://127.0.0.1:8908/")!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -155,9 +156,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = navigationAction.request.url else { decisionHandler(.cancel); return }
-        if url.scheme == "http", url.host == "127.0.0.1", url.port == 8908 { decisionHandler(.allow); return }
+        if url.scheme == "http", url.host == "127.0.0.1", url.port == 8908 {
+            decisionHandler(navigationAction.shouldPerformDownload && url.path == "/api/studio/export" ? .download : .allow); return
+        }
         if url.scheme == "https", navigationAction.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
         decisionHandler(.cancel)
+    }
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if let url = navigationResponse.response.url, url.host == "127.0.0.1", url.port == 8908, url.path == "/api/studio/export" {
+            decisionHandler(.download)
+        } else { decisionHandler(navigationResponse.canShowMIMEType ? .allow : .cancel) }
+    }
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        downloads.append(download); download.delegate = self
+    }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        downloads.append(download); download.delegate = self
+    }
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        guard let url = response.url, url.host == "127.0.0.1", url.port == 8908, url.path == "/api/studio/export" else { completionHandler(nil); return }
+        let panel = NSSavePanel(); panel.title = "Export craft"; panel.prompt = "Export"
+        panel.nameFieldStringValue = "Kerbal Studio.craft"
+        panel.beginSheetModal(for: window) { result in completionHandler(result == .OK ? panel.url : nil) }
+    }
+    func downloadDidFinish(_ download: WKDownload) { downloads.removeAll { $0 === download } }
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        downloads.removeAll { $0 === download }
+        if (error as NSError).code != NSURLErrorCancelled { showError("Craft export could not finish: \(error.localizedDescription)") }
     }
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = navigationAction.request.url, url.scheme == "https" { NSWorkspace.shared.open(url) }
