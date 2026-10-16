@@ -1,6 +1,6 @@
 # Parts Studio design
 
-Date: October 15, 2026. Status: design and pinned local Three.js dependency approved by Josiah ("Yeah do it"); implementation planning in progress.
+Date: October 15, 2026. Status: deferred at Josiah’s request. Unfinished implementation is preserved on the `parts-studio` branch (checkpoint `b31d116`); the working mod manager excludes Studio.
 
 ## Intended result
 

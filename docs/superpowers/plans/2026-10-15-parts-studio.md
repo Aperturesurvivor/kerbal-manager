@@ -1,5 +1,6 @@
 # Parts Studio Implementation Plan
 
+Status: deferred at Josiah’s request on October 15, 2026. Unfinished work is preserved on `parts-studio` at `b31d116`; this plan is not active.
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build an integrated editor that opens, renders, creates, modifies, and safely saves real KSP craft using stock and installed mod parts.
