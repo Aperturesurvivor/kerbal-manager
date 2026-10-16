@@ -48,6 +48,26 @@ class StudioService:
 
     def catalog(self,profile_id):return self.index(profile_id).result()
 
+    def model(self,profile_id,part_id):
+        from .models import model_scene
+        index=self.index(profile_id)
+        if part_id not in index.parts:raise ManagerError('This part is not installed in the selected profile.')
+        key=digest((str(index.root)+index.signature+part_id+'scene-v1').encode())
+        cache=self.home/'cache'/(key+'.json')
+        if cache.is_file() and not cache.is_symlink():return json.loads(cache.read_text())
+        scene=model_scene(index,part_id);atomic_write(cache,json.dumps(scene,allow_nan=False).encode());return scene
+
+    def texture(self,profile_id,asset_id):
+        from .textures import texture_image
+        file=self.index(profile_id).asset(asset_id)
+        if file.suffix.lower() not in {'.png','.jpg','.jpeg','.dds'}:raise ManagerError('This asset is not a supported texture.')
+        if file.stat().st_size>64*1024**2:raise ManagerError('Texture input is too large.')
+        data=file.read_bytes();key=digest(data+b'texture-v1');cache=self.home/'cache'/(key+'.png')
+        if cache.is_file() and not cache.is_symlink():return cache.read_bytes(),'image/png'
+        image,mime=texture_image(data)
+        if mime=='image/png':atomic_write(cache,image)
+        return image,mime
+
     def ship_paths(self,profile_id):
         p=self.engine.profile(profile_id);root=Path(p['path']).resolve();ships={};destinations={}
         roots=[('Ships/VAB','VAB · profile'),('Ships/SPH','SPH · profile')]

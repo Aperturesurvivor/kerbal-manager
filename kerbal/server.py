@@ -88,6 +88,10 @@ def make_server(engine, port=8908, identity=None):
                 if route == "/api/studio/parts": return self.json(engine.studio.catalog(query.get('profile')))
                 if route == "/api/studio/ships": return self.json(engine.studio.ships(query.get('profile')))
                 if route == "/api/studio/draft": return self.json(engine.studio.draft(query.get('profile'),query.get('draft','')))
+                if route == "/api/studio/model": return self.json(engine.studio.model(query.get('profile'),query.get('part','')))
+                if route == "/api/studio/texture":
+                    image,mime=engine.studio.texture(query.get('profile'),query.get('asset',''))
+                    return self.send_bytes(image,mime,cache_control='private, max-age=86400')
                 if route == "/api/studio/export":
                     data=engine.studio.export(query.get('profile'),query.get('draft',''),int(query.get('revision',-1)))
                     return self.send_bytes(data,'application/octet-stream',extra_headers={'Content-Disposition':'attachment; filename="Kerbal Studio.craft"'})
