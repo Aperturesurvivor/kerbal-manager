@@ -1,6 +1,6 @@
 # Parts Studio design
 
-Date: October 15, 2026. Status: proposed for owner review; implementation has not started.
+Date: October 15, 2026. Status: design and pinned local Three.js dependency approved by Josiah ("Yeah do it"); implementation planning in progress.
 
 ## Intended result
 
@@ -62,7 +62,7 @@ Animation, custom shaders, procedural geometry, fairing generation, robotics, dr
 
 ## Rendering dependency requiring approval
 
-Recommend locally vendored **Three.js r180 / 0.180.0** and the matching OrbitControls/TransformControls/DDSLoader modules from the same upstream revision. This is one new third-party dependency, requiring Josiah's approval under the standing dependency rule. Do not add it until approved.
+Use locally vendored **Three.js r180 / 0.180.0** and the matching OrbitControls/TransformControls/DDSLoader modules from the same upstream revision. Josiah approved this dependency with the design. The resolved upstream commit is `0af9729d0c143a86a1d725d6e2c3ad83301f3f34`.
 
 Pin the upstream commit and record SHA-256 digests for each vendored file and the MIT license in a manifest. No CDN requests, automatic updates, package-manager switch, or new Node build toolchain. Serve the checked-in files through explicit static routes under the existing same-origin policy. Keep the Python backend standard-library-only. Implement the format reader independently; do not incorporate the GPL community importer into a project whose license is still undecided.
 
@@ -98,4 +98,4 @@ Flight physics, delta-v/thrust simulation, arbitrary plugin execution, editing p
 
 ## Review check
 
-The design covers open/create/modify/save, real stock/mod assets, profile integration, preservation, unsupported content, dependency approval, and observable validation. It does not authorize third-party dependency addition or claim implementation. The recommended execution method is a single agent in the existing clean repository, with incremental commits and no public release. Written design review is the next step before the detailed implementation plan.
+The design covers open/create/modify/save, real stock/mod assets, profile integration, preservation, unsupported content, dependency approval, and observable validation. Josiah approved the design and renderer dependency; implementation is not claimed. The recommended execution method is native execution in this chat, with incremental commits and no public release. The detailed implementation plan is the next review artifact.
