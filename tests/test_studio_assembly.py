@@ -26,7 +26,8 @@ class AssemblyTests(unittest.TestCase):
         ship=CraftDocument(result).summary();self.assertEqual(len(ship['instances']),3);self.assertFalse(ship['preservationOnly'])
         clone=ship['instances'][-1];self.assertEqual(clone['position'],[2,-1,0]);self.assertEqual(clone['parent'],'pod_1')
         result=CraftDocument(result).apply({'type':'remove','id':'tank_2'},PARTS)
-        self.assertFalse(CraftDocument(result).validate());self.assertNotIn(b'part = tank_2',result)
+        self.assertFalse(CraftDocument(result).validate());self.assertNotIn('tank_2',[p['id'] for p in CraftDocument(result).summary()['instances']])
+        self.assertNotIn(b'\r\r\n',result)
 
     def test_radial_and_mirror_groups_have_real_instances(self):
         for mode,count in [('radial',4),('mirror',2)]:

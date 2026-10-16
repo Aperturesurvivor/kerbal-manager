@@ -67,7 +67,7 @@ class Assembly:
 
     def release(self,parent,identifier):
         if not parent:return
-        self.update(parent,remove={'link':lambda v:v==identifier,'attN':lambda v:v.split(',')[1].startswith(identifier) if ',' in v else False})
+        self.update(parent,remove={'link':lambda v:v==identifier,'attN':lambda v:target(v)==identifier or target(v).startswith(identifier+'_')})
 
     def node(self,identifier,name):
         row=self.rows[identifier];part=self.parts.get(row['part'])
@@ -155,7 +155,7 @@ class Assembly:
             branch=set(self.branch(identifier));self.release(self.rows[identifier]['parent'],identifier)
             for old in branch:self.raw[old]=''
             for old in set(self.rows)-branch:
-                self.update(old,remove={'sym':lambda v:v in branch,'attN':lambda v:any(target(v).startswith(b) for b in branch),'srfN':lambda v:any(target(v).startswith(b) for b in branch)})
+                self.update(old,remove={'sym':lambda v:v in branch,'attN':lambda v:any(target(v)==b or target(v).startswith(b+'_') for b in branch),'srfN':lambda v:any(target(v)==b or target(v).startswith(b+'_') for b in branch)})
         elif kind=='duplicate':
             offset=vector(command.get('offset',[1,0,0]),3,None)
             self.clone(identifier,lambda p:plus(p,offset),lambda q:q)
@@ -181,7 +181,7 @@ class Assembly:
                 for part in group:self.update(part,{'symMethod':'Mirror' if mode=='mirror' else 'Radial'},add=[('sym',other) for other in group if other!=part])
         else:raise ManagerError('Unknown assembly operation.')
         edits=[(n.start,n.end,self.raw[n.get('part')]) for n in self.craft.nodes]
-        if self.added:edits.append((len(self.doc.text),len(self.doc.text),self.doc.newline+self.doc.newline.join(self.raw[i].replace('\n',self.doc.newline) for i in self.added)))
+        if self.added:edits.append((len(self.doc.text),len(self.doc.text),self.doc.newline+self.doc.newline.join(self.raw[i].replace('\r\n','\n').replace('\n',self.doc.newline) for i in self.added)))
         result=self.doc.patch(edits)
         from .craft import CraftDocument
         errors=CraftDocument(result).validate()
