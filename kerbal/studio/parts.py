@@ -101,6 +101,7 @@ class PartIndex:
                     relative=str(file.relative_to(self.root));source=file.relative_to(self.gamedata).parts[0]
                     owner=self.ownership.get(relative)
                     part={'id':name,'title':local(node.get('title',name)),'description':local(node.get('description','')),'category':node.get('category','Other'),'source':source,'sourceMod':owner,'mass':numeric(node.get('mass')),'cost':numeric(node.get('cost')),'models':models,'nodes':nodes,'resources':[{'name':r.get('name',''),'amount':numeric(r.get('amount')),'maxAmount':numeric(r.get('maxAmount'))} for r in node.children('RESOURCE')],'modules':modules,'variants':bool(node.children('MODULE') and 'ModulePartVariants' in modules),'placementAllowed':bool(models) and not problems,'fidelity':'raw','issues':problems,'configAsset':add_asset(file)}
+                    part['template']='\n'.join(doc.text[child.start:child.end] for child in node.children() if child.name in {'MODULE','RESOURCE'})
                     if name in parts:
                         parts[name]['placementAllowed']=False;parts[name]['issues'].append('Duplicate installed part definition.');continue
                     parts[name]=part
@@ -113,7 +114,7 @@ class PartIndex:
             self.parts,self.assets,self.signature,self.issues=parts,assets,signature,issues
             return self.result()
 
-    def result(self):return {'parts':list(self.parts.values()),'signature':self.signature,'issues':self.issues,'fidelity':'Raw definitions; ModuleManager patches are not evaluated.'}
+    def result(self):return {'parts':[{k:v for k,v in part.items() if k!='template'} for part in self.parts.values()],'signature':self.signature,'issues':self.issues,'fidelity':'Raw definitions; ModuleManager patches are not evaluated.'}
 
     def asset(self,asset_id):
         if asset_id not in self.assets:raise ManagerError('Unknown Studio asset.')

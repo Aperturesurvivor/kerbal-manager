@@ -82,6 +82,9 @@ class CraftDocument:
     def apply(self,command,parts):
         kind=command.get('type');summary=self.summary()
         if summary['preservationOnly']: raise ManagerError('This craft is preservation-only: '+summary['issues'][0])
+        if kind in {'add','attach','transform','duplicate','remove','symmetry'}:
+            from .assembly import Assembly
+            return Assembly(self,parts).run(command)
         if kind=='rename':
             name=str(command.get('name','')).strip()
             if not name or len(name)>120:raise ManagerError('Choose a ship name of 1–120 characters.')
