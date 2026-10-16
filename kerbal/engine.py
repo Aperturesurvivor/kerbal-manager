@@ -16,6 +16,7 @@ from .ckan import CKAN, parse_changes, same_changes
 from .files import ManagerError, check_space, copy_profile, independent_copy, managed_root, operation_lock, profile_fingerprint, read_json, running_in, stage_restore, tree_bytes, validate_game
 from .store import Store
 from .media import MediaLibrary
+from .studio.service import StudioService
 
 
 def now(): return datetime.now(timezone.utc).isoformat()
@@ -35,6 +36,7 @@ class Engine:
         self.job_lock = threading.Lock()
         self.cancel_events = {}
         self.active_job = None
+        self.studio = StudioService(self)
         for job in self.store.all("job"):
             if job["status"] in ("running", "queued"):
                 try:

@@ -60,11 +60,12 @@ def make_server(engine, port=8908, identity=None):
             if self.headers.get("Sec-Fetch-Site") in ("cross-site", "same-site"): return False
             return self.headers.get("Content-Type", "").split(";", 1)[0] == "application/json"
 
-        def send_bytes(self, data, content_type, code=200, cache_control="no-store"):
+        def send_bytes(self, data, content_type, code=200, cache_control="no-store", extra_headers=None):
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", cache_control)
+            for key,value in (extra_headers or {}).items(): self.send_header(key,value)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
@@ -84,6 +85,12 @@ def make_server(engine, port=8908, identity=None):
                 query = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
                 if route == "/api/health": return self.json({"name": "Kerbal Manager", "version": "0.1.0", "pid": os.getpid()})
                 if route == "/api/bootstrap": return self.json({**engine.bootstrap(), "csrf": token})
+                if route == "/api/studio/parts": return self.json(engine.studio.catalog(query.get('profile')))
+                if route == "/api/studio/ships": return self.json(engine.studio.ships(query.get('profile')))
+                if route == "/api/studio/draft": return self.json(engine.studio.draft(query.get('profile'),query.get('draft','')))
+                if route == "/api/studio/export":
+                    data=engine.studio.export(query.get('profile'),query.get('draft',''),int(query.get('revision',-1)))
+                    return self.send_bytes(data,'application/octet-stream',extra_headers={'Content-Disposition':'attachment; filename="Kerbal Studio.craft"'})
                 if route == "/api/catalog":
                     p = engine.profile(query.get("profile"))
                     return self.json(engine.catalog.search(p["version"], query=query.get("q", "")[:200], selected=query.get("category", "All mods"), only_compatible=query.get("compatible", "1") != "0", offset=max(0, int(query.get("offset", 0))), limit=min(60, max(1, int(query.get("limit", 36)))), collection=query.get("collection", "all")))
@@ -117,6 +124,10 @@ def make_server(engine, port=8908, identity=None):
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict): raise ManagerError("Expected a JSON object.")
                 route = self.route()
+                if route == "/api/studio/open": return self.json(engine.studio.open(data['profile'],data['ship']))
+                if route == "/api/studio/new": return self.json(engine.studio.new(data['profile'],data.get('facility','VAB')))
+                if route == "/api/studio/command": return self.json(engine.studio.command(data['profile'],data['draft'],data['revision'],data['command']))
+                if route == "/api/studio/save": return self.json(engine.studio.save(data['profile'],data['draft'],data['revision'],data['destination'],data['filename'],data.get('overwriteDigest')))
                 if route == "/api/active": return self.json(engine.switch(data["profile"]))
                 if route == "/api/register": return self.json(engine.register(data["path"]))
                 if route == "/api/profiles": return self.json(engine.create_profile(data["name"], data["source"], data.get("mode", "clean"), bool(data.get("includeSaves", False))), 202)
