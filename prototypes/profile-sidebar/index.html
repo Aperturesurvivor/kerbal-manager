@@ -21,12 +21,11 @@
  <button id="sidebar-scrim" class="sidebar-scrim" aria-label="Close profile sidebar" hidden></button>
  <div class="workspace">
   <header class="toolbar">
-   <div class="profile-heading"><button id="sidebar-toggle" class="icon-button" data-action="sidebar" aria-label="Toggle profiles" aria-controls="profile-sidebar" aria-expanded="false"><span data-icon="layers"></span></button><div><strong id="profile-name">Exploration</strong><small id="profile-description"></small></div></div>
-   <button class="button button-primary launch-button" data-action="launch"><span data-icon="play"></span>Play</button>
+   <div class="toolbar-leading"><button id="sidebar-toggle" class="icon-button" data-action="sidebar" aria-label="Toggle profiles" aria-controls="profile-sidebar" aria-expanded="false"><span data-icon="layers"></span></button></div>
+   <nav id="navigation" class="workspace-navigation" aria-label="Selected profile views"></nav>
+   <div class="toolbar-actions"><button class="button button-outline" data-action="queue" id="queue-status" hidden>Review changes</button><button class="button button-primary launch-button" data-action="launch"><span data-icon="play"></span>Play</button></div>
   </header>
-  <nav id="navigation" class="workspace-navigation" aria-label="Selected profile views"></nav>
   <main id="main" tabindex="-1"></main>
-  <footer class="statusbar"><span><span id="profile-context">Exploration</span><span class="status-separator">/</span><span id="installed-status">5 mods installed</span></span><button data-action="queue" id="queue-status">No pending changes</button></footer>
  </div>
 </div>
 <div id="conversation" hidden></div>
