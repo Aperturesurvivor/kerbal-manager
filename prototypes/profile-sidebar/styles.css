@@ -72,3 +72,12 @@ main>.search-wrap{max-width:800px}.data-row{padding-top:11px;padding-bottom:11px
 .setup-button.selected{background:var(--bg);border-radius:12px 0 0 12px;box-shadow:14px 0 0 var(--bg)}
 @media(max-width:700px){.setup-button.selected{background:var(--surface-2);border-radius:12px;box-shadow:none}}
 main>.filter-bar{max-width:800px;margin-left:auto;margin-right:auto}
+
+/* Scoop the selected row into the workspace with inverse rounded corners. */
+:root{--bg:#242426;--surface:#101011;--surface-2:#303033;--hover:#36363a;--line:#ffffff14}
+[data-theme="light"]{--bg:#fff;--surface:#ededf0;--surface-2:#e1e1e6;--hover:#d9d9df;--line:#0000000b}
+.setup-button.selected{position:relative;z-index:1}
+.setup-button.selected::before,.setup-button.selected::after{content:'';position:absolute;right:-12px;width:16px;height:16px;pointer-events:none}
+.setup-button.selected::before{top:-16px;background:radial-gradient(circle at 0 0,transparent 15.5px,var(--bg) 16px)}
+.setup-button.selected::after{bottom:-16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--bg) 16px)}
+@media(max-width:700px){.setup-button.selected::before,.setup-button.selected::after{display:none}}
