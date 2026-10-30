@@ -79,6 +79,7 @@ function positionSelectionHighlight(track,animate=true){
 }
 function positionSelections(animate=true){document.querySelectorAll('.selection-track').forEach(track=>positionSelectionHighlight(track,animate));}
 function renderProfileList(){
+ profileDropCleanup?.();
  $('#profile-list').innerHTML=state.profiles.map(p=>`<div class="profile-item ${p.id===state.active?'current':''}" data-profile-row="${esc(p.id)}"><button class="setup-button ${p.id===state.active?'selected':''}" data-profile="${esc(p.id)}" aria-label="Open ${esc(p.name)}" aria-describedby="profile-help" aria-pressed="${p.id===state.active}"><span class="setup-dot">${icon('folder')}</span><span class="profile-name">${esc(p.name)}</span></button><button class="profile-options icon-button" data-profile-options="${esc(p.id)}" aria-label="Options for ${esc(p.name)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="16" cy="10" r="1.3"/></svg></button></div>`).join('');
  positionSelectionHighlight($('.profile-rail'));
 }
@@ -91,7 +92,7 @@ function renderChrome(){
  paintTheme();positionSelections();
 }
 const profileViews={};
-let profileDrag=null,ignoreProfileClickUntil=0,profileMenuReturn=null;
+let profileDrag=null,profileDropCleanup=null,ignoreProfileClickUntil=0,profileMenuReturn=null;
 function moveProfile(id,index){
  const from=state.profiles.findIndex(p=>p.id===id);if(from<0)return;
  const to=Math.max(0,Math.min(state.profiles.length-1,index));if(from===to)return;
@@ -128,20 +129,49 @@ function editProfile(id,action){
  openDialog(action==='rename'?'Rename profile':'Duplicate profile',action==='rename'?'Give this setup a new name.':'Copy this setup into a separate profile.',`<form id="edit-profile-form" data-id="${esc(id)}" data-mode="${action}"><label class="field">Profile name<input name="name" id="edit-profile-name" required maxlength="40" value="${esc(action==='rename'?p.name:(p.name+' copy').slice(0,40))}" autocomplete="off"></label>${action==='duplicate'?'<p class="info-note">Copies sample installed mods and configuration. Pending changes and recovery history start empty.</p>':''}</form>`,`<button class="button button-outline" data-action="close">Cancel</button><button class="button button-primary" type="submit" form="edit-profile-form">${action==='rename'?'Save name':'Duplicate profile'}</button>`);
  $('#edit-profile-name').focus();$('#edit-profile-name').select();
 }
+function previewProfileOrder(drag,order){
+ drag.preview=order;
+ drag.items.forEach(item=>{const slot=drag.slots[order.indexOf(item.id)];item.el.style.transform=`translateY(${slot.top-item.rect.top}px)`;});
+ const selected=drag.items.find(item=>item.id===state.active),slot=drag.slots[order.indexOf(state.active)];
+ if(selected&&slot){
+  const rail=$('.profile-rail'),frame=rail.getBoundingClientRect();
+  $('#profile-highlight').style.transform=`translate(${selected.rect.left-frame.left-rail.clientLeft}px,${slot.top-frame.top-rail.clientTop}px)`;
+ }
+}
 function finishProfileDrag(commit=false){
  const drag=profileDrag;if(!drag)return;
  profileDrag=null;
  if(drag.row.hasPointerCapture(drag.pointerId))drag.row.releasePointerCapture(drag.pointerId);
- drag.ghost?.remove();drag.row.classList.remove('drag-source');
- document.body.classList.remove('reordering-profiles');$('#profile-drop-marker').hidden=true;
- if(drag.started){
-  ignoreProfileClickUntil=performance.now()+350;
-  if(commit&&drag.valid)moveProfile(drag.id,drag.index);
- }
+ document.body.classList.remove('reordering-profiles');
+ if(!drag.started)return;
+ ignoreProfileClickUntil=performance.now()+350;
+ const order=commit&&drag.valid?drag.preview:drag.original;
+ if(commit&&drag.valid){
+  const changed=order.some((id,index)=>id!==drag.original[index]);
+  state.profiles=order.map(id=>state.profiles.find(p=>p.id===id));
+  if(changed){save();$('#profile-announcement').textContent=`${state.profiles.find(p=>p.id===drag.id).name} moved to position ${order.indexOf(drag.id)+1} of ${order.length}.`;}
+  // Commit the already-previewed positions without animating them a second time.
+  drag.items.forEach(item=>{item.el.style.transition='none';item.el.style.transform='';});
+  $('#profile-list').append(...order.map(id=>drag.items.find(item=>item.id===id).el));
+  void $('#profile-list').offsetHeight;
+  drag.items.forEach(item=>item.el.style.removeProperty('transition'));
+ }else previewProfileOrder(drag,order);
+ const slot=drag.slots[order.indexOf(drag.id)],reduced=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+ drag.ghost.classList.add('settling');
+ drag.ghost.style.transform=`translate(0px,${slot.top-drag.rect.top}px)`;
+ const cleanup=()=>{
+  clearTimeout(timer);drag.ghost.remove();drag.row.closest('.profile-item')?.classList.remove('drag-source');
+  drag.items.forEach(item=>{item.el.style.transition='none';item.el.style.transform='';});
+  void $('#profile-list').offsetHeight;
+  drag.items.forEach(item=>item.el.style.removeProperty('transition'));
+  $('.profile-rail').classList.remove('sorting');profileDropCleanup=null;
+ };
+ const timer=setTimeout(cleanup,reduced?0:280);profileDropCleanup=cleanup;
 }
 $('#profile-list').addEventListener('pointerdown',e=>{
  const row=e.target.closest('.setup-button');
  if(!row||busy||!e.isPrimary||e.button!==0||state.profiles.length<2)return;
+ profileDropCleanup?.();
  closeProfileMenu();
  profileDrag={row,id:row.dataset.profile,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,rect:row.getBoundingClientRect(),started:false,valid:false};
 });
@@ -150,19 +180,22 @@ document.addEventListener('pointermove',e=>{
  if(!drag.started){
   if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<6)return;
   drag.started=true;drag.row.setPointerCapture(e.pointerId);
+  drag.items=[...$('#profile-list').querySelectorAll('.profile-item')].map(el=>({el,id:el.dataset.profileRow,rect:el.getBoundingClientRect()}));
+  drag.slots=drag.items.map(item=>item.rect);drag.original=drag.items.map(item=>item.id);drag.preview=[...drag.original];
   drag.ghost=drag.row.cloneNode(true);drag.ghost.removeAttribute('data-profile');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.tabIndex=-1;drag.ghost.className='setup-button profile-drag-ghost';
   Object.assign(drag.ghost.style,{left:`${drag.rect.left}px`,top:`${drag.rect.top}px`,width:`${drag.rect.width}px`,height:`${drag.rect.height}px`});
-  document.body.append(drag.ghost);drag.row.classList.add('drag-source');document.body.classList.add('reordering-profiles');
+  document.body.append(drag.ghost);drag.row.closest('.profile-item').classList.add('drag-source');$('.profile-rail').classList.add('sorting');document.body.classList.add('reordering-profiles');
  }
  e.preventDefault();
  drag.ghost.style.transform=`translate(6px,${e.clientY-drag.startY}px)`;
  const rail=$('.profile-rail'),rect=rail.getBoundingClientRect();
  drag.valid=e.clientX>=rect.left-12&&e.clientX<=rect.right+12&&e.clientY>=rect.top-24&&e.clientY<=rect.bottom+24;
- const others=[...$('#profile-list').querySelectorAll('.profile-item')].filter(row=>row.dataset.profileRow!==drag.id);
- const next=others.findIndex(row=>{const r=row.getBoundingClientRect();return e.clientY<r.top+r.height/2;});
- drag.index=next<0?others.length:next;
- const marker=$('#profile-drop-marker');marker.hidden=!drag.valid;
- marker.style.top=`${(next<0?others.at(-1).getBoundingClientRect().bottom+2:others[next].getBoundingClientRect().top-2)-rect.top}px`;
+ if(drag.valid){
+  const center=drag.rect.top+drag.rect.height/2+e.clientY-drag.startY;
+  const index=drag.slots.findIndex((slot,i)=>i===drag.slots.length-1||center<(slot.top+slot.height/2+drag.slots[i+1].top+drag.slots[i+1].height/2)/2);
+  const order=drag.original.filter(id=>id!==drag.id);order.splice(index,0,drag.id);
+  if(order.some((id,i)=>id!==drag.preview[i]))previewProfileOrder(drag,order);
+ }
 },{passive:false});
 document.addEventListener('pointerup',e=>{if(profileDrag?.pointerId===e.pointerId)finishProfileDrag(true);});
 document.addEventListener('pointercancel',()=>finishProfileDrag());
@@ -375,4 +408,4 @@ if(window.innerWidth<=900)$('#app').classList.remove('chat-open');
 hydrate();renderChrome();renderPage();renderChat();
 
 $('#sidebar-scrim').addEventListener('click',closeSidebar);
-window.addEventListener('resize',()=>{finishProfileDrag();closeProfileMenu();positionSelections(false);});
+window.addEventListener('resize',()=>{finishProfileDrag();profileDropCleanup?.();closeProfileMenu();positionSelections(false);});
