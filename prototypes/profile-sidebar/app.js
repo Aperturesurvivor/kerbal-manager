@@ -11,6 +11,7 @@ const ICONS={
  moon:'<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/>',
  arrowUpRight:'<path d="M6 18 18 6M6 6h12v12"/>',
  arrowRight:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+ rocket:'<path d="M9 15 6 12c1.2-3.4 4.7-8.6 14-9 .4 9.3-4.8 12.8-8 14l-3-2Z"/><circle cx="15.5" cy="7.5" r="2"/><path d="m6 12-3 1v-3l5-4m4 11-1 3h3l4-5M7 16c-3 0-4 5-4 5s5-1 5-4"/>',
  arrowUp:'<path d="M12 20V4m-6 6 6-6 6 6"/>',
  chevronUp:'<path d="m6 15 6-6 6 6"/>',
  chevronRight:'<path d="m9 5 7 7-7 7"/>',
@@ -304,7 +305,7 @@ function applyQueue(){
 function scan(){if(scanning)return;scanning=true;scanned=false;go('diagnose');renderDiagnose();setTimeout(()=>{scanning=false;scanned=true;if(page==='diagnose')renderDiagnose();},1100)}
 function repair(){if(!queue().some(q=>q.type==='repair'))queue().push({type:'repair',id:'cloud-repair'});save();renderChrome();showQueue();}
 function renderChatPage(){
- $('#main').innerHTML=`<section class="chat-workspace"><div id="chat-messages" class="chat-messages" role="log" aria-label="Chat for ${esc(profile().name)}" aria-live="polite"></div><div class="chat-compose-area"><form id="chat-form" class="chat-composer"><textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask about this profile…" aria-label="Message for ${esc(profile().name)}">${esc(chatDrafts[state.active]||'')}</textarea><button class="button button-primary" type="submit" aria-label="Send message">${icon('arrowRight')}</button></form><p class="chat-note">Prototype · Responses are simulated.</p></div></section>`;
+ $('#main').innerHTML=`<section class="chat-workspace"><div id="chat-messages" class="chat-messages" role="log" aria-label="Chat for ${esc(profile().name)}" aria-live="polite"></div><div class="chat-compose-area"><form id="chat-form" class="chat-composer"><textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask about this profile…" aria-label="Message for ${esc(profile().name)}">${esc(chatDrafts[state.active]||'')}</textarea><button class="button button-primary" type="submit" aria-label="Send message">${icon('rocket')}</button></form><p class="chat-note">Prototype · Responses are simulated.</p></div></section>`;
  renderChat();
 }
 function renderChat(){
