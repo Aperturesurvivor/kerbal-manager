@@ -17,6 +17,7 @@ Open `http://127.0.0.1:8910/` on the Mac running the server. It binds only to lo
 - New profile creates a browser-only sample setup and selects it immediately. Empty profiles offer Browse mods.
 - Play remains available on every profile page and opens a profile-specific simulation dialog. The redundant profile heading and bottom status bar are removed; a Review changes button appears beside Play when the selected profile has queued changes.
 - Browse, mod details, sample queues, recovery, settings, and theme controls are clickable. At narrow widths, Toggle profiles opens a drawer; choosing a profile or pressing Escape closes it.
+- Profile selection, header navigation, Browse categories, and mod-detail tabs share a persistent sliding highlight. The profile pill and its curved connection move as one surface. Movement takes 360ms with an ease-out curve; reduced-motion preferences disable transitions, and resizing immediately realigns the highlight.
 
 All sample versions, sizes, dependencies, diagnostics, and install/recovery outcomes are illustrative. Browser state uses a separate `kerbal-profile-sidebar-v1` localStorage key. No game folders, real manager API, mod downloads, model provider, or external network calls are connected. There is no separate assistant pane; the integrated AI input is a later design step. This is a throwaway interaction prototype, not a claim that these simulated behaviors match every production backend constraint.
 
@@ -36,3 +37,5 @@ The workspace now uses an 800px maximum content width, including search, rather 
 The design adapts [Apple's rounded-control guidance](https://developer.apple.com/videos/play/wwdc2025/310/?time=931) and Josiah's request for an Apple/ChatGPT-like agent-workspace feel; it does not claim to reproduce native Liquid Glass or a current ChatGPT screen exactly. No AI integration was added in this pass.
 
 Verified 800px list/search widths at 1920×1080, compact empty state at 1280×900, populated-list search, Browse/mod-details navigation, light/dark, and 390×844 mobile with no horizontal overflow. Console warnings/errors were empty. Existing sample profiles and queues were preserved; no install/apply actions were performed.
+
+Selection-motion checks exercised profile switching, Installed/Browse/Configuration, Browse categories, and Overview/Dependencies/Versions. Browser inspection captured an intermediate transform followed by alignment with the selected control. At 390×844, the highlight followed a category onto the second row without horizontal overflow. Mod-detail tab focus stayed on the clicked control. Reduced-motion support was reviewed in CSS; system preference emulation was not available in this browser tool.

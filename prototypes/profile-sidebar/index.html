@@ -11,7 +11,7 @@
   <a class="brand" href="#installed" aria-label="Kerbal home"><span class="brand-symbol" data-icon="orbit"></span><span>Kerbal</span></a>
   <button class="new-setup" data-action="new-profile"><span data-icon="plus"></span>New profile</button>
   <div class="profile-list-label">Profiles</div>
-  <nav id="profile-list" aria-label="Profiles"></nav>
+  <div class="profile-rail selection-track" data-current=".selected"><div class="profile-highlight selection-highlight" id="profile-highlight" aria-hidden="true" hidden></div><nav id="profile-list" aria-label="Profiles"></nav></div>
   <div class="sidebar-bottom">
    <button class="sidebar-settings" data-action="settings"><span data-icon="settings"></span>Settings</button>
    <button class="theme-toggle" data-action="theme" aria-label="Switch to light mode"><span data-icon="sun"></span><span id="theme-label">Light mode</span></button>
@@ -22,7 +22,7 @@
  <div class="workspace">
   <header class="toolbar">
    <div class="toolbar-leading"><button id="sidebar-toggle" class="icon-button" data-action="sidebar" aria-label="Toggle profiles" aria-controls="profile-sidebar" aria-expanded="false"><span data-icon="layers"></span></button></div>
-   <nav id="navigation" class="workspace-navigation" aria-label="Selected profile views"></nav>
+   <div class="workspace-navigation selection-track"><div class="workspace-highlight selection-highlight" aria-hidden="true" hidden></div><nav id="navigation" aria-label="Selected profile views"></nav></div>
    <div class="toolbar-actions"><button class="button button-outline" data-action="queue" id="queue-status" hidden>Review changes</button><button class="button button-primary launch-button" data-action="launch"><span data-icon="play"></span>Play</button></div>
   </header>
   <main id="main" tabindex="-1"></main>

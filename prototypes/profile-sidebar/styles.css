@@ -84,3 +84,24 @@ main>.filter-bar{max-width:800px;margin-left:auto;margin-right:auto}
 
 /* Hover should not compete with the connected current-profile surface. */
 .setup-button:not(.selected):hover{background:transparent;box-shadow:none;color:var(--text)}
+/* A persistent connected surface glides beneath the profile labels. */
+.profile-rail{position:relative;isolation:isolate}#profile-list{position:relative;z-index:1}
+.profile-highlight{position:absolute;left:0;top:0;width:100%;background:var(--bg);border-radius:12px 0 0 12px;box-shadow:14px 0 0 var(--bg);pointer-events:none;z-index:0;transition:transform 360ms cubic-bezier(.22,1,.36,1),height 360ms cubic-bezier(.22,1,.36,1);will-change:transform}
+.profile-highlight.positioning{transition:none}
+.profile-highlight::before,.profile-highlight::after{content:'';position:absolute;right:-12px;width:16px;height:16px;pointer-events:none}
+.profile-highlight::before{top:-16px;background:radial-gradient(circle at 0 0,transparent 15.5px,var(--bg) 16px)}
+.profile-highlight::after{bottom:-16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--bg) 16px)}
+.profile-rail .setup-button.selected{background:transparent;border-radius:12px;box-shadow:none}
+.profile-rail .setup-button.selected::before,.profile-rail .setup-button.selected::after{display:none}
+@media(max-width:700px){.profile-highlight{background:var(--surface-2);border-radius:12px;box-shadow:none}.profile-highlight::before,.profile-highlight::after{display:none}}
+@media(prefers-reduced-motion:reduce){.profile-highlight{transition:none!important}}
+/* Shared motion for every segmented selection in the workspace. */
+.selection-track{position:relative;isolation:isolate}.selection-highlight{position:absolute;left:0;top:0;z-index:0;pointer-events:none;background:var(--surface-2);border-radius:999px;transition:transform 360ms cubic-bezier(.22,1,.36,1),width 360ms cubic-bezier(.22,1,.36,1),height 360ms cubic-bezier(.22,1,.36,1)}
+.selection-highlight.positioning{transition:none}.profile-highlight{background:var(--bg);border-radius:12px 0 0 12px}
+#navigation{display:flex;align-items:center;gap:2px;position:relative;z-index:1}
+.workspace-navigation .workspace-tab.active,.workspace-navigation .workspace-tab:hover{background:transparent;box-shadow:none}
+.filter-track{margin:18px auto 20px}.filter-track .filter-bar{position:relative;z-index:1;margin:0}.filter-track .filter-button.active,.filter-track .filter-button:hover{background:transparent}
+.detail-track{margin-bottom:23px}.detail-track .detail-tabs{position:relative;z-index:1;margin-bottom:0;padding-bottom:0;flex-wrap:wrap}.detail-track .detail-tabs button.active{background:transparent}
+.filter-button:hover,.workspace-tab:hover,.detail-tabs button:hover{color:var(--text)}
+@media(max-width:700px){.profile-highlight{background:var(--surface-2);border-radius:12px}}
+@media(prefers-reduced-motion:reduce){.selection-highlight{transition:none!important}}

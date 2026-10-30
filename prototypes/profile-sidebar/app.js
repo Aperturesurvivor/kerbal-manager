@@ -64,13 +64,27 @@ function save(){try{localStorage.setItem('kerbal-profile-sidebar-v1',JSON.string
 function hydrate(root=document){root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));}
 function toast(text){clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
 function paintTheme(){document.documentElement.dataset.theme=state.theme;const light=state.theme==='light';$('.theme-toggle').setAttribute('aria-label',`Switch to ${light?'dark':'light'} mode`);$('.theme-toggle [data-icon]').innerHTML=icon(light?'moon':'sun');$('#theme-label').textContent=light?'Dark mode':'Light mode';}
+function positionSelectionHighlight(track,animate=true){
+ const highlight=track.querySelector('.selection-highlight'),selected=track.querySelector(track.dataset.current||'.active');
+ if(!selected){highlight.hidden=true;return;}
+ const frame=track.getBoundingClientRect(),row=selected.getBoundingClientRect();
+ const immediate=!animate||highlight.dataset.ready!=='true';
+ if(immediate)highlight.classList.add('positioning');
+ highlight.hidden=false;
+ highlight.style.width=`${row.width}px`;
+ highlight.style.height=`${row.height}px`;
+ highlight.style.transform=`translate(${row.left-frame.left-track.clientLeft}px,${row.top-frame.top-track.clientTop}px)`;
+ if(immediate){void highlight.offsetHeight;highlight.classList.remove('positioning');}
+ highlight.dataset.ready='true';
+}
+function positionSelections(animate=true){document.querySelectorAll('.selection-track').forEach(track=>positionSelectionHighlight(track,animate));}
 function renderChrome(){
  $('#profile-list').innerHTML=state.profiles.map(p=>`<button class="setup-button ${p.id===state.active?'selected':''}" data-profile="${esc(p.id)}" aria-label="Open ${esc(p.name)}" aria-pressed="${p.id===state.active}"><span class="setup-dot">${icon('folder')}</span><span>${esc(p.name)}</span></button>`).join('');
  $('#navigation').innerHTML=[['installed','Installed'],['discover','Browse'],['configuration','Configuration']].map(([id,label])=>`<button class="workspace-tab ${id===page||(id==='configuration'&&page==='diagnose')?'active':''}" data-page="${id}" ${id===page||(id==='configuration'&&page==='diagnose')?'aria-current="page"':''}>${label}</button>`).join('');
  $('#queue-status').innerHTML=`${queue().length?`Review ${queue().length} change${queue().length===1?'':'s'}`:'No pending changes'}${icon('arrowRight')}`;
  $('#queue-status').classList.toggle('has-changes',!!queue().length);
  $('#queue-status').hidden=!queue().length;
- paintTheme();
+ paintTheme();positionSelections();
 }
 const profileViews={};
 function switchProfile(id){
@@ -88,7 +102,7 @@ function renderPage(){
  if(page==='discover')renderDiscover();if(page==='installed')renderInstalled();if(page==='profiles')renderProfiles();if(page==='configuration')renderConfiguration();if(page==='diagnose')renderDiagnose();
 }
 function renderDiscover(){
- $('#main').innerHTML=heading('Browse mods','Find your next addition.')+`<label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"><kbd>⌘ K</kbd></label><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div><div id="catalog"></div>`;renderCatalog();
+ $('#main').innerHTML=heading('Browse mods','Find your next addition.')+`<label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"><kbd>⌘ K</kbd></label><div class="filter-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div></div><div id="catalog"></div>`;renderCatalog();positionSelections();
 }
 function renderCatalog(){
  const mods=MODS.filter(m=>(category==='All mods'||m.category===category)&&`${m.name} ${m.author} ${m.description}`.toLowerCase().includes(query.toLowerCase()));
@@ -118,12 +132,24 @@ function openDialog(title,subtitle,body,footer='',options={}){
 }
 function closeDialog(){if(busy)return;$('#overlay').hidden=true;$('#overlay').innerHTML='';if(focusReturn?.isConnected)focusReturn.focus();}
 function showDetail(id,tab='Overview'){
- const m=find(id);if(!m)return;activeMod=id;detailTab=tab;const installed=profile().installed.includes(id),queued=queue().some(q=>q.id===id&&q.type==='install');
- let body=`<div class="detail-tabs">${['Overview','Dependencies','Versions'].map(t=>`<button data-detail-tab="${t}" class="${tab===t?'active':''}">${t}</button>`).join('')}</div>`;
- if(tab==='Overview')body+=`<p class="detail-description">${m.detail}</p><dl class="detail-meta"><div><dt>AUTHOR</dt><dd>${m.author}</dd></div><div><dt>CATEGORY</dt><dd>${m.category}</dd></div><div><dt>GAME VERSION</dt><dd>KSP 1.12.5 · demo metadata</dd></div><div><dt>DOWNLOAD SIZE</dt><dd>${m.size} MB · sample</dd></div></dl>`;
- if(tab==='Dependencies')body+=m.deps.length?m.deps.map(dep=>`<div class="dependency"><strong>${find(dep).name}</strong><span>${profile().installed.includes(dep)?'Installed':'Will be queued'}</span></div>`).join(''):'<p class="detail-description">This sample mod has no required dependencies.</p>';
- if(tab==='Versions')body+=`<div class="dependency"><strong>Version ${m.version}</strong><span>KSP 1.12.5 · sample</span></div><p class="info-note">The prototype uses one example version per mod. A live catalog would provide release history and compatibility evidence.</p>`;
- openDialog(m.name,`by ${m.author} / ${m.category}`,body,`<span>Sample catalog · v${m.version}</span><div style="display:flex;gap:10px"><button class="button ${installed?'button-outline':'button-primary'}" data-${installed?'remove':'install'}="${id}">${icon(installed?'trash':queued?'check':'plus')}${installed?'Remove':queued?'Queued':'Queue install'}</button></div>`,{image:false});
+ const m=find(id);if(!m)return;
+ const existing=activeMod===id?$('#detail-tabs-track'):null;
+ activeMod=id;detailTab=tab;
+ const installed=profile().installed.includes(id),queued=queue().some(q=>q.id===id&&q.type==='install');
+ const tabs=`<div class="detail-track selection-track" id="detail-tabs-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="detail-tabs">${['Overview','Dependencies','Versions'].map(t=>`<button data-detail-tab="${t}" class="${tab===t?'active':''}" aria-pressed="${tab===t}">${t}</button>`).join('')}</div></div>`;
+ let body='';
+ if(tab==='Overview')body=`<p class="detail-description">${m.detail}</p><dl class="detail-meta"><div><dt>AUTHOR</dt><dd>${m.author}</dd></div><div><dt>CATEGORY</dt><dd>${m.category}</dd></div><div><dt>GAME VERSION</dt><dd>KSP 1.12.5 · demo metadata</dd></div><div><dt>DOWNLOAD SIZE</dt><dd>${m.size} MB · sample</dd></div></dl>`;
+ if(tab==='Dependencies')body=m.deps.length?m.deps.map(dep=>`<div class="dependency"><strong>${find(dep).name}</strong><span>${profile().installed.includes(dep)?'Installed':'Will be queued'}</span></div>`).join(''):'<p class="detail-description">This sample mod has no required dependencies.</p>';
+ if(tab==='Versions')body=`<div class="dependency"><strong>Version ${m.version}</strong><span>KSP 1.12.5 · sample</span></div><p class="info-note">The prototype uses one example version per mod. A live catalog would provide release history and compatibility evidence.</p>`;
+ const footer=`<span>Sample catalog · v${m.version}</span><div style="display:flex;gap:10px"><button class="button ${installed?'button-outline':'button-primary'}" data-${installed?'remove':'install'}="${id}">${icon(installed?'trash':queued?'check':'plus')}${installed?'Remove':queued?'Queued':'Queue install'}</button></div>`;
+ if(existing){
+  existing.querySelectorAll('[data-detail-tab]').forEach(button=>{const selected=button.dataset.detailTab===tab;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));});
+  $('#mod-detail-body').innerHTML=body;$('#overlay .dialog-footer').innerHTML=footer;
+  positionSelectionHighlight(existing);
+ }else{
+  openDialog(m.name,`by ${m.author} / ${m.category}`,tabs+`<div id="mod-detail-body">${body}</div>`,footer);
+  positionSelectionHighlight($('#detail-tabs-track'),false);
+ }
 }
 function addInstall(id,automatic=false){
  const m=find(id);if(!m)return;if(profile().installed.includes(id)){toast(`${m.name} is already installed.`);return;}
@@ -177,7 +203,7 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('button,[data-detail],a.brand');if(!button||busy)return;
  if(button.matches('a.brand')){e.preventDefault();go('installed');return;}
  if(button.dataset.page){go(button.dataset.page);return;}
- if(button.dataset.category){category=button.dataset.category;document.querySelectorAll('[data-category]').forEach(el=>{el.classList.toggle('active',el.dataset.category===category);el.setAttribute('aria-pressed',String(el.dataset.category===category))});renderCatalog();return;}
+ if(button.dataset.category){category=button.dataset.category;document.querySelectorAll('[data-category]').forEach(el=>{el.classList.toggle('active',el.dataset.category===category);el.setAttribute('aria-pressed',String(el.dataset.category===category))});positionSelections();renderCatalog();return;}
  if(button.dataset.detail){showDetail(button.dataset.detail);return;}
  if(button.dataset.detailTab){showDetail(activeMod,button.dataset.detailTab);return;}
  if(button.dataset.install){addInstall(button.dataset.install);return;}
@@ -225,3 +251,4 @@ if(window.innerWidth<=900)$('#app').classList.remove('chat-open');
 hydrate();renderChrome();renderPage();renderChat();
 
 $('#sidebar-scrim').addEventListener('click',closeSidebar);
+window.addEventListener('resize',()=>positionSelections(false));
