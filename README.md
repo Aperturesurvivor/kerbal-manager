@@ -1,6 +1,6 @@
 # Kerbal Manager
 
-A local KSP 1 mod manager with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and resizable assistant drawer share the real manager engine. Optional OpenAI chat uses that same catalog and request queue; applying changes remains explicit.
+A local KSP 1 mod manager with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and resizable assistant drawer share the real manager engine. Optional OpenRouter or OpenAI chat uses that same catalog and request queue; applying changes remains explicit.
 
 This is a working macOS alpha, not a public release. It uses the installed official CKAN client as its package engine. It does not bundle KSP, CKAN, a model, or credentials.
 
@@ -59,11 +59,13 @@ The browser workspace uses an unboxed rocket mark. The native bundle retains the
 
 ## AI connection
 
-The server-side adapter uses OpenAI's [Responses function-calling flow](https://developers.openai.com/api/docs/guides/function-calling), with strict schemas, sequential calls, a bounded action/time budget and `store: false`. The default model is `gpt-6-luna`; `OPENAI_MODEL` can select another supported model. No SDK or new dependency is required.
+The server-side adapter supports OpenAI and [OpenRouter’s compatible Responses API](https://openrouter.ai/docs/api_reference/responses/overview), with strict function schemas, sequential calls, a bounded action/time budget and `store: false`. Default models are `gpt-6-luna` and `openai/gpt-6-luna`, respectively; choose a model with tool-calling support. No SDK or new dependency is required.
 
-Use the secure OpenAI Platform key flow in Codex to provision the connection. The server reads the confirmed private `assistant.env` under its manager home, or an inherited `OPENAI_API_KEY`; credentials never enter browser storage, source control or API responses. An unconfigured assistant is labeled as such and does not simulate replies. Live provider verification remains pending until secure key setup is completed.
+Open **Settings → AI connection → Set up**. Select OpenRouter or OpenAI, enter its model ID and API key, then **Save connection**. A blank key field preserves the current key when updating the same provider; changing provider requires its key. Reopen this dialog to replace or remove a saved key. Saving verifies the settings locally, not provider access; send a chat message to try it.
 
-Only the selected profile's name/version, your conversation and bounded mod/check summaries are sent automatically. Paths, saves, raw startup logs and diagnostic evidence stay on this Mac. Conversations/drafts are isolated per profile in the browser session and clear on refresh. The Chat setting controls visibility. Removing a profile is reversible and does not reclaim its disk space.
+The backend writes `assistant.env` atomically with owner-only permissions under its private manager home, outside the project. It refuses symlink/hard-link targets and never returns a saved key in API responses or browser fields. No key enters browser storage or source control. Saved settings take precedence over an inherited `OPENAI_API_KEY` or `OPENROUTER_API_KEY`; `ASSISTANT_PROVIDER`, `OPENAI_MODEL` and `OPENROUTER_MODEL` support environment configuration. Removing saved settings can reveal an existing server environment configuration again. Provider URLs are fixed, not user-supplied. An unconfigured assistant is labeled as such and does not simulate replies. Live provider verification remains pending until the owner supplies a usable key.
+
+Only the selected profile's name/version, your conversation and bounded mod/check summaries are sent to the selected provider automatically. Paths, saves, raw startup logs and diagnostic evidence stay on this Mac. Conversations/drafts are isolated per profile in the browser session and clear on refresh. The Chat setting controls visibility. Removing a profile is reversible and does not reclaim its disk space.
 
 ## MCP foundation
 
@@ -94,13 +96,13 @@ Live evidence on the development Mac: a clean independent 1.12.5 profile; actual
 - In-place upgrades, automatic unmanaged-mod adoption, save backups, provider-choice dialogs, modpack import/export, and recovery-point deletion are not implemented. To change a managed mod's version, review removal and then install the desired release.
 - Recovery points cover mods and configuration, not saves. An interrupted operation with a recovery point blocks further mutations until restored. A machine failure during the final directory swap may require manual recovery; this is not a crash-atomic filesystem transaction.
 - Checking version bounds is for display/filtering. Package solving, conflict checks, checksums, and extraction belong to CKAN.
-- Live OpenAI access requires secure key setup; provider-free tool-loop tests are not live API verification. No telemetry, public release, or automatic game repair is connected. Mod imagery comes from credited publishers; the app icon is generated artwork.
+- Live AI access requires a saved key or server environment configuration; provider-free tool-loop tests are not live API verification. No telemetry, public release, or automatic game repair is connected. Mod imagery comes from credited publishers; the app icon is generated artwork.
 
 ## Integrated workspace verification
 
 The new shell is tested against actual catalog/inventory and an existing TweakScale request, which resolved to ModuleManager, KSP Recall and TweakScale Redistributable without applying. Disposable fixture profiles exercise named drafts, detected version selection, copying, queue/dependency review, actual fixture-file installation, injected failure rollback, recovery, rename/order and reversible removal. The existing game installation and pending real request are retained.
 
-All 49 Python tests and 10 UI regression tests pass. Coverage adds profile lifecycle/version-drift checks, stale queue-update rejection, cross-profile async responses, release-selection races, persisted review/results, game-exit refresh and assistant tool/privacy bounds. Desktop and 390×844 layouts were checked in light/dark modes with no horizontal overflow and no browser warnings/errors. Physical touch, phone keyboard behavior, live OpenAI calls and gameplay remain unverified.
+All 54 Python tests and 10 UI regression tests pass. Coverage adds profile lifecycle/version-drift checks, stale queue-update rejection, cross-profile async responses, release-selection races, persisted review/results, game-exit refresh and assistant tool/privacy bounds. Desktop and 390×844 layouts were checked in light/dark modes with no horizontal overflow and no browser warnings/errors. Physical touch, phone keyboard behavior, live provider calls and gameplay remain unverified.
 
 The separate integrated private beta is [Kerbal Manager beta](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-next/), through loopback port 8912. Use the same owner’s Tailscale account; the serving Mac and beta process must remain running. HTTPS assets and authenticated bootstrap were verified on this Mac, not on a physical remote device. Production `/kerbal/` and the installed Applications copy remain on the previous interface. The updated native package builds and passes signature verification, but has not been installed or launched. The static `/kerbal-prototype/` remains a separate sample-data preview.
 

@@ -123,6 +123,9 @@ def make_server(engine, port=8908, identity=None):
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict): raise ManagerError("Expected a JSON object.")
                 route = self.route()
+                if route == "/api/assistant/configuration":
+                    if not assistant: raise ManagerError("Assistant unavailable")
+                    return self.json(assistant.save_configuration(data))
                 if route == "/api/assistant":
                     if not assistant: raise ManagerError("Assistant unavailable")
                     return self.json(assistant.run(data["profile"], data["messages"]))

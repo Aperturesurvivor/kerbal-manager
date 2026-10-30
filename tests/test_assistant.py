@@ -1,8 +1,10 @@
 """Provider-free checks for the real assistant's bounded tool loop."""
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from kerbal.engine import Engine
 from kerbal.files import ManagerError
 from test_manager import game, metadata
@@ -87,3 +89,65 @@ class AssistantTests(unittest.TestCase):
         self.assertEqual(result['effects'][0]['type'],'queue')
         self.assertEqual(self.engine.queue(p['id'])[0]['id'],'Waterfall')
         self.assertFalse(self.engine.store.all('job'))
+
+    def test_connection_saves_privately_keeps_key_on_model_change_and_never_returns_it(self):
+        from kerbal.assistant import Assistant
+        assistant=Assistant(self.engine);key='fixture-only-private-key'
+        status=assistant.save_configuration({'provider':'openrouter','model':'openai/gpt-6-luna','key':key})
+        self.assertEqual(status['provider'],'OpenRouter');self.assertTrue(status['configured'])
+        self.assertEqual(status['keySource'],'saved');self.assertNotIn(key,json.dumps(status))
+        file=self.engine.home/'assistant.env'
+        self.assertEqual(file.stat().st_mode&0o777,0o600)
+        assistant.save_configuration({'provider':'openrouter','model':'openai/other-model','key':''})
+        self.assertEqual(assistant.configuration()['key'],key)
+        self.assertEqual(Assistant(self.engine).status()['model'],'openai/other-model')
+        self.assertEqual(list(self.engine.home.glob('.assistant-*')),[])
+        self.assertFalse(self.engine.store.all('job'))
+
+    def test_invalid_settings_cannot_overwrite_key_or_choose_arbitrary_endpoint(self):
+        from kerbal.assistant import Assistant
+        assistant=Assistant(self.engine)
+        assistant.save_configuration({'provider':'openrouter','model':'openai/gpt-6-luna','key':'fixture-only-original-key'})
+        file=self.engine.home/'assistant.env';before=file.read_bytes()
+        for data in [
+            {'provider':'https://attacker.test','model':'x','key':'fixture-only-new-key'},
+            {'provider':'openrouter','model':'missing-provider','key':'fixture-only-new-key'},
+            {'provider':'openrouter','model':'openai/model','key':'header\r\ninjection'},
+            {'provider':'openrouter','model':'openai/model','key':'fixture-only-new-key','url':'https://attacker.test'},
+            {'provider':'openai','model':'gpt-6-luna','key':''},
+        ]:
+            with self.assertRaises(ManagerError):assistant.save_configuration(data)
+            self.assertEqual(file.read_bytes(),before)
+        assistant.lock.acquire()
+        try:
+            with self.assertRaises(ManagerError):assistant.save_configuration({'remove':True})
+        finally:assistant.lock.release()
+        self.assertEqual(file.read_bytes(),before)
+
+    def test_connection_rejects_linked_files_and_removal_preserves_other_state(self):
+        from kerbal.assistant import Assistant
+        assistant=Assistant(self.engine);file=self.engine.home/'assistant.env'
+        outside=self.root/'outside';outside.write_text('preserve')
+        for hard in (False,True):
+            if hard:os.link(outside,file)
+            else:file.symlink_to(outside)
+            with self.assertRaises(ManagerError):assistant.save_configuration({'provider':'openai','model':'gpt-6-luna','key':'fixture-only-private-key'})
+            with self.assertRaises(ManagerError):assistant.save_configuration({'remove':True})
+            self.assertEqual(outside.read_text(),'preserve');file.unlink()
+        assistant.save_configuration({'provider':'openai','model':'gpt-6-luna','key':'fixture-only-private-key'})
+        with patch.dict(os.environ,{'OPENAI_API_KEY':'','OPENROUTER_API_KEY':''}):
+            self.assertFalse(assistant.save_configuration({'remove':True})['configured'])
+        self.assertFalse(file.exists());self.assertEqual(self.engine.profile_record(self.profile['id'])['id'],self.profile['id'])
+
+    def test_saved_provider_selects_fixed_transport_and_provider_errors_are_redacted(self):
+        from kerbal.assistant import Assistant
+        from urllib.error import HTTPError
+        from io import BytesIO
+        assistant=Assistant(self.engine)
+        assistant.save_configuration({'provider':'openrouter','model':'openai/gpt-6-luna','key':'fixture-only-private-key'})
+        with patch('kerbal.assistant.urlopen',side_effect=HTTPError('url',401,'denied',{},BytesIO(b'private provider error body'))) as send:
+            with self.assertRaisesRegex(ManagerError,'OpenRouter request failed') as raised:assistant.request({'input':'test'},2)
+        request=send.call_args.args[0]
+        self.assertEqual(request.full_url,'https://openrouter.ai/api/v1/responses')
+        self.assertEqual(request.get_header('Authorization'),'Bearer fixture-only-private-key')
+        self.assertNotIn('fixture-only-private-key',str(raised.exception));self.assertNotIn('private provider error body',str(raised.exception))

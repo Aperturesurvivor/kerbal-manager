@@ -8,12 +8,17 @@ import os
 from pathlib import Path
 import re
 import threading
+import tempfile
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from .files import ManagerError
 
 CATEGORIES=['All mods','Visuals','Parts','Gameplay','Utilities']
+PROVIDERS={
+    'openai':('OpenAI','https://api.openai.com/v1/responses','gpt-6-luna'),
+    'openrouter':('OpenRouter','https://openrouter.ai/api/v1/responses','openai/gpt-6-luna'),
+}
 
 def tool(name, description, properties):
     return {'type':'function','name':name,'description':description,'strict':True,
@@ -42,22 +47,59 @@ class Assistant:
         except (OSError,UnicodeError):lines=[]
         for line in lines:
             key,sep,value=line.partition('=')
-            if sep and key.strip() in ('OPENAI_API_KEY','OPENAI_MODEL'):
+            if sep and key.strip() in ('ASSISTANT_PROVIDER','OPENAI_API_KEY','OPENAI_MODEL','OPENROUTER_API_KEY','OPENROUTER_MODEL'):
                 values[key.strip()]=value.strip().strip('"\'')
-        key=os.environ.get('OPENAI_API_KEY') or values.get('OPENAI_API_KEY','')
-        model=os.environ.get('OPENAI_MODEL') or values.get('OPENAI_MODEL') or 'gpt-6-luna'
-        if not re.fullmatch(r'[A-Za-z0-9_.:-]{1,100}',model):model='gpt-6-luna'
-        return key,model
+        provider=values.get('ASSISTANT_PROVIDER') or os.environ.get('ASSISTANT_PROVIDER','openai')
+        if provider not in PROVIDERS:provider='openai'
+        name,url,default=PROVIDERS[provider];prefix=provider.upper()
+        saved=values.get(prefix+'_API_KEY','')
+        key=saved or os.environ.get(prefix+'_API_KEY','')
+        model=values.get(prefix+'_MODEL') or os.environ.get(prefix+'_MODEL') or default
+        if not re.fullmatch(r'[A-Za-z0-9_.:/-]{1,120}',model):model=default
+        return {'key':key,'model':model,'providerId':provider,'provider':name,'url':url,'keySource':'saved' if saved else 'environment' if key else 'none'}
 
     def status(self):
-        key,model=self.configuration()
-        return {'configured':bool(key or self.transport),'provider':'OpenAI','model':model}
+        config=self.configuration()
+        return {k:config[k] for k in ('model','providerId','provider','keySource')}|{'configured':bool(config['key'] or self.transport)}
 
-    def request(self,payload,timeout):
+    def save_configuration(self,data):
+        if not self.lock.acquire(blocking=False):raise ManagerError('Wait for the assistant request to finish before changing its connection.')
+        temporary=None
+        try:
+            target=self.engine.home/'assistant.env'
+            if target.is_symlink() or (target.exists() and (not target.is_file() or target.stat().st_nlink!=1)):
+                raise ManagerError('The connection file must be a regular private file.')
+            if data.get('remove') is True:
+                if set(data)!={'remove'}:raise ManagerError('Invalid connection settings.')
+                target.unlink(missing_ok=True)
+                return self.status()
+            if set(data)!={'provider','model','key'}:raise ManagerError('Invalid connection settings.')
+            provider=data['provider'];model=data['model'];key=data['key']
+            if not isinstance(provider,str) or provider not in PROVIDERS:raise ManagerError('Choose OpenRouter or OpenAI.')
+            if not isinstance(model,str) or not re.fullmatch(r'[A-Za-z0-9_.:/-]{1,120}',model):raise ManagerError('Enter a valid model ID.')
+            if provider=='openrouter' and '/' not in model:raise ManagerError('OpenRouter model IDs include the provider, for example openai/gpt-6-luna.')
+            if not isinstance(key,str):raise ManagerError('Enter a valid API key.')
+            current=self.configuration()
+            if not key and current['providerId']==provider:key=current['key']
+            if not re.fullmatch(r'[A-Za-z0-9._~+\-]{16,4096}',key):raise ManagerError('Enter an API key without spaces or line breaks.')
+            prefix=provider.upper()
+            with tempfile.NamedTemporaryFile(mode='w',dir=self.engine.home,prefix='.assistant-',delete=False) as file:
+                temporary=Path(file.name);os.fchmod(file.fileno(),0o600)
+                file.write(f'ASSISTANT_PROVIDER={provider}\n{prefix}_MODEL={model}\n{prefix}_API_KEY={key}\n')
+                file.flush();os.fsync(file.fileno())
+            os.replace(temporary,target);temporary=None
+            return self.status()
+        except OSError:
+            raise ManagerError('The connection could not be saved. Check access to the manager’s private data folder.') from None
+        finally:
+            if temporary is not None:temporary.unlink(missing_ok=True)
+            self.lock.release()
+
+    def request(self,payload,timeout,config=None):
         if self.transport:return self.transport(payload)
-        key,_=self.configuration()
-        if not key:raise ManagerError('The secure OpenAI connection is not set up yet.')
-        request=Request('https://api.openai.com/v1/responses',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+key},method='POST')
+        config=config or self.configuration();name=config['provider']
+        if not config['key']:raise ManagerError('Add an API key in Settings → AI connection.')
+        request=Request(config['url'],data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+config['key']},method='POST')
         try:
             with urlopen(request,timeout=timeout) as response:
                 data=response.read(2*1024**2+1)
@@ -65,9 +107,9 @@ class Assistant:
             return json.loads(data)
         except HTTPError as error:
             code=error.code;error.close()
-            raise ManagerError(f'OpenAI request failed (HTTP {code}). Check the connection, model access, and project billing.') from None
+            raise ManagerError(f'{name} request failed (HTTP {code}). Check the key, model access, and account billing.') from None
         except (URLError,TimeoutError,OSError,ValueError):
-            raise ManagerError('OpenAI could not be reached or returned an invalid response. Try again.') from None
+            raise ManagerError(f'{name} could not be reached or returned an invalid response. Try again.') from None
 
     @staticmethod
     def validate_messages(messages):
@@ -122,18 +164,18 @@ class Assistant:
 
     def run(self,identifier,messages):
         history=self.validate_messages(messages)
-        if not self.status()['configured']:raise ManagerError('The secure OpenAI connection is not set up yet.')
+        if not self.status()['configured']:raise ManagerError('Add an API key in Settings → AI connection.')
         if not self.lock.acquire(blocking=False):raise ManagerError('Another assistant request is still running.')
         effects=[]
         try:
             profile=self.engine.profile_record(identifier)
             context={'name':profile['name'],'version':profile.get('version'),'managed':profile['managed'],'configured':not profile.get('draft',False)}
-            _,model=self.configuration();deadline=time.monotonic()+100;calls=0
+            config=self.configuration();model=config['model'];deadline=time.monotonic()+100;calls=0
             for _ in range(6):
                 remaining=deadline-time.monotonic()
                 if remaining<1:break
                 payload={'model':model,'instructions':INSTRUCTIONS+'\nSelected profile: '+json.dumps(context),'input':list(history),'tools':TOOLS,'parallel_tool_calls':False,'store':False,'include':['reasoning.encrypted_content'],'reasoning':{'effort':'low'},'max_output_tokens':3000}
-                try:response=self.request(payload,min(45,remaining))
+                try:response=self.request(payload,min(45,remaining),config)
                 except ManagerError:
                     if effects:return {'text':'The provider connection stopped after some actions completed. Review the current page and any queued requests before continuing.','effects':effects}
                     raise

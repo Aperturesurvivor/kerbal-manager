@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+import tempfile
 import threading
 import unittest
 from urllib.error import HTTPError
@@ -21,12 +23,14 @@ class Fixture:
 
 class HTTPTests(unittest.TestCase):
     def setUp(self):
-        self.server = make_server(Fixture(), 0, ('example.ts.net', 'owner@example.com'))
+        self.temp=tempfile.TemporaryDirectory();self.fixture=Fixture();self.fixture.home=Path(self.temp.name)
+        self.server = make_server(self.fixture, 0, ('example.ts.net', 'owner@example.com'))
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.url = 'http://127.0.0.1:' + str(self.server.server_port)
     def tearDown(self):
         self.server.shutdown(); self.server.server_close(); self.thread.join()
+        self.temp.cleanup()
     def request(self, route, data=None, headers=None):
         req = Request(self.url + route, data=json.dumps(data).encode() if data is not None else None, headers=headers or {})
         try:
@@ -71,6 +75,24 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('/api/active', {'profile': 'test'}, headers)[0], 200)
         headers['Sec-Fetch-Site'] = 'cross-site'
         self.assertEqual(self.request('/api/active', {'profile': 'test'}, headers)[0], 403)
+
+    def test_saved_connection_is_authorized_and_never_read_back(self):
+        settings={'provider':'openrouter','model':'openai/gpt-6-luna','key':'fixture-only-private-key'}
+        self.assertEqual(self.request('/api/assistant/configuration',settings,{'Content-Type':'application/json'})[0],403)
+        self.assertFalse((self.fixture.home/'assistant.env').exists())
+        token=json.loads(self.request('/api/bootstrap')[1])['csrf']
+        headers={'Content-Type':'application/json','X-Kerbal-CSRF':token,'Origin':self.url}
+        code,body,response_headers=self.request('/api/assistant/configuration',settings,headers)
+        self.assertEqual(code,200);self.assertEqual(response_headers['Cache-Control'],'no-store')
+        self.assertNotIn(settings['key'].encode(),body)
+        self.assertEqual(json.loads(body)['provider'],'OpenRouter')
+        bootstrap=self.request('/api/bootstrap')[1]
+        self.assertNotIn(settings['key'].encode(),bootstrap)
+        self.assertTrue(json.loads(bootstrap)['assistant']['configured'])
+        self.assertEqual(self.request('/assistant.env')[0],404)
+        headers['Origin'] = 'https://attacker.test'
+        self.assertEqual(self.request('/api/assistant/configuration',{'remove':True},headers)[0],403)
+        self.assertTrue((self.fixture.home/'assistant.env').exists())
 
 
 if __name__ == '__main__': unittest.main()

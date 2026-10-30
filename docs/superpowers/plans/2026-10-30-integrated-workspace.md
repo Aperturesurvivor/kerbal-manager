@@ -65,3 +65,12 @@ Files: README.md, source docs and retained runtime/package.
 ## Independent final review and rulings
 
 The required read-only reviewer found four Important issues and no Critical/Minor findings. All four were fixed in one pass with reproducing regressions: preserve assistant connection metadata on profile switch; stop old-profile assistant effects across awaited refresh/navigation; keep completed jobs and current used/expired plan reviews reachable after reload; refresh idle game state so Play re-enables after external exit. Additional tests cover queue-only AI effects and provider failure after a completed queue effect. Each reproducer failed before its fix and passed afterward. No finding remains deferred; key provisioning is a user credential-flow dependency rather than a claimed completed API test.
+
+
+## In-app connection setup follow-up — October 30, 2026
+
+At the owner’s request, added Settings → AI connection with an OpenRouter/OpenAI selector, model ID, masked key input, Save and Remove saved key. This replaces reliance on the Codex destination-confirmation form, which returned immediate declines without appearing to the owner. No connector-created key was produced. The owner supplies a key directly in the app; live provider verification remains pending.
+
+The authenticated/CSRF-protected endpoint saves atomically outside the project with mode 0600, refuses symlink/hard-link targets, validates fixed providers/models/header-safe keys, and returns metadata only. Provider/model/key are frozen per assistant request, and changes are blocked during an active request. Blank-key updates retain the same-provider key; switching providers requires its key. The form clears after saving and never repopulates saved credentials.
+
+Verification: 54 Python tests and the existing 10 UI regression tests pass. Browser fixture checks exercised save, blank-key model changes, provider switching and removal without a real provider request. The exact private beta URL shows the controls in light mode at desktop and 390×844 with no horizontal overflow, a reachable Save button and no warning/error logs; fixture dark mode was inspected. Runtime and retained native package were updated; package signature passes. Production and installed Applications copy remain unchanged. The real queue was preserved and no real key was present at deployment.

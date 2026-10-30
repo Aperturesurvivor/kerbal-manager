@@ -235,7 +235,27 @@ function showActivity(){
  openDialog('Recent operations',profile()?.name||'Your workspace',jobs.length?jobs.map(job=>`<div class="history-item"><div><strong>${esc(job.label)}</strong><small>${esc(job.status)} · ${new Date(job.ended||job.created).toLocaleString()}</small></div><button class="button button-outline" data-job="${esc(job.id)}">View result</button></div>`).join(''):'<p class="info-note">No operations for this profile yet.</p>',`<button class="button button-outline" data-action="close">Close</button>`);
 }
 function settings(){
- openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>Chat<p>Show the assistant on every page</p></div><button class="chat-setting-switch" role="switch" aria-label="Show Chat" aria-checked="${state.chatEnabled}" data-action="toggle-chat"><span></span></button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?'OpenAI · '+esc(B.assistant.model):'Secure provider setup pending'}</p></div><span class="mono muted">${B.assistant?.configured?'CONNECTED':'NOT CONNECTED'}</span></div><p class="info-note">Chat can send this profile’s name, game version, mod metadata and your messages to OpenAI. Game paths, saves and raw logs stay on this Mac. Applying changes always uses the review screen.</p><div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
+ openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>Chat<p>Show the assistant on every page</p></div><button class="chat-setting-switch" role="switch" aria-label="Show Chat" aria-checked="${state.chatEnabled}" data-action="toggle-chat"><span></span></button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
+}
+function connectionSettings(saved=false){
+ const a=B.assistant||{},provider=a.configured?(a.providerId||'openai'):'openrouter',model=a.configured?a.model:'openai/gpt-6-luna';
+ openDialog('AI connection','Applies to all profiles',`<form id="connection-form" method="post" autocomplete="off"><label class="field">Provider<select name="provider" id="ai-provider" aria-label="Provider"><option value="openrouter" ${provider==='openrouter'?'selected':''}>OpenRouter</option><option value="openai" ${provider==='openai'?'selected':''}>OpenAI</option></select></label><label class="field">Model<input name="model" id="ai-model" value="${esc(model)}" required maxlength="120" spellcheck="false" autocapitalize="none" autocomplete="off"></label><label class="field">API key<input type="password" name="key" id="ai-key" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="4096" aria-describedby="ai-key-note"></label><p id="ai-key-note" class="info-note">Stored privately on the serving Mac, outside the project. Saved keys are never sent back to the browser.</p><p id="ai-save-status" class="connection-status" role="status">${saved?'Saved. Send a chat message to try the connection.':a.configured?(a.keySource==='environment'?'A key is available from the server environment.':'A key is saved. Leave the key field blank to keep it.')+' Saving does not test provider access.':'Add your key and save to enable chat.'}</p><p class="info-note">Chat sends your messages, profile name, game version and mod summaries to the selected provider. Paths, saves and raw logs stay on this Mac. Changes still require review and Apply.</p></form>`,`${a.keySource==='saved'?'<button class="button button-plain" data-action="remove-ai-key">Remove saved key</button>':'<span></span>'}<div class="connection-actions"><button class="button button-outline" data-action="settings">Back</button><button class="button button-primary" type="submit" form="connection-form">Save connection</button></div>`,'ai-connection');
+ updateConnectionProvider(false);
+}
+function updateConnectionProvider(resetModel=true){
+ const provider=$('#ai-provider').value,a=B.assistant||{},keep=a.configured&&provider===a.providerId,input=$('#ai-key');
+ if(resetModel){$('#ai-model').value=provider==='openrouter'?'openai/gpt-6-luna':'gpt-6-luna';input.value='';$('#ai-save-status').textContent='Provider changed. Save to use these settings.';}
+ input.required=!keep;input.placeholder=keep?'Leave blank to keep the current key':'Paste your API key';
+}
+async function saveConnection(form){
+ const data=new FormData(form),input=$('#ai-key'),submit=$('#overlay button[type="submit"]');
+ const payload={provider:data.get('provider'),model:String(data.get('model')).trim(),key:String(data.get('key')).trim()};
+ input.value='';submit.disabled=true;$('#ai-save-status').textContent='Saving…';
+ try{
+  B.assistant=await api('assistant/configuration',payload);renderChat();
+  if(form.isConnected&&modalKind==='ai-connection')connectionSettings(true);
+ }catch(error){if(form.isConnected){$('#ai-save-status').textContent=error.message;updateConnectionProvider(false);}else handleError(error);}
+ finally{if(submit.isConnected)submit.disabled=false;}
 }
 async function ask(text){
  text=text.trim();if(!text||!profile()||chatPending)return;
@@ -290,6 +310,8 @@ async function dispatch(button){
   case 'theme':state.theme=state.theme==='dark'?'light':'dark';save();paintTheme();if(modalKind==='settings')settings();break;
   case 'toggle-chat':state.chatEnabled=!state.chatEnabled;save();renderChat();settings();$('#overlay [data-action="toggle-chat"]').focus();break;
   case 'settings':settings();break;
+  case 'ai-connection':connectionSettings();break;
+  case 'remove-ai-key':B.assistant=await api('assistant/configuration',{remove:true});renderChat();connectionSettings();toast('Saved key removed.');break;
   case 'activity':showActivity();break;
   case 'new-profile':showNewProfile();break;
   case 'configure':configureProfile();break;
@@ -319,12 +341,14 @@ document.addEventListener('input',event=>{
  if(event.target.id==='installed-search'){installedQuery=event.target.value;const items=B.inventory.managed.filter(m=>!m.official&&`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(items);}
 });
 document.addEventListener('change',event=>{
+ if(event.target.id==='ai-provider')updateConnectionProvider();
  if(event.target.id==='catalog-collection'){collection=event.target.value;offset=0;loadCatalog();}
  if(event.target.id==='compatible-only'){onlyCompatible=event.target.checked;offset=0;loadCatalog();}
  if(event.target.id==='release-select')showDetail(selected.id,event.target.value).catch(handleError);
 });
 document.addEventListener('submit',async event=>{
- const form=event.target;if(!['draft-form','configure-form','register-form','edit-profile-form','chat-form'].includes(form.id))return;event.preventDefault();
+ const form=event.target;if(!['draft-form','configure-form','register-form','edit-profile-form','chat-form','connection-form'].includes(form.id))return;event.preventDefault();
+ if(form.id==='connection-form'){await saveConnection(form);return;}
  if(form.id==='chat-form'){const input=$('#chat-input'),text=input.value;input.value='';chatDrafts[state.active]='';await ask(text);input.focus({preventScroll:true});return;}
  const data=new FormData(form),submit=$('#overlay button[type="submit"]');if(submit)submit.disabled=true;
  try{
