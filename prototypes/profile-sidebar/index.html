@@ -27,10 +27,22 @@
    <div class="workspace-navigation selection-track"><div class="workspace-highlight selection-highlight" aria-hidden="true" hidden></div><nav id="navigation" aria-label="Selected profile views"></nav></div>
    <div class="toolbar-actions"><button class="button button-outline" data-action="queue" id="queue-status" hidden>Review changes</button><button class="button button-primary launch-button" data-action="launch"><span data-icon="play"></span>Play</button></div>
   </header>
-  <main id="main" tabindex="-1"></main>
+  <main id="main" tabindex="-1">
+   <div id="page-content"></div>
+  </main>
+   <section id="assistant-dock" class="assistant-dock" aria-label="Profile assistant" hidden>
+    <div id="recent-chat" class="recent-chat" hidden>
+     <div id="chat-messages" class="recent-log" role="log" aria-live="polite"></div>
+     <button class="conversation-toggle" data-action="conversation" aria-label="Expand conversation">Conversation <span data-icon="chevronUp"></span></button>
+    </div>
+    <div class="composer-content">
+     <form id="chat-form" class="chat-composer"><textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask about this profile…" aria-label="Message for this profile"></textarea><button class="button button-primary" type="submit" aria-label="Send message"><span data-icon="rocket"></span></button></form>
+     <p class="chat-note">Prototype · Responses are simulated.</p>
+    </div>
+   </section>
  </div>
 </div>
-<div id="conversation" hidden></div><div id="profile-context-menu" class="profile-context-menu" role="menu" aria-label="Profile options" hidden></div>
+<div id="profile-context-menu" class="profile-context-menu" role="menu" aria-label="Profile options" hidden></div>
 <div id="overlay" class="overlay" hidden></div><div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
