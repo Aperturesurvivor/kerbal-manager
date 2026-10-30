@@ -81,3 +81,6 @@ main>.filter-bar{max-width:800px;margin-left:auto;margin-right:auto}
 .setup-button.selected::before{top:-16px;background:radial-gradient(circle at 0 0,transparent 15.5px,var(--bg) 16px)}
 .setup-button.selected::after{bottom:-16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--bg) 16px)}
 @media(max-width:700px){.setup-button.selected::before,.setup-button.selected::after{display:none}}
+
+/* Hover should not compete with the connected current-profile surface. */
+.setup-button:not(.selected):hover{background:transparent;box-shadow:none;color:var(--text)}
