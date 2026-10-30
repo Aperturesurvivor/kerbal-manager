@@ -219,6 +219,7 @@ $('#profile-list').addEventListener('contextmenu',e=>{
  e.preventDefault();showProfileMenu(row.dataset.profileRow,e.clientX,e.clientY,row.querySelector('.setup-button'));
 });
 function switchProfile(id){
+ finishDrawerResize(false);
  if(!state.profiles.some(p=>p.id===id))return;
  profileViews[state.active]={page,query,category,installedQuery,scanned,scroll:$('#main').scrollTop};
  state.active=id;const view=profileViews[id]||{page:'installed',query:'',category:'All mods',installedQuery:'',scanned:false,scroll:0};
@@ -313,6 +314,44 @@ function scan(){if(scanning)return;scanning=true;scanned=false;go('diagnose');re
 function repair(){if(!queue().some(q=>q.type==='repair'))queue().push({type:'repair',id:'cloud-repair'});save();renderChrome();showQueue();}
 let renderedChatThread=null,renderedChatCount=0,renderedChatMode=null,chatFollowLatest=true;
 const chatModes={};
+const chatSizes={};
+let drawerDrag=null;
+function drawerBounds(){
+ const dock=$('#assistant-dock'),drawer=$('#conversation-drawer');
+ const chrome=dock.getBoundingClientRect().height-drawer.getBoundingClientRect().height;
+ const max=Math.max(0,Math.floor($('.workspace').clientHeight-$('.toolbar').offsetHeight-chrome-120));
+ return {min:Math.min(120,max),max};
+}
+function updateDrawerBounds(){
+ const dock=$('#assistant-dock');if(dock.hidden)return;
+ const {max}=drawerBounds();dock.style.setProperty('--drawer-limit',`${max}px`);
+ const handle=$('#drawer-resize'),height=Math.round($('#conversation-drawer').getBoundingClientRect().height);
+ handle.setAttribute('aria-valuemax',String(max));handle.setAttribute('aria-valuenow',String(Math.min(height,max)));
+ handle.setAttribute('aria-valuetext',height?`${height} pixels high`:'Collapsed');
+}
+function setDrawerHeight(height){
+ const {max}=drawerBounds();chatSizes[state.active]=Math.max(0,Math.min(height,max));
+ const dock=$('#assistant-dock');dock.setAttribute('data-resized','');dock.style.setProperty('--drawer-height',`${chatSizes[state.active]}px`);
+ updateDrawerBounds();
+}
+function finishDrawerResize(commit=true){
+ if(!drawerDrag)return;
+ const drag=drawerDrag;drawerDrag=null;
+ if(drag.target.hasPointerCapture(drag.id))drag.target.releasePointerCapture(drag.id);
+ if(drag.moved){
+  if(!commit){chatModes[state.active]=drag.mode;if(drag.size===undefined)delete chatSizes[state.active];else chatSizes[state.active]=drag.size;}
+  else if(chatSizes[state.active]<60){chatModes[state.active]='collapsed';delete chatSizes[state.active];}
+  else setDrawerHeight(Math.max(drawerBounds().min,chatSizes[state.active]));
+  renderChat();
+ }
+ $('#assistant-dock').classList.remove('resizing-drawer');
+}
+function startDrawerResize(event){
+ if(event.button!==0||!event.isPrimary||event.target.closest('button')||!messages.length)return;
+ event.preventDefault();
+ drawerDrag={id:event.pointerId,target:event.currentTarget,y:event.clientY,height:$('#conversation-drawer').getBoundingClientRect().height,mode:chatModes[state.active]||'collapsed',size:chatSizes[state.active],moved:false};
+ event.currentTarget.setPointerCapture(event.pointerId);
+}
 function chatMessage(message,extra=''){
  return `<article class="chat-message from-${message.role} ${extra}"><div>${message.html||esc(message.text).replace(/\n/g,'<br>')}</div></article>`;
 }
@@ -321,6 +360,9 @@ function renderChat(){
  dock.hidden=!state.chatEnabled;
  const mode=messages.length?(chatModes[state.active]||'collapsed'):'collapsed',open=mode!=='collapsed';
  dock.dataset.mode=mode;
+ dock.toggleAttribute('data-resized',chatSizes[state.active]!==undefined);
+ if(chatSizes[state.active]!==undefined)dock.style.setProperty('--drawer-height',`${chatSizes[state.active]}px`);else dock.style.removeProperty('--drawer-height');
+ $('#drawer-resize').hidden=!messages.length;
  const drawer=$('#conversation-drawer');drawer.inert=!open;drawer.setAttribute('aria-hidden',String(!open));
  $('#reopen-conversation').hidden=!messages.length||open;
  $('#reopen-conversation').setAttribute('aria-expanded',String(open));
@@ -337,14 +379,16 @@ function renderChat(){
   chatFollowLatest=true;log.scrollTop=log.scrollHeight;
  }
  renderedChatThread=messages;renderedChatCount=messages.length;renderedChatMode=mode;
+ updateDrawerBounds();
 }
 function showConversation(){
+ delete chatSizes[state.active];
  chatModes[state.active]=chatModes[state.active]==='expanded'?'latest':'expanded';renderChat();$('#expand-conversation').focus({preventScroll:true});
 }
 function showChat(){if(!state.chatEnabled){toast('Enable Chat in Settings first.');return false;}return true;}
 function ask(text){
  text=text.trim();if(!text||!showChat())return;
- if(chatModes[state.active]!=='expanded')chatModes[state.active]='latest';
+ if(chatModes[state.active]!=='expanded')chatModes[state.active]=chatSizes[state.active]!==undefined?'expanded':'latest';
  messages.push({role:'user',text});const t=text.toLowerCase();let reply;
  if(/visual|graphic|parallax|beautiful/.test(t)){
   go('discover');category='Visuals';renderDiscover();
@@ -373,7 +417,7 @@ document.addEventListener('click',e=>{
   closeDialog();
   if(wasActive)switchProfile(state.profiles[Math.min(index,state.profiles.length-1)].id);
   else{save();renderProfileList();}
-  delete profileViews[id];delete chatThreads[id];delete chatDrafts[id];delete chatModes[id];toast(`${name} deleted.`);return;
+  delete profileViews[id];delete chatThreads[id];delete chatDrafts[id];delete chatModes[id];delete chatSizes[id];toast(`${name} deleted.`);return;
  }
  if(button.matches('a.brand')){e.preventDefault();go('installed');return;}
  if(button.dataset.page){go(button.dataset.page);return;}
@@ -394,7 +438,7 @@ document.addEventListener('click',e=>{
  case 'chat':if(showChat())$('#chat-input').focus();break;
  case 'conversation':showConversation();break;
  case 'collapse-chat':chatModes[state.active]='collapsed';renderChat();$('#reopen-conversation').focus({preventScroll:true});break;
- case 'reopen-chat':chatModes[state.active]='latest';renderChat();$('#expand-conversation').focus({preventScroll:true});break;
+ case 'reopen-chat':chatModes[state.active]=chatSizes[state.active]!==undefined?'expanded':'latest';renderChat();$('#expand-conversation').focus({preventScroll:true});break;
  case 'profiles':go('profiles');break;
  case 'settings':settings();break;
  case 'mcp':showMcp();break;
@@ -409,7 +453,7 @@ document.addEventListener('click',e=>{
  case 'history':showHistory();break;
  case 'clear-search':query='';category='All mods';renderDiscover();$('#mod-search').focus();break;
  case 'launch':openDialog('Ready for launch?',`${esc(profile().name)} / KSP 1.12.5`,`<p class="detail-description">A real installation would launch KSP with the active profile. This is a clickable interface prototype, so launching the game is simulated.</p><dl class="detail-meta"><div><dt>ACTIVE PROFILE</dt><dd>${esc(profile().name)}</dd></div><div><dt>INSTALLED MODS</dt><dd>${profile().installed.length}</dd></div></dl>`,`<span>No game will be started</span><button class="button button-primary" data-action="close">Return to workspace ${icon('arrowRight')}</button>`);break;
- case 'reset':Object.keys(profileViews).forEach(key=>delete profileViews[key]);state=fresh();messages=[];Object.keys(chatThreads).forEach(id=>delete chatThreads[id]);Object.keys(chatDrafts).forEach(id=>delete chatDrafts[id]);Object.keys(chatModes).forEach(id=>delete chatModes[id]);chatThreads[state.active]=messages;scanned=false;save();closeDialog();paintTheme();go('installed');renderChat();toast('Demo reset to its starting state.');break;
+ case 'reset':Object.keys(profileViews).forEach(key=>delete profileViews[key]);state=fresh();messages=[];Object.keys(chatThreads).forEach(id=>delete chatThreads[id]);Object.keys(chatDrafts).forEach(id=>delete chatDrafts[id]);Object.keys(chatModes).forEach(id=>delete chatModes[id]);Object.keys(chatSizes).forEach(id=>delete chatSizes[id]);chatThreads[state.active]=messages;scanned=false;save();closeDialog();paintTheme();go('installed');renderChat();toast('Demo reset to its starting state.');break;
  }
 });
 document.addEventListener('input',e=>{if(e.target.id==='chat-input')chatDrafts[state.active]=e.target.value;if(e.target.id==='mod-search'){query=e.target.value;renderCatalog();}if(e.target.id==='installed-search'){installedQuery=e.target.value;const mods=profile().installed.map(find).filter(m=>`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(mods);}});
@@ -430,6 +474,7 @@ document.addEventListener('submit',e=>{
 });
 $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeDialog()});
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&drawerDrag){e.preventDefault();finishDrawerResize(false);return;}
  if(e.key==='Escape'&&profileDrag){e.preventDefault();finishProfileDrag();return;}
  if(!$('#profile-context-menu').hidden){
   if(e.key==='Escape'){e.preventDefault();closeProfileMenu(true);return;}
@@ -488,3 +533,32 @@ observeSelectionLayout();
 const drawerLog=$('#chat-messages');
 drawerLog.addEventListener('scroll',()=>{chatFollowLatest=drawerLog.scrollHeight-drawerLog.clientHeight-drawerLog.scrollTop<24;});
 new ResizeObserver(()=>{if(chatFollowLatest)drawerLog.scrollTop=drawerLog.scrollHeight;}).observe(drawerLog);
+
+for(const target of [$('#drawer-resize'),$('.drawer-header')])target.addEventListener('pointerdown',startDrawerResize);
+document.addEventListener('pointermove',event=>{
+ if(!drawerDrag||event.pointerId!==drawerDrag.id)return;
+ const delta=drawerDrag.y-event.clientY;
+ if(!drawerDrag.moved&&Math.abs(delta)<3)return;
+ event.preventDefault();
+ if(!drawerDrag.moved){
+  drawerDrag.moved=true;$('#assistant-dock').classList.add('resizing-drawer');
+  setDrawerHeight(drawerDrag.height);chatModes[state.active]='expanded';renderChat();
+ }
+ setDrawerHeight(drawerDrag.height+delta);
+},{passive:false});
+document.addEventListener('pointerup',event=>{if(drawerDrag?.id===event.pointerId)finishDrawerResize();});
+document.addEventListener('pointercancel',event=>{if(drawerDrag?.id===event.pointerId)finishDrawerResize(false);});
+window.addEventListener('blur',()=>finishDrawerResize(false));
+$('#drawer-resize').addEventListener('lostpointercapture',()=>finishDrawerResize(false));
+$('.drawer-header').addEventListener('lostpointercapture',()=>finishDrawerResize(false));
+$('#drawer-resize').addEventListener('keydown',event=>{
+ if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+ event.preventDefault();
+ const {min,max}=drawerBounds(),current=chatModes[state.active]==='collapsed'?0:(chatSizes[state.active]??$('#conversation-drawer').getBoundingClientRect().height);
+ let height=event.key==='Home'?0:event.key==='End'?max:current+(event.key==='ArrowUp'?32:-32);
+ if(event.key==='ArrowDown'&&current<=min+1)height=0;
+ if(height>0)height=Math.max(min,height);
+ setDrawerHeight(height);chatModes[state.active]=height<=0?'collapsed':'expanded';if(height<=0)delete chatSizes[state.active];renderChat();
+});
+const drawerBoundsObserver=new ResizeObserver(updateDrawerBounds);
+for(const element of [$('.workspace'),$('.toolbar'),$('.composer-content'),$('#conversation-drawer')])drawerBoundsObserver.observe(element);

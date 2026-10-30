@@ -74,4 +74,12 @@ The drawer reserves its height as a flex sibling of the page scroller. It has no
 
 Verified through the exact private Tailscale URL at 1280×900 and 390×844: message submission, latest/full/collapsed states, keyboard Escape, profile-specific threads/drafts, page navigation, Settings visibility, light/dark appearance, no horizontal overflow, and composer remaining in the viewport. Browse scroll stayed at 481px through sending, collapse/reopen, expansion, and scrolling full history. Expanded history showed all six test messages, while latest showed only the newest pair. The page scroll boundary met the drawer boundary without overlap. The existing delayed-selection-layout regression passed with zero error. JavaScript syntax/diff checks passed and browser warnings/errors were empty.
 
-Replies are still scripted. Physical touch scrolling and on-screen phone keyboards need user playtesting. Existing sample profiles and queues were preserved; no install/apply actions or game changes were made. The fixed compact/expanded heights are an experiment for evaluating the interaction, not a finalized layout.
+Replies are still scripted. Physical touch scrolling and on-screen phone keyboards need user playtesting. Existing sample profiles and queues were preserved; no install/apply actions or game changes were made. The compact/expanded presets are an experiment for evaluating the interaction, not a finalized layout.
+
+### Resizable drawer
+
+Drag anywhere on the top edge or conversation header (outside its buttons) to change height. The drawer follows the pointer without easing lag; normal expand/collapse controls keep their animation. Manual resizing shows the full conversation and remembers the chosen height per profile for this session, including collapse/reopen and new messages. Preset expand/latest controls reset the manual size. Dragging almost closed collapses it. Escape, pointer cancellation, or window blur cancels a drag.
+
+The top edge is also a focusable separator: Up/Down adjust by 32px, Home collapses, and End grows to the limit. Height is bounded to leave at least 120px of workspace below the header while keeping the composer visible; viewport changes clamp the displayed size.
+
+Verified pointer dragging from the edge and header at 1280×900, 216→376→276px sizes, remembered size after collapse/reopen and profile switching, keyboard adjustment, maximum 567px with 121px of page area, and dragging open from collapsed to 300px. At 390×844 the existing large size clamped to 485px with 120px of page area, then dragged down to 245px without horizontal overflow. JavaScript syntax and diff checks passed; live browser warning/error logs were empty. Physical touch and phone keyboards remain untested.
