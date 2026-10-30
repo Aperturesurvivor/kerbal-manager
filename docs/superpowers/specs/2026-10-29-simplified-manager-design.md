@@ -1,6 +1,6 @@
 # Simplified Kerbal Manager
 
-Status: proposed for Josiah's review; implementation pending.
+Status: single-workspace approach approved by Josiah on October 29, 2026; detailed UI decisions await the requested user-workflow map.
 
 ## Intent
 
