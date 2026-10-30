@@ -54,9 +54,10 @@ const MODS=[
 ];
 const find=id=>MODS.find(m=>m.id===id);
 const initialInstalled=['modulemanager','kopernicus','scatterer','eve','ker'];
-const fresh=()=>({theme:'dark',active:'exploration',profiles:[{id:'exploration',name:'Exploration',description:'A little further from home.',installed:[...initialInstalled],fixed:false},{id:'stock',name:'Stock +',description:'The essentials, thoughtfully chosen.',installed:['modulemanager','ker'],fixed:true},{id:'test',name:'Test range',description:'An isolated place to try things.',installed:['modulemanager'],fixed:true}],queues:{},snapshots:{}});
+const fresh=()=>({theme:'dark',chatEnabled:true,active:'exploration',profiles:[{id:'exploration',name:'Exploration',description:'A little further from home.',installed:[...initialInstalled],fixed:false},{id:'stock',name:'Stock +',description:'The essentials, thoughtfully chosen.',installed:['modulemanager','ker'],fixed:true},{id:'test',name:'Test range',description:'An isolated place to try things.',installed:['modulemanager'],fixed:true}],queues:{},snapshots:{}});
 let saved;try{saved=JSON.parse(localStorage.getItem('kerbal-profile-sidebar-v1'))}catch{}
 let state=saved?.profiles?.length&&saved.profiles.every(p=>p.installed?.every(id=>find(id)))?saved:fresh();
+state.chatEnabled??=true;
 let page='installed', category='All mods', query='', installedQuery='', scanned=false, scanning=false, messages=[], activeMod=null, detailTab='Overview', toastTimer, busy=false, focusReturn=null;
 const profile=()=>state.profiles.find(p=>p.id===state.active)||state.profiles[0];
 const queue=()=>state.queues[state.active]||(state.queues[state.active]=[]);
@@ -85,13 +86,14 @@ function renderProfileList(){
 }
 function renderChrome(){
  renderProfileList();
- $('#navigation').innerHTML=[['installed','Installed'],['discover','Browse'],['configuration','Configuration']].map(([id,label])=>`<button class="workspace-tab ${id===page||(id==='configuration'&&page==='diagnose')?'active':''}" data-page="${id}" ${id===page||(id==='configuration'&&page==='diagnose')?'aria-current="page"':''}>${label}</button>`).join('');
+ $('#navigation').innerHTML=[['installed','Installed'],['discover','Browse'],['configuration','Configuration'],...(state.chatEnabled?[['chat','Chat']]:[])].map(([id,label])=>`<button class="workspace-tab ${id===page||(id==='configuration'&&page==='diagnose')?'active':''}" data-page="${id}" ${id===page||(id==='configuration'&&page==='diagnose')?'aria-current="page"':''}>${label}</button>`).join('');
  $('#queue-status').innerHTML=`${queue().length?`Review ${queue().length} change${queue().length===1?'':'s'}`:'No pending changes'}${icon('arrowRight')}`;
  $('#queue-status').classList.toggle('has-changes',!!queue().length);
  $('#queue-status').hidden=!queue().length;
  paintTheme();positionSelections();
 }
 const profileViews={};
+const chatThreads={[state.active]:messages},chatDrafts={};
 let profileDrag=null,profileDropCleanup=null,ignoreProfileClickUntil=0,profileMenuReturn=null;
 function moveProfile(id,index){
  const from=state.profiles.findIndex(p=>p.id===id);if(from<0)return;
@@ -211,14 +213,16 @@ function switchProfile(id){
  if(!state.profiles.some(p=>p.id===id))return;
  profileViews[state.active]={page,query,category,installedQuery,scanned,scroll:$('#main').scrollTop};
  state.active=id;const view=profileViews[id]||{page:'installed',query:'',category:'All mods',installedQuery:'',scanned:false,scroll:0};
- ({page,query,category,installedQuery,scanned}=view);messages=[];scanning=false;
+ ({page,query,category,installedQuery,scanned}=view);if(page==='chat'&&!state.chatEnabled)page='installed';messages=chatThreads[id]||(chatThreads[id]=[]);scanning=false;
  closeDialog();save();renderChrome();renderPage();$('#main').scrollTop=view.scroll;
  closeSidebar();
 }
 function closeSidebar(){$('#app').classList.remove('sidebar-open');$('#sidebar-toggle').setAttribute('aria-expanded','false');$('#sidebar-scrim').hidden=true;}
-function go(next){page=next;query='';category='All mods';installedQuery='';renderChrome();renderPage();$('#main').scrollTop=0;closeSidebar();}
+function go(next){page=next==='chat'&&!state.chatEnabled?'installed':next;query='';category='All mods';installedQuery='';renderChrome();renderPage();$('#main').scrollTop=0;closeSidebar();}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div>${actions?`<div class="heading-actions">${actions}</div>`:''}</div>`;}
 function renderPage(){
+ $('#main').classList.toggle('chat-page',page==='chat');
+ if(page==='chat')renderChatPage();
  if(page==='discover')renderDiscover();if(page==='installed')renderInstalled();if(page==='profiles')renderProfiles();if(page==='configuration')renderConfiguration();if(page==='diagnose')renderDiagnose();
 }
 function renderDiscover(){
@@ -273,7 +277,7 @@ function showDetail(id,tab='Overview'){
 }
 function addInstall(id,automatic=false){
  const m=find(id);if(!m)return;if(profile().installed.includes(id)){toast(`${m.name} is already installed.`);return;}
- const added=[];function add(modId){if(profile().installed.includes(modId)||queue().some(q=>q.id===modId&&q.type==='install'))return;const mod=find(modId);mod.deps.forEach(add);state.queues[state.active]=queue().filter(q=>!(q.id===modId&&q.type==='remove'));queue().push({type:'install',id:modId,required:modId!==id});added.push(modId)}add(id);save();renderChrome();if(page==='discover')renderCatalog();
+ const added=[];function add(modId){if(profile().installed.includes(modId)||queue().some(q=>q.id===modId&&q.type==='install'))return;const mod=find(modId);mod.deps.forEach(add);state.queues[state.active]=queue().filter(q=>!(q.id===modId&&q.type==='remove'));queue().push({type:'install',id:modId,required:modId!==id});added.push(modId)}add(id);save();renderChrome();if(page==='discover')renderCatalog();if(page==='chat')renderChat();
  if(!$('#overlay').hidden&&activeMod===id)showDetail(id,detailTab);if(!automatic)toast(added.length?`${m.name} queued${added.length>1?` with ${added.length-1} required ${added.length===2?'dependency':'dependencies'}`:''}. Review changes before applying.`:`${m.name} is already in the queue.`);
 }
 function addRemoval(id){
@@ -299,25 +303,30 @@ function applyQueue(){
 }
 function scan(){if(scanning)return;scanning=true;scanned=false;go('diagnose');renderDiagnose();setTimeout(()=>{scanning=false;scanned=true;if(page==='diagnose')renderDiagnose();},1100)}
 function repair(){if(!queue().some(q=>q.type==='repair'))queue().push({type:'repair',id:'cloud-repair'});save();renderChrome();showQueue();}
-function renderChat(){
- const el=$('#conversation');if(!messages.length){el.innerHTML=`<div class="assistant-welcome"><div class="welcome-symbol">${icon('orbit')}</div><h2>Your co-pilot<br>for the setup.</h2><p>Find a mod, understand a conflict, or plan your next install.</p><div class="suggestions"><button data-prompt="Improve my visuals">Improve my visuals ${icon('arrowUpRight')}</button><button data-prompt="Check this installation">Check this installation ${icon('arrowUpRight')}</button><button data-prompt="Explain mod compatibility">Explain mod compatibility ${icon('arrowUpRight')}</button></div></div>`;return;}
- el.innerHTML=messages.map(m=>`<div class="message ${m.role}">${m.role==='assistant'?`<div class="message-label">${icon('spark')}ASSISTANT / DEMO</div>`:''}<div>${m.html||esc(m.text).replace(/\n/g,'<br>')}</div></div>`).join('');el.scrollTop=el.scrollHeight;
+function renderChatPage(){
+ $('#main').innerHTML=`<section class="chat-workspace"><div id="chat-messages" class="chat-messages" role="log" aria-label="Chat for ${esc(profile().name)}" aria-live="polite"></div><div class="chat-compose-area"><form id="chat-form" class="chat-composer"><textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask about this profile…" aria-label="Message for ${esc(profile().name)}">${esc(chatDrafts[state.active]||'')}</textarea><button class="button button-primary" type="submit" aria-label="Send message">${icon('arrowRight')}</button></form><p class="chat-note">Prototype · Responses are simulated.</p></div></section>`;
+ renderChat();
 }
-function showChat(){ $('#app').classList.add('chat-open'); }
+function renderChat(){
+ const el=$('#chat-messages');if(!el)return;
+ if(!messages.length){el.innerHTML=`<div class="chat-empty"><h1>Chat</h1><p>Ask about ${esc(profile().name)} or find mods.</p><div class="chat-suggestions"><button class="button button-outline" data-prompt="Find visual mods">Find visual mods</button><button class="button button-outline" data-prompt="Check this setup">Check this setup</button><button class="button button-outline" data-prompt="Explain dependencies">Explain dependencies</button></div></div>`;return;}
+ el.innerHTML=messages.map(m=>`<article class="chat-message from-${m.role}">${m.role==='assistant'?'<span class="chat-message-label">Simulated response</span>':''}<div>${m.kind==='visuals'?`<p>Some visual mods from the sample catalog:</p><div class="chat-mods">${['parallax','waterfall','scatterer'].map(id=>card(find(id))).join('')}</div>`:m.html||esc(m.text).replace(/\n/g,'<br>')}</div></article>`).join('');
+ el.scrollTop=el.scrollHeight;
+}
+function showChat(){if(!state.chatEnabled){toast('Enable Chat in Settings first.');return false;}if(page!=='chat')go('chat');return true;}
 function ask(text){
- if(!text.trim())return;showChat();messages.push({role:'user',text});let response='';const t=text.toLowerCase();
- if(/duplicate|cloud.*config|configuration.*conflict/.test(t)){response='<p>The sample log contains two definitions for the same cloud layer. The older configuration is the likely source of the conflict.</p><p>I can queue removal of that duplicate while keeping the current profile configuration. You can review it before applying.</p><div class="message-context">Evidence: demo startup log<br>Duplicate CLOUD_LAYER: Kerbin-Main</div><button class="button button-outline" data-action="repair">Review repair '+icon('arrowRight')+'</button>';}
- else if(/visual|graphic|beautiful|parallax/.test(t)){response='<p>For this demo profile, I’d start with <strong>Parallax</strong> for terrain and <strong>Waterfall</strong> for engine plumes.</p><p>The sample profile already includes Scatterer. I can put the two additions into your change queue for review.</p><button class="button button-outline" data-action="visual-plan">Queue visual upgrades '+icon('arrowRight')+'</button><div class="message-context">Sample recommendations · compatibility is illustrative.</div>';}
- else if(/check|diagnos|error|crash|hang|broken/.test(t)){response='<p>Let’s check dependencies, configuration files, and the sample startup log.</p><p>The Diagnose view will show each finding and its evidence. This preview reads simulated data only.</p><button class="button button-outline" data-action="scan">Run sample diagnosis '+icon('pulse')+'</button>';}
- else if(/compatib|version|depend/.test(t)){response='<p>There are two different questions: does a mod declare support for your KSP version, and does this particular setup actually run correctly?</p><p>A real manager should show declared compatibility separately from startup checks and observed gameplay. In this preview, all versions and results are sample data.</p><button class="button button-outline" data-page="installed">Inspect installed mods '+icon('arrowRight')+'</button>';}
- else if(/restock|waterfall|engineer|scatterer/.test(t)){const m=MODS.find(m=>t.includes(m.name.toLowerCase()))||find('restock');response=`<p>${esc(m.detail)}</p><button class="button button-outline" data-detail="${m.id}">View ${m.name} ${icon('arrowRight')}</button>`;}
- else{response='<p>This prototype demonstrates how chat and direct browsing work together. I can show a sample visual upgrade plan, explain compatibility, or walk through a startup diagnosis.</p><p>Try “Improve my visuals” or “Check this installation.” No live model or KSP installation is connected.</p>';}
- messages.push({role:'assistant',html:response});renderChat();
+ text=text.trim();if(!text||!showChat())return;
+ messages.push({role:'user',text});const t=text.toLowerCase();let reply;
+ if(/visual|graphic|parallax|beautiful/.test(t))reply={role:'assistant',kind:'visuals'};
+ else if(/check|diagnos|error|crash|broken/.test(t))reply={role:'assistant',html:`<p>You can check dependencies and sample configuration errors for ${esc(profile().name)} in Diagnostics.</p><button class="button button-outline" data-page="diagnose">Open diagnostics ${icon('arrowRight')}</button>`};
+ else if(/compatib|version|depend/.test(t))reply={role:'assistant',html:`<p>Dependencies are other mods a mod needs to work. Open a mod’s details to see its requirements. Required dependencies are included when you queue an installation.</p><button class="button button-outline" data-page="discover">Browse mods ${icon('arrowRight')}</button>`};
+ else reply={role:'assistant',html:`<p>This is a sample conversation for ${esc(profile().name)}. Try asking for visual mods, a setup check, or an explanation of dependencies.</p>`};
+ messages.push(reply);renderChat();
 }
 function showNewProfile(){openDialog('Create a profile','A separate setup for your next idea.',`<form id="profile-form"><label class="field">Profile name<input name="name" id="new-profile-name" required maxlength="40" placeholder="e.g. Deep space" autocomplete="off"></label><label class="field">Start with<select name="source"><option value="empty">Clean sample installation</option><option value="clone">Clone ${esc(profile().name)}</option></select></label><p class="info-note">Creates a demo profile inside this browser. No folders are copied.</p></form>`,`<span>KSP 1.12.5 · demo</span><button class="button button-primary" type="submit" form="profile-form">Create profile ${icon('plus')}</button>`);$('#new-profile-name').focus();}
 function showHistory(){const history=state.snapshots[state.active]||[];openDialog('Recovery points',`${esc(profile().name)} / sample history`,history.length?history.map((snap,i)=>`<div class="history-item"><div><strong>${i===0?'Latest recovery point':'Recovery point'}</strong><div class="mono muted" style="margin-top:5px">${new Date(snap.at).toLocaleString()} / ${snap.installed.length} mods</div></div><button class="button button-outline" data-restore="${i}">Restore</button></div>`).join(''):'<p class="detail-description">No recovery points yet. Apply a sample change plan to create one.</p>',`<span>Restores demo state only</span><button class="button button-outline" data-action="close">Close</button>`);}
 function restore(index){const snapshots=state.snapshots[state.active]||[],snap=snapshots[index];if(!snap)return;const previous={at:new Date().toISOString(),installed:[...profile().installed],fixed:profile().fixed};profile().installed=[...snap.installed];profile().fixed=snap.fixed;state.snapshots[state.active]=[previous,...snapshots].slice(0,8);state.queues[state.active]=[];save();closeDialog();renderChrome();renderPage();toast('Demo recovery point restored. Previous state saved.');}
-function settings(){openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>Simulated assistant · no provider connected</p></div><span class="mono muted">DEMO</span></div><div class="setting-row"><div>Application<p>Local-first, open-source product concept</p></div><span class="mono muted">PROTOTYPE</span></div><p class="info-note">This preview stores sample profiles and changes in your browser. Resetting clears this prototype’s sample data only.</p><button class="button button-outline" data-action="reset">Reset demo data</button>`);}
+function settings(){openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>Chat<p>Show Chat in the top navigation</p></div><button class="chat-setting-switch" role="switch" aria-label="Show Chat" aria-checked="${state.chatEnabled}" data-action="toggle-chat"><span></span></button></div><div class="setting-row"><div>AI connection<p>Simulated assistant · no provider connected</p></div><span class="mono muted">DEMO</span></div><div class="setting-row"><div>Application<p>Local-first, open-source product concept</p></div><span class="mono muted">PROTOTYPE</span></div><p class="info-note">This preview stores sample profiles and changes in your browser. Resetting clears this prototype’s sample data only.</p><button class="button button-outline" data-action="reset">Reset demo data</button>`);}
 function showMcp(){openDialog('MCP connection','The same capabilities, available to your assistant.',`<p class="detail-description">The proposed MCP server would expose the same catalog, profiles, diagnostics, and reviewable change plans as this interface.</p><pre class="settings-code">mods.search\nmods.inspect\nprofiles.list\ndiagnostics.run\nchanges.plan\nchanges.apply\nrecovery.restore</pre><p class="info-note">Interface concept only. No MCP server is running or configured by this prototype.</p>`,`<span>Not connected</span><button class="button button-outline" data-action="close">Got it</button>`);}
 document.addEventListener('click',e=>{
  const button=e.target.closest('button,[data-detail],a.brand');if(!button||busy)return;
@@ -330,7 +339,7 @@ document.addEventListener('click',e=>{
   closeDialog();
   if(wasActive)switchProfile(state.profiles[Math.min(index,state.profiles.length-1)].id);
   else{save();renderProfileList();}
-  delete profileViews[id];toast(`${name} deleted.`);return;
+  delete profileViews[id];delete chatThreads[id];delete chatDrafts[id];toast(`${name} deleted.`);return;
  }
  if(button.matches('a.brand')){e.preventDefault();go('installed');return;}
  if(button.dataset.page){go(button.dataset.page);return;}
@@ -345,6 +354,7 @@ document.addEventListener('click',e=>{
  if(button.dataset.unqueue!==undefined){const index=Number(button.dataset.unqueue),removed=queue()[index];if(removed?.type==='install'){const dependents=queue().filter(q=>q.type==='install'&&find(q.id).deps.includes(removed.id));if(dependents.length){toast(`Required by ${dependents.map(q=>find(q.id).name).join(', ')}. Remove those first.`);return;}}queue().splice(index,1);save();renderChrome();showQueue();return;}
  if(button.dataset.restore!==undefined){restore(Number(button.dataset.restore));return;}
  switch(button.dataset.action){
+ case 'toggle-chat':state.chatEnabled=!state.chatEnabled;if(!state.chatEnabled&&page==='chat')page='installed';save();renderChrome();renderPage();settings();$('#overlay [data-action="toggle-chat"]').focus();break;
  case 'sidebar':{const opened=$('#app').classList.toggle('sidebar-open');$('#sidebar-toggle').setAttribute('aria-expanded',String(opened));$('#sidebar-scrim').hidden=!opened;break;}
  case 'theme':state.theme=state.theme==='dark'?'light':'dark';paintTheme();save();if(!$('#overlay').hidden&&$('#dialog-title')?.textContent==='Settings')settings();break;
  case 'chat':$('#app').classList.toggle('chat-open');break;
@@ -362,10 +372,10 @@ document.addEventListener('click',e=>{
  case 'history':showHistory();break;
  case 'clear-search':query='';category='All mods';renderDiscover();$('#mod-search').focus();break;
  case 'launch':openDialog('Ready for launch?',`${esc(profile().name)} / KSP 1.12.5`,`<p class="detail-description">A real installation would launch KSP with the active profile. This is a clickable interface prototype, so launching the game is simulated.</p><dl class="detail-meta"><div><dt>ACTIVE PROFILE</dt><dd>${esc(profile().name)}</dd></div><div><dt>INSTALLED MODS</dt><dd>${profile().installed.length}</dd></div></dl>`,`<span>No game will be started</span><button class="button button-primary" data-action="close">Return to workspace ${icon('arrowRight')}</button>`);break;
- case 'reset':Object.keys(profileViews).forEach(key=>delete profileViews[key]);state=fresh();messages=[];scanned=false;save();closeDialog();paintTheme();go('installed');renderChat();toast('Demo reset to its starting state.');break;
+ case 'reset':Object.keys(profileViews).forEach(key=>delete profileViews[key]);state=fresh();messages=[];Object.keys(chatThreads).forEach(id=>delete chatThreads[id]);Object.keys(chatDrafts).forEach(id=>delete chatDrafts[id]);chatThreads[state.active]=messages;scanned=false;save();closeDialog();paintTheme();go('installed');renderChat();toast('Demo reset to its starting state.');break;
  }
 });
-document.addEventListener('input',e=>{if(e.target.id==='mod-search'){query=e.target.value;renderCatalog();}if(e.target.id==='installed-search'){installedQuery=e.target.value;const mods=profile().installed.map(find).filter(m=>`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(mods);}});
+document.addEventListener('input',e=>{if(e.target.id==='chat-input')chatDrafts[state.active]=e.target.value;if(e.target.id==='mod-search'){query=e.target.value;renderCatalog();}if(e.target.id==='installed-search'){installedQuery=e.target.value;const mods=profile().installed.map(find).filter(m=>`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(mods);}});
 document.addEventListener('submit',e=>{
  if(e.target.id==='edit-profile-form'){
   e.preventDefault();const p=state.profiles.find(p=>p.id===e.target.dataset.id),name=String(new FormData(e.target).get('name')).trim();
@@ -378,7 +388,7 @@ document.addEventListener('submit',e=>{
   }
   return;
  }
- if(e.target.id==='chat-form'){e.preventDefault();const input=$('#chat-input'),text=input.value;input.value='';ask(text);input.focus();}
+ if(e.target.id==='chat-form'){e.preventDefault();const input=$('#chat-input'),text=input.value;input.value='';chatDrafts[state.active]='';ask(text);input.focus();}
  if(e.target.id==='profile-form'){e.preventDefault();const form=new FormData(e.target),name=String(form.get('name')).trim();if(!name){$('#new-profile-name').focus();return;}const id='profile-'+Date.now().toString(36);state.profiles.push({id,name,description:'Your next mission starts here.',installed:form.get('source')==='clone'?[...profile().installed]:[],fixed:form.get('source')==='clone'?profile().fixed:true});save();switchProfile(id);toast(`${name} created.`);}
 });
 $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeDialog()});

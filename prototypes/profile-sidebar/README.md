@@ -8,12 +8,12 @@ October 29, 2026. Josiah requested a localhost prototype of the profile-as-proje
 python3 server.py
 ```
 
-Open `http://127.0.0.1:8910/` on the Mac running the server. It binds only to loopback. Localhost does not work from another device; no LAN or Tailscale route was added. The server allows only the preview files and never lists directories.
+Open `http://127.0.0.1:8910/` on the Mac running the server. It binds only to loopback. On another device connected to Josiah’s Tailscale network, use [the private preview](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-prototype/) with the trailing slash. Tailscale Serve proxies that path to port 8910; the Mac and preview server must remain running. This replaces the older prototype route to port 8907 and leaves production `/kerbal` unchanged. The server allows only preview files and never lists directories.
 
 ## What to click
 
 - Select Exploration, Stock +, or Test range in the left sidebar. Selection is highlighted; the installed list, pending queue, configuration tools, and Play confirmation use that profile.
-- Use the centered Installed, Browse, and Configuration tabs in the header. Configuration contains diagnostics and recovery. Each profile remembers its current view, searches, category, diagnosis state, and scroll position while switching during this session.
+- Use the centered Installed, Browse, Configuration, and Chat tabs in the header. Settings → Chat shows or hides the Chat tab; this preference survives refresh. Hiding Chat while it is open returns to Installed. Configuration contains diagnostics and recovery. Each profile remembers its current view, searches, category, diagnosis state, and scroll position while switching during this session.
 - New profile creates a browser-only sample setup and selects it immediately. Empty profiles offer Browse mods.
 - Press and drag any profile row to reorder it; no drag handle is required. Neighboring rows slide into their prospective positions while the dragged row follows the pointer, then settles into its slot on release. No insertion line is used. The order is saved in this browser. Alt+Up/Down reorders a focused row; Escape or dropping outside the list cancels a drag.
 - Right-click a profile, press Shift+F10, or use its options button to Duplicate, Rename, or Delete. Duplicates copy installed mods/configuration into an independent profile next to the source, with empty queues/history. Delete asks for confirmation and switches to a neighboring profile if needed. The last remaining profile cannot be deleted.
@@ -21,7 +21,7 @@ Open `http://127.0.0.1:8910/` on the Mac running the server. It binds only to lo
 - Browse, mod details, sample queues, recovery, settings, and theme controls are clickable. At narrow widths, Toggle profiles opens a drawer; choosing a profile or pressing Escape closes it.
 - Profile selection, header navigation, Browse categories, and mod-detail tabs share a persistent sliding highlight. The profile pill and its curved connection move as one surface. Movement takes 360ms with an ease-out curve; reduced-motion preferences disable transitions, and resizing immediately realigns the highlight.
 
-All sample versions, sizes, dependencies, diagnostics, and install/recovery outcomes are illustrative. Browser state uses a separate `kerbal-profile-sidebar-v1` localStorage key. No game folders, real manager API, mod downloads, model provider, or external network calls are connected. There is no separate assistant pane; the integrated AI input is a later design step. This is a throwaway interaction prototype, not a claim that these simulated behaviors match every production backend constraint.
+All sample versions, sizes, dependencies, diagnostics, and install/recovery outcomes are illustrative. Browser state uses a separate `kerbal-profile-sidebar-v1` localStorage key. No game folders, real manager API, mod downloads, model provider, or external network calls are connected. Chat is a profile page with scripted sample replies and the same mod-card controls as Browse. Conversations and drafts stay separate for each profile during the session and clear on refresh. Preview state is stored separately for each browser/origin, so localhost and Tailscale do not share sample profiles. There is no separate assistant pane or live model connection. This is a throwaway interaction prototype, not a claim that these simulated behaviors match every production backend constraint.
 
 ## Verification
 
@@ -49,3 +49,9 @@ The sidebar now uses a simple rocket SVG without a surrounding tile, shared with
 Verified full-row pointer dragging, order after reload, active-profile/page preservation, keyboard reorder, out-of-list cancellation, right-click and keyboard menus, duplicate/rename, delete cancellation, and active-profile deletion using a disposable duplicate. Existing profiles were preserved and the test duplicate removed. At 390×844, the options menu stayed inside the viewport with no horizontal overflow. Touch pointer handling is implemented, but physical touch input was not available for testing. JavaScript syntax/diff checks passed; browser warnings/errors were empty. This remains a browser-only prototype; no game data changed.
 
 Live sorting refinement: verified drag commits, selected-profile/page preservation, and cancellation outside the sidebar. Neighboring rows and the connected selection use the same 280ms easing; reduced motion disables transitions.
+
+## Optional Chat page
+
+Chat is visible by default and toggleable in Settings. Its composer and sample prompts demonstrate profile-scoped conversations without connecting a model or sending network requests. Visual-mod replies reuse catalog cards; diagnostics and browsing actions navigate the normal workspace. Play remains available.
+
+Verified Chat navigation, typed messages and sample replies, separate per-profile threads/drafts, shared mod cards, hiding the active Chat page, and the saved visibility preference after reload. The four-tab picker and composer fit at 320×844 without horizontal overflow. The exact Tailscale URL loaded with its CSS, JavaScript, and icon, and Chat navigation worked there without browser warnings/errors. Only `/kerbal-prototype` changed in the existing Serve configuration. No physical remote device was available for testing.
