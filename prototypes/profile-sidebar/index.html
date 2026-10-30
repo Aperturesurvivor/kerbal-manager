@@ -3,15 +3,17 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
 <title>Kerbal — Profile sidebar prototype</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./styles.css"><script src="./app.js" defer></script>
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./app.js" defer></script>
 </head>
 <body>
 <div class="app" id="app">
  <aside class="sidebar" id="profile-sidebar" aria-label="Setup profiles">
-  <a class="brand" href="#installed" aria-label="Kerbal home"><span class="brand-symbol" data-icon="orbit"></span><span>Kerbal</span></a>
+  <a class="brand" href="#installed" aria-label="Kerbal home"><img class="brand-icon" src="./icon.svg" alt="" width="34" height="34"><span>Kerbal</span></a>
   <button class="new-setup" data-action="new-profile"><span data-icon="plus"></span>New profile</button>
   <div class="profile-list-label">Profiles</div>
-  <div class="profile-rail selection-track" data-current=".selected"><div class="profile-highlight selection-highlight" id="profile-highlight" aria-hidden="true" hidden></div><nav id="profile-list" aria-label="Profiles"></nav></div>
+  <p class="sr-only" id="profile-help">Press and drag a profile to reorder. Use Alt and the up or down arrow to move a focused profile. Right click or press Shift F10 for profile options.</p>
+  <div class="profile-rail selection-track" data-current=".current"><div class="profile-highlight selection-highlight" id="profile-highlight" aria-hidden="true" hidden></div><nav id="profile-list" aria-label="Profiles"></nav><div id="profile-drop-marker" aria-hidden="true" hidden></div></div>
+  <div id="profile-announcement" class="sr-only" role="status" aria-live="polite"></div>
   <div class="sidebar-bottom">
    <button class="sidebar-settings" data-action="settings"><span data-icon="settings"></span>Settings</button>
    <button class="theme-toggle" data-action="theme" aria-label="Switch to light mode"><span data-icon="sun"></span><span id="theme-label">Light mode</span></button>
@@ -28,7 +30,7 @@
   <main id="main" tabindex="-1"></main>
  </div>
 </div>
-<div id="conversation" hidden></div>
+<div id="conversation" hidden></div><div id="profile-context-menu" class="profile-context-menu" role="menu" aria-label="Profile options" hidden></div>
 <div id="overlay" class="overlay" hidden></div><div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>

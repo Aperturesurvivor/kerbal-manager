@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-PUBLIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/assets/lunar-frontier.png": "assets/lunar-frontier.png", "/assets/catalog-atlas.png": "assets/catalog-atlas.png"}
+PUBLIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icon.svg": "icon.svg", "/assets/lunar-frontier.png": "assets/lunar-frontier.png", "/assets/catalog-atlas.png": "assets/catalog-atlas.png"}
 
 
 class Handler(SimpleHTTPRequestHandler):

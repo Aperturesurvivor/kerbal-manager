@@ -78,8 +78,12 @@ function positionSelectionHighlight(track,animate=true){
  highlight.dataset.ready='true';
 }
 function positionSelections(animate=true){document.querySelectorAll('.selection-track').forEach(track=>positionSelectionHighlight(track,animate));}
+function renderProfileList(){
+ $('#profile-list').innerHTML=state.profiles.map(p=>`<div class="profile-item ${p.id===state.active?'current':''}" data-profile-row="${esc(p.id)}"><button class="setup-button ${p.id===state.active?'selected':''}" data-profile="${esc(p.id)}" aria-label="Open ${esc(p.name)}" aria-describedby="profile-help" aria-pressed="${p.id===state.active}"><span class="setup-dot">${icon('folder')}</span><span class="profile-name">${esc(p.name)}</span></button><button class="profile-options icon-button" data-profile-options="${esc(p.id)}" aria-label="Options for ${esc(p.name)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="16" cy="10" r="1.3"/></svg></button></div>`).join('');
+ positionSelectionHighlight($('.profile-rail'));
+}
 function renderChrome(){
- $('#profile-list').innerHTML=state.profiles.map(p=>`<button class="setup-button ${p.id===state.active?'selected':''}" data-profile="${esc(p.id)}" aria-label="Open ${esc(p.name)}" aria-pressed="${p.id===state.active}"><span class="setup-dot">${icon('folder')}</span><span>${esc(p.name)}</span></button>`).join('');
+ renderProfileList();
  $('#navigation').innerHTML=[['installed','Installed'],['discover','Browse'],['configuration','Configuration']].map(([id,label])=>`<button class="workspace-tab ${id===page||(id==='configuration'&&page==='diagnose')?'active':''}" data-page="${id}" ${id===page||(id==='configuration'&&page==='diagnose')?'aria-current="page"':''}>${label}</button>`).join('');
  $('#queue-status').innerHTML=`${queue().length?`Review ${queue().length} change${queue().length===1?'':'s'}`:'No pending changes'}${icon('arrowRight')}`;
  $('#queue-status').classList.toggle('has-changes',!!queue().length);
@@ -87,6 +91,89 @@ function renderChrome(){
  paintTheme();positionSelections();
 }
 const profileViews={};
+let profileDrag=null,ignoreProfileClickUntil=0,profileMenuReturn=null;
+function moveProfile(id,index){
+ const from=state.profiles.findIndex(p=>p.id===id);if(from<0)return;
+ const to=Math.max(0,Math.min(state.profiles.length-1,index));if(from===to)return;
+ const [moved]=state.profiles.splice(from,1);state.profiles.splice(to,0,moved);
+ save();renderProfileList();
+ $('#profile-announcement').textContent=`${moved.name} moved to position ${to+1} of ${state.profiles.length}.`;
+}
+function closeProfileMenu(restoreFocus=false){
+ $('#profile-context-menu').hidden=true;
+ document.querySelectorAll('[data-profile-options]').forEach(b=>b.setAttribute('aria-expanded','false'));
+ if(restoreFocus&&profileMenuReturn?.isConnected)profileMenuReturn.focus();
+}
+function showProfileMenu(id,x,y,trigger){
+ if(busy||profileDrag)return;
+ const p=state.profiles.find(p=>p.id===id);if(!p)return;
+ closeProfileMenu();profileMenuReturn=trigger;
+ const menu=$('#profile-context-menu');menu.setAttribute('aria-label',`Options for ${p.name}`);
+ menu.innerHTML=[['duplicate','Duplicate'],['rename','Rename'],['delete','Delete']].map(([action,label])=>`<button role="menuitem" data-profile-command="${action}" data-profile-id="${esc(id)}" ${action==='delete'&&state.profiles.length===1?'disabled title="Keep at least one profile"':''}>${label}</button>`).join('');
+ menu.hidden=false;
+ const rect=menu.getBoundingClientRect();
+ menu.style.left=`${Math.max(8,Math.min(x,window.innerWidth-rect.width-8))}px`;
+ menu.style.top=`${Math.max(8,Math.min(y,window.innerHeight-rect.height-8))}px`;
+ trigger.closest('.profile-item')?.querySelector('[data-profile-options]')?.setAttribute('aria-expanded','true');
+ menu.querySelector('button').focus();
+}
+function editProfile(id,action){
+ const p=state.profiles.find(p=>p.id===id);if(!p)return;
+ closeProfileMenu(true);
+ if(action==='delete'){
+  if(state.profiles.length===1)return;
+  openDialog(`Delete ${esc(p.name)}?`,'This removes the profile from this preview.',`<p class="detail-description">Its sample mods, pending changes, and recovery points will be removed. Other profiles are unaffected.</p>`,`<button class="button button-outline" data-action="close">Cancel</button><button class="button profile-delete" data-confirm-delete="${esc(id)}">Delete profile</button>`);
+  return;
+ }
+ openDialog(action==='rename'?'Rename profile':'Duplicate profile',action==='rename'?'Give this setup a new name.':'Copy this setup into a separate profile.',`<form id="edit-profile-form" data-id="${esc(id)}" data-mode="${action}"><label class="field">Profile name<input name="name" id="edit-profile-name" required maxlength="40" value="${esc(action==='rename'?p.name:(p.name+' copy').slice(0,40))}" autocomplete="off"></label>${action==='duplicate'?'<p class="info-note">Copies sample installed mods and configuration. Pending changes and recovery history start empty.</p>':''}</form>`,`<button class="button button-outline" data-action="close">Cancel</button><button class="button button-primary" type="submit" form="edit-profile-form">${action==='rename'?'Save name':'Duplicate profile'}</button>`);
+ $('#edit-profile-name').focus();$('#edit-profile-name').select();
+}
+function finishProfileDrag(commit=false){
+ const drag=profileDrag;if(!drag)return;
+ profileDrag=null;
+ if(drag.row.hasPointerCapture(drag.pointerId))drag.row.releasePointerCapture(drag.pointerId);
+ drag.ghost?.remove();drag.row.classList.remove('drag-source');
+ document.body.classList.remove('reordering-profiles');$('#profile-drop-marker').hidden=true;
+ if(drag.started){
+  ignoreProfileClickUntil=performance.now()+350;
+  if(commit&&drag.valid)moveProfile(drag.id,drag.index);
+ }
+}
+$('#profile-list').addEventListener('pointerdown',e=>{
+ const row=e.target.closest('.setup-button');
+ if(!row||busy||!e.isPrimary||e.button!==0||state.profiles.length<2)return;
+ closeProfileMenu();
+ profileDrag={row,id:row.dataset.profile,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,rect:row.getBoundingClientRect(),started:false,valid:false};
+});
+document.addEventListener('pointermove',e=>{
+ const drag=profileDrag;if(!drag||drag.pointerId!==e.pointerId)return;
+ if(!drag.started){
+  if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<6)return;
+  drag.started=true;drag.row.setPointerCapture(e.pointerId);
+  drag.ghost=drag.row.cloneNode(true);drag.ghost.removeAttribute('data-profile');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.tabIndex=-1;drag.ghost.className='setup-button profile-drag-ghost';
+  Object.assign(drag.ghost.style,{left:`${drag.rect.left}px`,top:`${drag.rect.top}px`,width:`${drag.rect.width}px`,height:`${drag.rect.height}px`});
+  document.body.append(drag.ghost);drag.row.classList.add('drag-source');document.body.classList.add('reordering-profiles');
+ }
+ e.preventDefault();
+ drag.ghost.style.transform=`translate(6px,${e.clientY-drag.startY}px)`;
+ const rail=$('.profile-rail'),rect=rail.getBoundingClientRect();
+ drag.valid=e.clientX>=rect.left-12&&e.clientX<=rect.right+12&&e.clientY>=rect.top-24&&e.clientY<=rect.bottom+24;
+ const others=[...$('#profile-list').querySelectorAll('.profile-item')].filter(row=>row.dataset.profileRow!==drag.id);
+ const next=others.findIndex(row=>{const r=row.getBoundingClientRect();return e.clientY<r.top+r.height/2;});
+ drag.index=next<0?others.length:next;
+ const marker=$('#profile-drop-marker');marker.hidden=!drag.valid;
+ marker.style.top=`${(next<0?others.at(-1).getBoundingClientRect().bottom+2:others[next].getBoundingClientRect().top-2)-rect.top}px`;
+},{passive:false});
+document.addEventListener('pointerup',e=>{if(profileDrag?.pointerId===e.pointerId)finishProfileDrag(true);});
+document.addEventListener('pointercancel',()=>finishProfileDrag());
+window.addEventListener('blur',()=>{finishProfileDrag();closeProfileMenu();});
+$('#profile-list').addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('click',e=>{if(e.detail&&performance.now()<ignoreProfileClickUntil&&e.target.closest('[data-profile]')){e.preventDefault();e.stopImmediatePropagation();}},true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#profile-context-menu,[data-profile-options]'))closeProfileMenu();});
+$('#profile-list').addEventListener('contextmenu',e=>{
+ const row=e.target.closest('.profile-item');if(!row)return;
+ e.preventDefault();showProfileMenu(row.dataset.profileRow,e.clientX,e.clientY,row.querySelector('.setup-button'));
+});
 function switchProfile(id){
  if(!state.profiles.some(p=>p.id===id))return;
  profileViews[state.active]={page,query,category,installedQuery,scanned,scroll:$('#main').scrollTop};
@@ -128,7 +215,7 @@ function renderDiagnose(){
  $('#main').innerHTML=heading('Diagnostics','Understand what happened. Know what to do next.',`<button class="button button-outline" data-page="configuration">Back to configuration</button><button class="button button-primary" data-action="scan" ${scanning?'disabled':''}>${icon('pulse')}${scanning?'Scanning…':scanned?'Run again':'Run diagnosis'}</button>`)+`<section class="diagnostic-intro"><span class="row-icon">${icon(scanned?(fixed?'shield':'alert'):'pulse')}</span><div><h2>${scanning?'Reading the sample installation…':scanned?(fixed?'Your demo setup looks good.':'One issue needs a closer look.'):'A clearer picture of your setup.'}</h2><p>${scanning?'Checking mod records, dependencies, and a sample startup log.':scanned?'Results from simulated checks. No real game files were read.':'Check dependencies, conflicting files, and startup errors in one place.'}</p>${scanning?'<div class="scan-progress"><span></span></div>':''}</div></section>`+(scanned&&!scanning?`<div class="scan-complete">${icon('check')}Sample scan complete · ${profile().installed.length} mods checked</div>${[['Game version','KSP 1.12.5 · sample installation','Pass'],['Required dependencies','All installed dependencies are present.','Pass'],['Configuration files',fixed?'No duplicate configuration detected.':'Two EVE configurations target the same cloud layer.',fixed?'Pass':'Review'],['Startup log',fixed?'No matching configuration error remains.':'A sample configuration error was found.',fixed?'Pass':'Review']].map(([name,desc,result])=>`<div class="diagnostic-check"><div><strong>${name}</strong><p>${desc}</p></div><span class="check-label">${icon(result==='Pass'?'check':'alert')}${result}</span></div>`).join('')}${!fixed?`<section class="issue"><div class="issue-heading">${icon('alert')}Duplicate cloud configuration</div><p>Two sample configuration files define the same EVE cloud layer. Keep the profile configuration and remove the older duplicate. A recovery point would be created first.</p><pre>GameData/VisualPack/Clouds.cfg<br>GameData/VisualPack-Old/Clouds.cfg<br><br>[DEMO LOG] Duplicate CLOUD_LAYER: Kerbin-Main</pre><div class="issue-actions"><button class="button button-primary" data-action="repair">${icon('wrench')}Review repair</button></div></section>`:''}`:!scanning?`<div class="diagnostic-check"><div><strong>Dependencies & compatibility</strong><p>Find missing requirements and declared version conflicts.</p></div>${icon('layers')}</div><div class="diagnostic-check"><div><strong>File ownership & duplicates</strong><p>Understand which mod supplied a conflicting file.</p></div>${icon('folder')}</div><div class="diagnostic-check"><div><strong>Startup log</strong><p>Turn an error into a specific, reviewable next step.</p></div>${icon('code')}</div><p class="info-note">Try the diagnosis to explore a sample cloud-configuration conflict and its repair.</p>`:'');
 }
 function openDialog(title,subtitle,body,footer='',options={}){
- closeSidebar();focusReturn=document.activeElement;const overlay=$('#overlay');overlay.hidden=false;overlay.innerHTML=`<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">${options.image?`<img class="dialog-image" src="${ART}" alt="Illustrative lunar landscape">`:''}<div class="dialog-header"><div><h2 id="dialog-title">${title}</h2><p>${subtitle}</p></div><button class="icon-button" data-action="close" aria-label="Close dialog">${icon('close')}</button></div><div class="dialog-body">${body}</div>${footer?`<div class="dialog-footer">${footer}</div>`:''}</section>`;overlay.querySelector('button,input,select,textarea')?.focus();
+ closeSidebar();focusReturn=document.activeElement;const overlay=$('#overlay');overlay.hidden=false;overlay.innerHTML=`<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">${options.image?`<img class="dialog-image" src="${ART}" alt="Illustrative lunar landscape">`:''}<div class="dialog-header"><div><h2 id="dialog-title">${title}</h2>${subtitle?`<p>${subtitle}</p>`:''}</div><button class="icon-button" data-action="close" aria-label="Close dialog">${icon('close')}</button></div><div class="dialog-body">${body}</div>${footer?`<div class="dialog-footer">${footer}</div>`:''}</section>`;overlay.querySelector('button,input,select,textarea')?.focus();
 }
 function closeDialog(){if(busy)return;$('#overlay').hidden=true;$('#overlay').innerHTML='';if(focusReturn?.isConnected)focusReturn.focus();}
 function showDetail(id,tab='Overview'){
@@ -197,10 +284,21 @@ function ask(text){
 function showNewProfile(){openDialog('Create a profile','A separate setup for your next idea.',`<form id="profile-form"><label class="field">Profile name<input name="name" id="new-profile-name" required maxlength="40" placeholder="e.g. Deep space" autocomplete="off"></label><label class="field">Start with<select name="source"><option value="empty">Clean sample installation</option><option value="clone">Clone ${esc(profile().name)}</option></select></label><p class="info-note">Creates a demo profile inside this browser. No folders are copied.</p></form>`,`<span>KSP 1.12.5 · demo</span><button class="button button-primary" type="submit" form="profile-form">Create profile ${icon('plus')}</button>`);$('#new-profile-name').focus();}
 function showHistory(){const history=state.snapshots[state.active]||[];openDialog('Recovery points',`${esc(profile().name)} / sample history`,history.length?history.map((snap,i)=>`<div class="history-item"><div><strong>${i===0?'Latest recovery point':'Recovery point'}</strong><div class="mono muted" style="margin-top:5px">${new Date(snap.at).toLocaleString()} / ${snap.installed.length} mods</div></div><button class="button button-outline" data-restore="${i}">Restore</button></div>`).join(''):'<p class="detail-description">No recovery points yet. Apply a sample change plan to create one.</p>',`<span>Restores demo state only</span><button class="button button-outline" data-action="close">Close</button>`);}
 function restore(index){const snapshots=state.snapshots[state.active]||[],snap=snapshots[index];if(!snap)return;const previous={at:new Date().toISOString(),installed:[...profile().installed],fixed:profile().fixed};profile().installed=[...snap.installed];profile().fixed=snap.fixed;state.snapshots[state.active]=[previous,...snapshots].slice(0,8);state.queues[state.active]=[];save();closeDialog();renderChrome();renderPage();toast('Demo recovery point restored. Previous state saved.');}
-function settings(){openDialog('Settings','One visual identity. Two ways to see it.',`<div class="setting-row"><div>Appearance<p>Vantablack-inspired monochrome</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>Simulated assistant · no provider connected</p></div><span class="mono muted">DEMO</span></div><div class="setting-row"><div>Application<p>Local-first, open-source product concept</p></div><span class="mono muted">PROTOTYPE</span></div><p class="info-note">This preview stores sample profiles and changes in your browser. Resetting clears this prototype’s sample data only.</p><button class="button button-outline" data-action="reset">Reset demo data</button>`);}
+function settings(){openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>Simulated assistant · no provider connected</p></div><span class="mono muted">DEMO</span></div><div class="setting-row"><div>Application<p>Local-first, open-source product concept</p></div><span class="mono muted">PROTOTYPE</span></div><p class="info-note">This preview stores sample profiles and changes in your browser. Resetting clears this prototype’s sample data only.</p><button class="button button-outline" data-action="reset">Reset demo data</button>`);}
 function showMcp(){openDialog('MCP connection','The same capabilities, available to your assistant.',`<p class="detail-description">The proposed MCP server would expose the same catalog, profiles, diagnostics, and reviewable change plans as this interface.</p><pre class="settings-code">mods.search\nmods.inspect\nprofiles.list\ndiagnostics.run\nchanges.plan\nchanges.apply\nrecovery.restore</pre><p class="info-note">Interface concept only. No MCP server is running or configured by this prototype.</p>`,`<span>Not connected</span><button class="button button-outline" data-action="close">Got it</button>`);}
 document.addEventListener('click',e=>{
  const button=e.target.closest('button,[data-detail],a.brand');if(!button||busy)return;
+ if(button.dataset.profileOptions){const rect=button.getBoundingClientRect();showProfileMenu(button.dataset.profileOptions,rect.right,rect.bottom,button);return;}
+ if(button.dataset.profileCommand){editProfile(button.dataset.profileId,button.dataset.profileCommand);return;}
+ if(button.dataset.confirmDelete){
+  const id=button.dataset.confirmDelete,index=state.profiles.findIndex(p=>p.id===id);if(index<0||state.profiles.length===1)return;
+  const name=state.profiles[index].name,wasActive=state.active===id;
+  state.profiles.splice(index,1);delete state.queues[id];delete state.snapshots[id];
+  closeDialog();
+  if(wasActive)switchProfile(state.profiles[Math.min(index,state.profiles.length-1)].id);
+  else{save();renderProfileList();}
+  delete profileViews[id];toast(`${name} deleted.`);return;
+ }
  if(button.matches('a.brand')){e.preventDefault();go('installed');return;}
  if(button.dataset.page){go(button.dataset.page);return;}
  if(button.dataset.category){category=button.dataset.category;document.querySelectorAll('[data-category]').forEach(el=>{el.classList.toggle('active',el.dataset.category===category);el.setAttribute('aria-pressed',String(el.dataset.category===category))});positionSelections();renderCatalog();return;}
@@ -236,11 +334,37 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='mod-search'){query=e.target.value;renderCatalog();}if(e.target.id==='installed-search'){installedQuery=e.target.value;const mods=profile().installed.map(find).filter(m=>`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(mods);}});
 document.addEventListener('submit',e=>{
+ if(e.target.id==='edit-profile-form'){
+  e.preventDefault();const p=state.profiles.find(p=>p.id===e.target.dataset.id),name=String(new FormData(e.target).get('name')).trim();
+  if(!p||!name){$('#edit-profile-name').focus();return;}
+  if(e.target.dataset.mode==='rename'){
+   p.name=name;save();closeDialog();renderProfileList();toast('Profile renamed.');
+  }else{
+   const id='profile-'+Date.now().toString(36),copy={...p,id,name,installed:[...p.installed]};
+   state.profiles.splice(state.profiles.indexOf(p)+1,0,copy);state.queues[id]=[];state.snapshots[id]=[];save();switchProfile(id);toast(`${name} created.`);
+  }
+  return;
+ }
  if(e.target.id==='chat-form'){e.preventDefault();const input=$('#chat-input'),text=input.value;input.value='';ask(text);input.focus();}
  if(e.target.id==='profile-form'){e.preventDefault();const form=new FormData(e.target),name=String(form.get('name')).trim();if(!name){$('#new-profile-name').focus();return;}const id='profile-'+Date.now().toString(36);state.profiles.push({id,name,description:'Your next mission starts here.',installed:form.get('source')==='clone'?[...profile().installed]:[],fixed:form.get('source')==='clone'?profile().fixed:true});save();switchProfile(id);toast(`${name} created.`);}
 });
 $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeDialog()});
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&profileDrag){e.preventDefault();finishProfileDrag();return;}
+ if(!$('#profile-context-menu').hidden){
+  if(e.key==='Escape'){e.preventDefault();closeProfileMenu(true);return;}
+  if(['ArrowUp','ArrowDown','Home','End'].includes(e.key)){
+   e.preventDefault();const items=[...$('#profile-context-menu').querySelectorAll('button:not(:disabled)')],current=items.indexOf(document.activeElement);
+   const index=e.key==='Home'?0:e.key==='End'?items.length-1:(current+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items[index].focus();return;
+  }
+  if(e.key==='Tab')closeProfileMenu(true);
+ }
+ const row=e.target.closest('#profile-list .setup-button');
+ if(row&&e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)){
+  e.preventDefault();const id=row.dataset.profile,index=state.profiles.findIndex(p=>p.id===id);moveProfile(id,index+(e.key==='ArrowUp'?-1:1));
+  [...$('#profile-list').querySelectorAll('[data-profile]')].find(b=>b.dataset.profile===id)?.focus();return;
+ }
+ if(row&&(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))){const rect=row.getBoundingClientRect();e.preventDefault();showProfileMenu(row.dataset.profile,rect.right,rect.bottom,row);return;}
  if(e.key==='Escape'){closeDialog();closeSidebar();return;}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(page!=='discover')go('discover');$('#mod-search').focus();return;}
  if(e.key==='Enter'&&e.target.matches('[data-detail][role="button"]')){showDetail(e.target.dataset.detail);return;}
@@ -251,4 +375,4 @@ if(window.innerWidth<=900)$('#app').classList.remove('chat-open');
 hydrate();renderChrome();renderPage();renderChat();
 
 $('#sidebar-scrim').addEventListener('click',closeSidebar);
-window.addEventListener('resize',()=>positionSelections(false));
+window.addEventListener('resize',()=>{finishProfileDrag();closeProfileMenu();positionSelections(false);});
