@@ -67,3 +67,8 @@ main{padding:38px 28px 64px;scrollbar-gutter:stable both-edges}main>*{width:100%
 @media(max-width:700px){.sidebar{border-radius:0 20px 20px 0}.toolbar,.toolbar:has(#queue-status:not([hidden])){height:112px;min-height:112px;grid-template-rows:57px 55px}.workspace-navigation{padding:3px;gap:2px;align-self:center}.workspace-tab{padding:7px 14px;min-height:32px;font-size:12px}.launch-button{min-height:36px;font-size:12px}.search-wrap input{font-size:16px}main{padding:28px 20px 45px}.page-heading h1{font-size:22px}.page-heading p{font-size:12px}.setup-empty{padding:46px 12px 58px}.data-row{grid-template-columns:minmax(0,1fr) 57px 28px;gap:9px;padding:13px 0}.row-name strong{font-size:13px}.row-name small,.row-version{font-size:11px}.mod-card{flex-direction:row;align-items:center;padding:13px 0;gap:10px}.mod-list-name{gap:10px}.mod-list-name strong{font-size:13px}.mod-list-name small{font-size:12px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mod-card>.button{min-width:57px;padding:7px 11px;font-size:12px}.mod-card>.row-version{display:none}.configuration-row{gap:14px;flex-direction:column}.dialog{border-radius:20px}.filter-button{padding:7px 11px;font-size:12px}}
 
 main>.search-wrap{max-width:800px}.data-row{padding-top:11px;padding-bottom:11px;min-height:64px}
+
+/* Connect the selected desktop profile to its workspace surface. */
+.setup-button.selected{background:var(--bg);border-radius:12px 0 0 12px;box-shadow:14px 0 0 var(--bg)}
+@media(max-width:700px){.setup-button.selected{background:var(--surface-2);border-radius:12px;box-shadow:none}}
+main>.filter-bar{max-width:800px;margin-left:auto;margin-right:auto}
