@@ -121,6 +121,7 @@ class Engine:
         for p in self.store.all("profile"):
             p = dict(p)
             try:
+                validate_game(p['path'])
                 inv = self.inventory(p)
                 p.update(modCount=sum(not m.get("official") for m in inv["managed"]), unmanagedCount=len(inv["unmanaged"]), running=bool(running_in(p["path"])), available=True)
             except (OSError, ManagerError, ValueError): p.update(available=False, modCount=0, unmanagedCount=0, running=False)

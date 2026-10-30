@@ -71,6 +71,7 @@ For an MCP client, configure an absolute Python executable, arguments `-m kerbal
 ```sh
 python3 -m unittest discover -s tests -v
 node --check web/app.js
+node --test tests/test_workspace.cjs
 ./script/build_and_run.sh --verify
 ```
 

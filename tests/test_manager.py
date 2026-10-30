@@ -104,6 +104,21 @@ class FilesTests(unittest.TestCase):
             with self.assertRaises(ManagerError): check_space(self.root)
 
 
+class AvailabilityTests(unittest.TestCase):
+    def test_incomplete_installation_is_unavailable_without_losing_selection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            engine = Engine(home=root / 'manager', catalog_file=metadata(root), discover=False)
+            source = game(root / 'source')
+            profile = engine.register(source)
+            (source / 'buildID.txt').unlink()
+            state = engine.bootstrap()
+            self.assertFalse(state['profiles'][0]['available'])
+            self.assertEqual(state['active'], profile['id'])
+            self.assertEqual(state['inventory'], {'managed': [], 'unmanaged': []})
+            self.assertTrue(state['catalog']['available'])
+
+
 class ResolverTests(unittest.TestCase):
     def setUp(self): self.temp = tempfile.TemporaryDirectory(); self.root = Path(self.temp.name); self.catalog = Catalog(metadata(self.root))
     def tearDown(self): self.temp.cleanup()
