@@ -27,3 +27,12 @@ JavaScript syntax passed. In-app-browser checks exercised profile selection, sep
 The persistent local preview is a copy outside the temporary checkout; deleting the verified source checkout does not stop it. To stop a foreground run use Ctrl-C. The session's detached preview PID is recorded beside the runtime copy in `.server.pid`; check the process identity before stopping it.
 
 Latest layout checks: centered desktop header, no repeated profile heading/footer, Configuration/diagnostics navigation, and mobile header at 390×844 with queued changes. Review remained accessible; test requests were removed afterward without applying them or resetting user-created sample profiles.
+
+
+## Compact style pass
+
+The workspace now uses an 800px maximum content width, including search, rather than stretching across the window. Dark mode uses softer charcoal surfaces, quiet dividers, rounded segmented navigation, capsule buttons, rounded fields/dialogs, and compact rows. An empty profile omits the unused search/table headers and offers one Browse action. Populated profiles retain search, mod details, versions, and removal actions. Recovery remains under Configuration.
+
+The design adapts [Apple's rounded-control guidance](https://developer.apple.com/videos/play/wwdc2025/310/?time=931) and Josiah's request for an Apple/ChatGPT-like agent-workspace feel; it does not claim to reproduce native Liquid Glass or a current ChatGPT screen exactly. No AI integration was added in this pass.
+
+Verified 800px list/search widths at 1920×1080, compact empty state at 1280×900, populated-list search, Browse/mod-details navigation, light/dark, and 390×844 mobile with no horizontal overflow. Console warnings/errors were empty. Existing sample profiles and queues were preserved; no install/apply actions were performed.
