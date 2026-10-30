@@ -12,10 +12,11 @@ import sys
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from .engine import Engine
+from .assistant import Assistant
 from .files import ManagerError
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icons.js": "icons.js", "/assets/app-icon.png": "assets/app-icon.png"}
+STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icons.js": "icons.js", "/workspace.js": "workspace.js", "/icon.svg": "icon.svg", "/assets/app-icon.png": "assets/app-icon.png"}
 
 
 def tailnet_identity():
@@ -32,6 +33,7 @@ def tailnet_identity():
 def make_server(engine, port=8908, identity=None):
     hostname, owner = identity if identity is not None else tailnet_identity()
     token = secrets.token_urlsafe(32)
+    assistant = Assistant(engine) if hasattr(engine, "home") else None
     local_hosts = {"127.0.0.1", "localhost", "[::1]"}
     hosts = local_hosts | ({hostname} if hostname else set())
 
@@ -40,8 +42,10 @@ def make_server(engine, port=8908, identity=None):
 
         def route(self):
             path = unquote(urlsplit(self.path).path)
-            if path == "/kerbal": return "/"
-            return path[len("/kerbal"):] if path.startswith("/kerbal/") else path
+            for prefix in ("/kerbal-prototype", "/kerbal-next", "/kerbal"):
+                if path == prefix: return "/"
+                if path.startswith(prefix + "/"): return path[len(prefix):]
+            return path
 
         def identity_allowed(self):
             host = self.headers.get("Host", "").split(":", 1)[0].lower()
@@ -83,10 +87,10 @@ def make_server(engine, port=8908, identity=None):
                     return self.json({"error": "Access is restricted to this Mac and its owner's Tailscale identity."}, 403)
                 query = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
                 if route == "/api/health": return self.json({"name": "Kerbal Manager", "version": "0.1.0", "pid": os.getpid()})
-                if route == "/api/bootstrap": return self.json({**engine.bootstrap(), "csrf": token})
+                if route == "/api/bootstrap": return self.json({**(engine.bootstrap(query["profile"]) if query.get("profile") else engine.bootstrap()), "csrf": token, "assistant": assistant.status() if assistant else {"configured": False}})
                 if route == "/api/catalog":
-                    p = engine.profile(query.get("profile"))
-                    return self.json(engine.catalog.search(p["version"], query=query.get("q", "")[:200], selected=query.get("category", "All mods"), only_compatible=query.get("compatible", "1") != "0", offset=max(0, int(query.get("offset", 0))), limit=min(60, max(1, int(query.get("limit", 36)))), collection=query.get("collection", "all")))
+                    p = engine.profile_record(query.get("profile"))
+                    return self.json(engine.catalog.search(p["version"], query=query.get("q", "")[:200], selected=query.get("category", "All mods"), only_compatible=bool(p.get("version")) and query.get("compatible", "1") != "0", offset=max(0, int(query.get("offset", 0))), limit=min(60, max(1, int(query.get("limit", 36)))), collection=query.get("collection", "all")))
                 if route.startswith("/api/media/"):
                     try:
                         data, mime = engine.media.fetch(route.split("/")[-1])
@@ -94,7 +98,8 @@ def make_server(engine, port=8908, identity=None):
                     except (ManagerError, OSError, ValueError):
                         return self.json({"error": "Publisher artwork is unavailable."}, 404)
                 if route.startswith("/api/mods/"):
-                    p = engine.profile(query.get("profile")); return self.json(engine.catalog.detail(route.split("/")[-1], p["version"], query.get("version")))
+                    p = engine.profile_record(query.get("profile")); return self.json(engine.catalog.detail(route.split("/")[-1], p["version"], query.get("version")))
+                if route.startswith("/api/plans/"): return self.json(engine.review_plan(route.split("/")[-1]))
                 if route.startswith("/api/jobs/"): return self.json(engine.get_job(route.split("/")[-1]))
                 if route == "/api/snapshots": return self.json(engine.snapshots(engine.profile(query.get("profile"))["id"]))
                 if route == "/api/diagnose": return self.json(engine.diagnose(engine.profile(query.get("profile"))["id"]))
@@ -113,14 +118,23 @@ def make_server(engine, port=8908, identity=None):
             try:
                 if not self.mutation_allowed(): return self.json({"error": "This operation requires an authorized, same-origin session. Reload the app and try again."}, 403)
                 length = int(self.headers.get("Content-Length", "0"))
-                if not 0 < length <= 65536: return self.json({"error": "Invalid request size"}, 400)
+                maximum = 262144 if self.route() == "/api/assistant" else 65536
+                if not 0 < length <= maximum: return self.json({"error": "Invalid request size"}, 400)
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict): raise ManagerError("Expected a JSON object.")
                 route = self.route()
-                if route == "/api/active": return self.json(engine.switch(data["profile"]))
+                if route == "/api/assistant":
+                    if not assistant: raise ManagerError("Assistant unavailable")
+                    return self.json(assistant.run(data["profile"], data["messages"]))
+                if route == "/api/active": return self.json({**engine.switch(data["profile"]), "assistant": assistant.status() if assistant else {"configured": False}})
                 if route == "/api/register": return self.json(engine.register(data["path"]))
-                if route == "/api/profiles": return self.json(engine.create_profile(data["name"], data["source"], data.get("mode", "clean"), bool(data.get("includeSaves", False))), 202)
-                if route == "/api/queue": return self.json(engine.queue(data["profile"], data["items"]))
+                if route == "/api/profile-drafts": return self.json(engine.draft_profile(data["name"]), 201)
+                if route == "/api/profile-rename": return self.json(engine.edit_profile(data["profile"], data["name"]))
+                if route == "/api/profile-order": return self.json(engine.order_profiles(data["order"]))
+                if route == "/api/profile-archive": return self.json(engine.archive_profile(data["profile"]))
+                if route == "/api/profile-restore": return self.json(engine.restore_profile(data["profile"]))
+                if route == "/api/profiles": return self.json(engine.create_profile(data.get("name", "Profile"), data["source"], data.get("mode", "clean"), bool(data.get("includeSaves", False)), target_id=data.get("target")), 202)
+                if route == "/api/queue": return self.json(engine.queue(data["profile"], data["items"], expected=data.get("expected")))
                 if route == "/api/plan": return self.json(engine.plan(data["profile"]), 202)
                 if route == "/api/apply": return self.json(engine.apply(data["plan"]), 202)
                 if route == "/api/restore": return self.json(engine.restore(data["profile"], data["snapshot"]), 202)

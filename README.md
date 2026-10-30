@@ -1,6 +1,6 @@
 # Kerbal Manager
 
-A local KSP 1 mod manager with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. AI integration is intentionally deferred.
+A local KSP 1 mod manager with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and resizable assistant drawer share the real manager engine. Optional OpenAI chat uses that same catalog and request queue; applying changes remains explicit.
 
 This is a working macOS alpha, not a public release. It uses the installed official CKAN client as its package engine. It does not bundle KSP, CKAN, a model, or credentials.
 
@@ -24,13 +24,14 @@ Open `http://127.0.0.1:8908/` on the serving Mac. Loopback addresses work only o
 
 ## Use
 
-1. Add the KSP folder containing `GameData`, `readme.txt`, and `buildID.txt`. Steam's normal macOS installation is detected automatically. Existing installations are view-only.
-2. Create an independent managed profile. **Clean** includes the stock game and owned DLC; **Clone** includes source mods and configuration. Copying saves is optional. Close the source game before cloning mods or saves.
-3. Browse the real cached CKAN catalog. Search and filter, inspect a specific release, then queue installs or removals. Installations and removals use separate plans.
-4. Resolve a plan. CKAN is explicitly answered **No** during this step, so resolving never approves downloads or mod-file changes. Required dependencies and cascading removals appear in the review.
-5. Apply the reviewed plan. The manager saves a recovery point, pins the planned versions, verifies CKAN's actual confirmation again, applies changes, then checks the installed registry and tracked files. Unexpected changes, cancellation, or failure trigger recovery.
-6. Use **Installed → Recovery points** to restore mods and configuration. Current saves remain in place. The state being replaced is preserved in another recovery point first.
-7. Diagnose reads this profile's real files, dependency records, and a bounded tail of its own `KSP.log`. Log signatures are evidence, not a proven explanation. Launch starts the selected profile on the serving Mac.
+1. Create a named profile immediately. Choose its game installation later in **Configuration**.
+2. Add an owned KSP installation containing `GameData`, `readme.txt`, and `buildID.txt`. Existing installations are view-only. Configuration lists their detected game versions; it never invents a version or downloads KSP.
+3. Configure a profile as **Clean** (stock game and owned DLC) or **Clone** (source mods/configuration), with optional save copying. Files are copied independently. Trying another game version creates a separate profile from that installed version, retaining the original; no automatic mod/save migration.
+4. Browse the real cached CKAN catalog. Search/filter, inspect releases and publisher galleries, then queue installs or removals. Each profile retains its own requests. Rename, reorder and duplicate from the sidebar. Removing a profile retains its files and records; restore it from Settings.
+5. **Review changes → Resolve plan** shows the requested packages, required dependencies and cascading removals separately. CKAN is answered **No** while resolving: downloads and file changes are not approved.
+6. **Apply changes** explicitly approves that resolved plan. The engine saves a recovery point, pins versions, verifies CKAN's confirmation again, applies changes and checks the registry/files. Failure/cancellation triggers recovery. Progress remains accessible after closing its dialog; reconnect observes the same job and never resubmits Apply.
+7. **Configuration → Recovery points** restores mods/configuration, preserves current saves and clears that profile's pending requests. The current setup is preserved in another point first. Diagnostics reads real files and bounded startup evidence. Play launches on the serving Mac, after confirmation; process start is not gameplay verification.
+8. Optional AI can search, inspect, open the normal pages, diagnose and queue requested changes. Its results use the same mod list and review flow. It has no Apply, restore, launch, shell or arbitrary-file tool.
 
 Profiles and state live under `~/Library/Application Support/KerbalManager/`. APFS copies use independent copy-on-write files, never writable hard links. Copies on other filesystems require enough space for full contents. Operations reserve 5 GiB of free headroom. The app never deletes caches or user files to make room automatically.
 
@@ -54,7 +55,15 @@ Discover now opens a curated **Popular 100** collection. The selector also expos
 
 The collection has 113 reviewed publisher images across 64 projects, with original colors, galleries, visible credits, source links, and local caching. The remaining 36 projects have clearly labeled metadata cards rather than invented screenshots. Media is not tied to the selected release. The browser never contacts external image hosts directly. See [the media ledger](media/README.md) for coverage and provenance; `python3 script/cache_media.py` optionally prefetches everything for offline browsing.
 
-The native app has a generated monochrome orbital icon, packaged at all standard macOS sizes and used as its browser favicon. The source and generation prompt are retained in `native/Assets/`.
+The browser workspace uses an unboxed rocket mark. The native bundle retains the generated monochrome orbital icon at standard macOS sizes; its source and generation prompt remain in `native/Assets/`.
+
+## AI connection
+
+The server-side adapter uses OpenAI's [Responses function-calling flow](https://developers.openai.com/api/docs/guides/function-calling), with strict schemas, sequential calls, a bounded action/time budget and `store: false`. The default model is `gpt-6-luna`; `OPENAI_MODEL` can select another supported model. No SDK or new dependency is required.
+
+Use the secure OpenAI Platform key flow in Codex to provision the connection. The server reads the confirmed private `assistant.env` under its manager home, or an inherited `OPENAI_API_KEY`; credentials never enter browser storage, source control or API responses. An unconfigured assistant is labeled as such and does not simulate replies. Live provider verification remains pending until secure key setup is completed.
+
+Only the selected profile's name/version, your conversation and bounded mod/check summaries are sent automatically. Paths, saves, raw startup logs and diagnostic evidence stay on this Mac. Conversations/drafts are isolated per profile in the browser session and clear on refresh. The Chat setting controls visibility. Removing a profile is reversible and does not reclaim its disk space.
 
 ## MCP foundation
 
@@ -85,7 +94,15 @@ Live evidence on the development Mac: a clean independent 1.12.5 profile; actual
 - In-place upgrades, automatic unmanaged-mod adoption, save backups, provider-choice dialogs, modpack import/export, and recovery-point deletion are not implemented. To change a managed mod's version, review removal and then install the desired release.
 - Recovery points cover mods and configuration, not saves. An interrupted operation with a recovery point blocks further mutations until restored. A machine failure during the final directory swap may require manual recovery; this is not a crash-atomic filesystem transaction.
 - Checking version bounds is for display/filtering. Package solving, conflict checks, checksums, and extraction belong to CKAN.
-- No AI chat, remote model, telemetry, public release, or automatic game repair is connected. Mod imagery comes from credited publishers; the app icon is generated artwork.
+- Live OpenAI access requires secure key setup; provider-free tool-loop tests are not live API verification. No telemetry, public release, or automatic game repair is connected. Mod imagery comes from credited publishers; the app icon is generated artwork.
+
+## Integrated workspace verification
+
+The new shell is tested against actual catalog/inventory and an existing TweakScale request, which resolved to ModuleManager, KSP Recall and TweakScale Redistributable without applying. Disposable fixture profiles exercise named drafts, detected version selection, copying, queue/dependency review, actual fixture-file installation, injected failure rollback, recovery, rename/order and reversible removal. The existing game installation and pending real request are retained.
+
+All 49 Python tests and 10 UI regression tests pass. Coverage adds profile lifecycle/version-drift checks, stale queue-update rejection, cross-profile async responses, release-selection races, persisted review/results, game-exit refresh and assistant tool/privacy bounds. Desktop and 390×844 layouts were checked in light/dark modes with no horizontal overflow and no browser warnings/errors. Physical touch, phone keyboard behavior, live OpenAI calls and gameplay remain unverified.
+
+The separate integrated private beta is [Kerbal Manager beta](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-next/), through loopback port 8912. Use the same owner’s Tailscale account; the serving Mac and beta process must remain running. HTTPS assets and authenticated bootstrap were verified on this Mac, not on a physical remote device. Production `/kerbal/` and the installed Applications copy remain on the previous interface. The updated native package builds and passes signature verification, but has not been installed or launched. The static `/kerbal-prototype/` remains a separate sample-data preview.
 
 ## Open-source preparation
 

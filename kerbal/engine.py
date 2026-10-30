@@ -59,17 +59,74 @@ class Engine:
     def register(self, path):
         root, version = validate_game(path)
         for p in self.store.all("profile"):
-            if Path(p["path"]).resolve() == root: return p
+            if p.get("path") and Path(p["path"]).resolve() == root:
+                if p["version"] != version:
+                    if p["managed"]: raise ManagerError("This managed profile's game version changed outside the manager. Restore its original game files or create a separate profile from an installed source.")
+                    p["version"] = version
+                    self.store.put("profile", p["id"], p)
+                return p
         p = {"id": uid(), "name": "Steam installation" if "steamapps" in str(root) else root.name, "path": str(root), "version": version, "managed": False, "created": now(), "description": "Detected installation · view-only", "needsRecovery": False}
         self.store.put("profile", p["id"], p)
         if not self.store.get("setting", "active"): self.store.put("setting", "active", p["id"])
         return p
 
-    def profile(self, identifier=None):
+    def idle(self):
+        if any(j["status"] in ("running", "queued") for j in self.store.all("job")):
+            raise ManagerError("Wait for the current operation to finish.")
+
+    @staticmethod
+    def profile_name(name):
+        if not isinstance(name, str) or not name.strip() or len(name.strip()) > 60:
+            raise ManagerError("Enter a profile name of 1–60 characters.")
+        return name.strip()
+
+    def profile_record(self, identifier=None):
         p = self.store.get("profile", identifier or self.store.get("setting", "active"))
-        if not p: raise ManagerError("Choose or add a KSP installation first.")
-        validate_game(p["path"])
+        if not p or p.get("archived"): raise ManagerError("Choose or add a KSP installation first.")
         return p
+
+    def profile(self, identifier=None):
+        p = self.profile_record(identifier)
+        if p.get("draft"): raise ManagerError("Configure this profile with an installed game version first.")
+        _, detected = validate_game(p["path"])
+        if detected != p["version"]: raise ManagerError("The installation game version changed. Add the source installation again to detect its current version before continuing.")
+        return p
+
+    def draft_profile(self, name):
+        self.idle()
+        p = {"id": uid(), "name": self.profile_name(name), "path": None, "version": None,
+             "managed": True, "draft": True, "created": now(), "description": "Choose a game installation in Configuration", "needsRecovery": False}
+        self.store.put("profile", p["id"], p)
+        self.store.put("setting", "active", p["id"])
+        return p
+
+    def edit_profile(self, identifier, name):
+        self.idle(); p = self.profile_record(identifier)
+        p["name"] = self.profile_name(name)
+        return self.store.put("profile", identifier, p)
+
+    def order_profiles(self, order):
+        self.idle()
+        ids = [p["id"] for p in self.store.all("profile") if not p.get("archived")]
+        if not isinstance(order, list) or len(order) != len(ids) or any(not isinstance(i, str) for i in order) or set(order) != set(ids):
+            raise ManagerError("Provide each current profile exactly once.")
+        self.store.put("setting", "profileOrder", order)
+        return order
+
+    def archive_profile(self, identifier):
+        self.idle(); p = self.profile_record(identifier)
+        if p.get("path") and running_in(p["path"]): raise ManagerError("Close this profile's game before removing it.")
+        p["archived"] = True
+        self.store.put("profile", identifier, p)
+        if self.store.get("setting", "active") == identifier:
+            self.store.put("setting", "active", next((q["id"] for q in self.store.all("profile") if not q.get("archived")), None))
+        return {"archived": identifier, "filesPreserved": True}
+
+    def restore_profile(self, identifier):
+        self.idle(); p = self.store.get("profile", identifier)
+        if not p or not p.get("archived"): raise ManagerError("That archived profile was not found.")
+        p.pop("archived", None)
+        return self.store.put("profile", identifier, p)
 
     def writable(self, identifier, allow_recovery=False):
         p = self.profile(identifier)
@@ -116,29 +173,35 @@ class Engine:
             unmanaged.append({"id": "unmanaged:" + entry.name, "name": entry.name, "version": versions[0] if versions else "Unknown", "path": str(entry.relative_to(root)), "managed": False, "symlink": entry.is_symlink()})
         return {"managed": result, "unmanaged": unmanaged}
 
-    def bootstrap(self):
+    def bootstrap(self, identifier=None):
         profiles = []
         for p in self.store.all("profile"):
+            if p.get("archived"): continue
             p = dict(p)
             try:
-                validate_game(p['path'])
+                if p.get("draft"): raise ManagerError("Not configured")
+                _, detected = validate_game(p['path'])
+                if detected != p['version']: raise ManagerError('Game version changed')
                 inv = self.inventory(p)
                 p.update(modCount=sum(not m.get("official") for m in inv["managed"]), unmanagedCount=len(inv["unmanaged"]), running=bool(running_in(p["path"])), available=True)
             except (OSError, ManagerError, ValueError): p.update(available=False, modCount=0, unmanagedCount=0, running=False)
             profiles.append(p)
-        active = self.store.get("setting", "active")
+        order = self.store.get("setting", "profileOrder", [])
+        profiles.sort(key=lambda p: order.index(p["id"]) if p["id"] in order else len(order))
+        active = identifier or self.store.get("setting", "active")
         p = next((p for p in profiles if p["id"] == active), profiles[0] if profiles else None)
         try:
             self.catalog.load(); catalog = {"total": len(self.catalog.modules), "updated": self.catalog.file.stat().st_mtime, "available": True}
         except (OSError, ValueError, ManagerError): catalog = {"total": 0, "available": False}
-        return {"name": "Kerbal Manager", "version": "0.1.0", "profiles": profiles, "active": p["id"] if p else None, "inventory": self.inventory(p) if p and p.get("available") else {"managed": [], "unmanaged": []}, "catalog": catalog, "ckan": {"available": bool(self.ckan.executable)}, "queue": self.store.get("queue", p["id"], []) if p else [], "freeBytes": shutil.disk_usage(self.home).free, "activeJob": next((j["id"] for j in self.store.all("job") if j["status"] in ("running", "queued")), None), "recentJobs": list(reversed(self.store.all("job")))[0:8]}
+        return {"name": "Kerbal Manager", "version": "0.1.0", "profiles": profiles, "archivedProfiles": [{"id": q["id"], "name": q["name"], "version": q.get("version")} for q in self.store.all("profile") if q.get("archived")], "active": p["id"] if p else None, "inventory": self.inventory(p) if p and p.get("available") else {"managed": [], "unmanaged": []}, "catalog": catalog, "ckan": {"available": bool(self.ckan.executable)}, "queue": self.store.get("queue", p["id"], []) if p else [], "freeBytes": shutil.disk_usage(self.home).free, "activeJob": next((j["id"] for j in self.store.all("job") if j["status"] in ("running", "queued")), None), "recentJobs": [j for j in reversed(self.store.all("job")) if p and (j.get("profile") == p["id"] or (isinstance(j.get("result"), dict) and j["result"].get("id") == p["id"]))][:8]}
 
     def switch(self, identifier):
-        self.profile(identifier)
+        self.idle()
+        self.profile_record(identifier)
         self.store.put("setting", "active", identifier)
         return self.bootstrap()
 
-    def queue(self, identifier, items=None):
+    def queue(self, identifier, items=None, expected=None):
         p = self.profile(identifier)
         if items is not None:
             if any(j["status"] in ("running", "queued") for j in self.store.all("job")):
@@ -161,7 +224,10 @@ class Engine:
                     if mod_id not in installed or installed[mod_id].get("kind") == "dlc": raise ManagerError("Only CKAN-managed mods can be removed. Official DLC and unmanaged files are protected.")
                     normalized.append({"id": mod_id, "type": "remove", "name": installed[mod_id].get("name", mod_id)})
             if len({(x["type"], x["id"]) for x in normalized}) != len(normalized): raise ManagerError("Remove duplicate requests from the queue.")
-            self.store.put("queue", identifier, normalized)
+            if expected is not None:
+                if not isinstance(expected, list) or not self.store.compare_put("queue", identifier, expected, normalized):
+                    raise ManagerError("Pending requests changed in another action. Reopen the queue before trying again.")
+            else: self.store.put("queue", identifier, normalized)
         return self.store.get("queue", identifier, [])
 
     def start(self, label, identifier, work):
@@ -196,13 +262,17 @@ class Engine:
         if event: event.set()
         return self.get_job(identifier)
 
-    def create_profile(self, name, source_id, mode="clean", include_saves=False):
+    def create_profile(self, name, source_id, mode="clean", include_saves=False, target_id=None):
         if not isinstance(name, str) or not name.strip() or len(name.strip()) > 60: raise ManagerError("Enter a profile name of 1–60 characters.")
         if mode not in ("clean", "clone"): raise ManagerError("Choose a clean profile or a clone.")
         source = self.profile(source_id)
         if mode == "clone" and running_in(source["path"]): raise ManagerError("Close the source game before cloning mods or saves. A clean profile can be created while it runs.")
         if include_saves and running_in(source["path"]): raise ManagerError("Close the source game before copying saves.")
-        identifier = uid(); destination = self.home / "profiles" / identifier
+        if target_id:
+            target = self.profile_record(target_id)
+            if not target.get("draft"): raise ManagerError("Only an unconfigured profile can be configured. Create an independent profile to try another game version.")
+            name = target["name"]
+        identifier = target_id or uid(); destination = self.home / "profiles" / identifier
         def work(report, cancelled, job):
             def progress(message):
                 if cancelled(): raise ManagerError("Profile creation cancelled.")
@@ -213,7 +283,7 @@ class Engine:
             self.store.put("profile", identifier, p)
             self.store.put("setting", "active", identifier)
             return p
-        return self.start("Create profile", source_id, work)
+        return self.start("Configure profile" if target_id else "Create profile", target_id or source_id, work)
 
     def plan(self, identifier):
         p, root = self.writable(identifier)
@@ -234,6 +304,13 @@ class Engine:
             report("Plan ready for review", log=output)
             return plan
         return self.start("Resolve change plan", identifier, work)
+
+    def review_plan(self, identifier):
+        plan = self.store.get("plan", identifier)
+        if not plan: raise ManagerError("That plan was not found. Resolve a fresh plan.")
+        self.profile_record(plan["profile"])
+        plan["expired"] = (datetime.now(timezone.utc) - datetime.fromisoformat(plan["created"])).total_seconds() > 1800
+        return plan
 
     def snapshot(self, p, report=lambda _: None, reason="Before changes"):
         root = managed_root(p, self.home)

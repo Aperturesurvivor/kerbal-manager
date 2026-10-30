@@ -1,24 +1,75 @@
-const {test} = require('node:test');
-const assert = require('node:assert/strict');
-const {readFileSync} = require('node:fs');
-const vm = require('node:vm');
-
-// Exercise the real renderer without starting the page's event listeners or server.
-test('an unavailable selected installation offers recovery instead of loading profile pages', async () => {
-  const main = {innerHTML: ''};
-  const context = vm.createContext({
-    window: {KerbalIcon: () => ''},
-    localStorage: {getItem: () => 'dark'},
-    document: {querySelector: () => main},
-  });
-  const source = readFileSync(new URL('../web/app.js', `file://${__filename}`), 'utf8');
-  vm.runInContext(source.split("document.addEventListener('click'")[0], context);
-  vm.runInContext(`B = {active:'missing', profiles:[{id:'missing',name:'Old installation',path:'/old/KSP',available:false}]};
-    discover = installed = diagnose = () => { throw Error('Unavailable profile was loaded'); };`, context);
-  for (const page of ['discover', 'installed', 'diagnose']) {
-    await vm.runInContext(`page = '${page}'; renderPage()`, context);
-    assert.match(main.innerHTML, /Installation unavailable/);
-    assert.match(main.innerHTML, /data-page="profiles"/);
-    assert.match(main.innerHTML, /data-action="add-installation"/);
-  }
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const vm=require('node:vm');
+function renderer(){
+ const main={innerHTML:''};
+ const context=vm.createContext({chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:()=>null},document:{querySelector:()=>main},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{}});
+ const source=readFileSync(new URL('../web/app.js',`file://${__filename}`),'utf8');
+ vm.runInContext(source.split("document.addEventListener('click'")[0],context);
+ return {context,main};
+}
+test('unavailable setup offers Configuration without losing the selected record',async()=>{
+ const {context,main}=renderer();
+ vm.runInContext(`state.profiles=[{id:'missing',name:'Old installation',path:'/old/KSP',available:false}];state.active='missing';discover=()=>{throw Error('Unavailable catalog loaded')};`,context);
+ for(const p of ['installed','discover','diagnose']){
+  await vm.runInContext(`page='${p}';renderPage()`,context);
+  assert.match(main.innerHTML,/Installation unavailable/);assert.match(main.innerHTML,/data-page="configuration"/);
+ }
+});
+test('a newly named profile can exist without a game version',async()=>{
+ const {context,main}=renderer();
+ vm.runInContext(`state.profiles=[{id:'draft',name:'Later',draft:true,available:false}];state.active='draft';`,context);
+ await vm.runInContext(`renderPage()`,context);
+ assert.match(main.innerHTML,/Choose a game installation/);assert.match(main.innerHTML,/Configure profile/);
+});
+test('resolved review labels dependencies and keeps Apply explicit and profile-scoped',()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.profiles=[{id:'one',name:'Exploration',version:'1.12.5'}];state.active='one';B={freeBytes:12*1024**3};openDialog=(title,subtitle,body,footer)=>{review={title,subtitle,body,footer}};
+ showPlan({id:'plan-one',profile:'one',requests:[{id:'Waterfall'}],changes:[{id:'Waterfall',name:'Waterfall',version:'1',type:'install',size:1},{id:'ModuleManager',name:'ModuleManager',version:'4',type:'install',size:1}],downloadBytes:2,output:'fixture'});`,context);
+ const review=vm.runInContext('review',context);
+ assert.match(review.subtitle,/Exploration/);assert.match(review.body,/Requested/);assert.match(review.body,/Required dependency/);assert.match(review.footer,/data-apply="plan-one"/);assert.match(review.footer,/Revise requests/);
+});
+test('a queue response cannot replace another profile’s queue after switching',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.profiles=[{id:'one',name:'One',managed:true},{id:'two',name:'Two',managed:true}];state.active='one';B={queue:[]};selected={id:'Waterfall',name:'Waterfall',version:'1'};api=()=>new Promise(resolve=>{finishQueue=resolve});pending=addInstall('Waterfall');state.active='two';B={queue:[{id:'Other',type:'install'}]};finishQueue([{id:'Waterfall',type:'install'}]);`,context);
+ await vm.runInContext('pending',context);
+ assert.equal(vm.runInContext('B.queue[0].id',context),'Other');
+});
+test('late release detail responses do not replace a newer selection',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';api=path=>new Promise(resolve=>{if(path.includes('version=A'))firstDetail=resolve;else secondDetail=resolve});renderDetail=()=>{};first=showDetail('mod','A');second=showDetail('mod','B');secondDetail({id:'mod',version:'B'});`,context);
+ await vm.runInContext('second',context);
+ vm.runInContext(`firstDetail({id:'mod',version:'A'})`,context);await vm.runInContext('first',context);
+ assert.equal(vm.runInContext('selected.version',context),'B');
+});
+test('switching during assistant refresh cannot apply old-profile effects',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.profiles=[{id:'one',name:'One',managed:true},{id:'two',name:'Two',managed:true}];state.active='one';B={assistant:{configured:true},queue:[]};messages=[];chatThreads.one=messages;renderChrome=()=>{};api=path=>path==='assistant'?Promise.resolve({text:'Checked',effects:[{type:'diagnose',result:{profile:'one',checks:[]}}]}):new Promise(resolve=>{finishBootstrap=resolve});pending=ask('Check this setup');`,context);
+ await Promise.resolve();
+ vm.runInContext(`state.active='two';profileGeneration++;B={assistant:{configured:true},queue:[]};finishBootstrap({active:'one',profiles:state.profiles,queue:[],activeJob:null,assistant:{configured:true}})`,context);
+ await vm.runInContext('pending',context);
+ assert.equal(vm.runInContext('state.active',context),'two');assert.equal(vm.runInContext('lastDiagnosis',context),null);
+});
+test('Configuration exposes completed operations after a reload',()=>{
+ const {context,main}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',version:'1.12.5',available:true,managed:true}];B={catalog:{available:true,total:2},recentJobs:[{id:'failed',profile:'one',label:'Apply reviewed changes',status:'failed'}]};renderConfiguration()`,context);
+ assert.match(main.innerHTML,/Recent operations/);assert.match(main.innerHTML,/data-action="activity"/);
+});
+test('idle status refresh re-enables Play after the game exits',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',running:true}];B={activeJob:null};renderChrome=()=>{runningShown=profile().running};api=async()=>({active:'one',profiles:[{id:'one',name:'One',running:false}],activeJob:null,recentJobs:[],queue:[]});`,context);
+ await vm.runInContext('refreshStatus()',context);
+ assert.equal(vm.runInContext('runningShown',context),false);
+});
+test('assistant effect processing stops if a profile changes during navigation',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'},{id:'two',name:'Two'}];B={assistant:{configured:true},queue:[]};messages=[];renderChrome=()=>{};api=async path=>path==='assistant'?{text:'Result',effects:[{type:'browse'},{type:'diagnose',result:{profile:'one'}}]}:{active:'one',profiles:state.profiles,assistant:{configured:true},queue:[]};go=async()=>{state.active='two';profileGeneration++};`,context);
+ await vm.runInContext(`ask('Show and check mods')`,context);
+ assert.equal(vm.runInContext('state.active',context),'two');assert.equal(vm.runInContext('lastDiagnosis',context),null);
+});
+test('completed resolver output can reopen its persisted review',()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];openDialog=(title,subtitle,body,footer)=>{jobFooter=footer};showJob({id:'job',profile:'one',label:'Resolve change plan',status:'succeeded',result:{id:'resolved-plan'},message:'Completed'})`,context);
+ assert.match(vm.runInContext('jobFooter',context),/data-review-plan="resolved-plan"/);
 });

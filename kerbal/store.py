@@ -42,3 +42,13 @@ class Store:
     def delete(self, kind, key):
         with self.connection() as db:
             db.execute("DELETE FROM records WHERE kind=? AND id=?", (kind, key))
+
+    def compare_put(self, kind, key, expected, value):
+        """Replace a queue only if the caller reviewed its current contents."""
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT value FROM records WHERE kind=? AND id=?", (kind, key)).fetchone()
+            current = json.loads(row[0]) if row else []
+            if current != expected: return False
+            db.execute("INSERT INTO records VALUES (?,?,?) ON CONFLICT(kind,id) DO UPDATE SET value=excluded.value", (kind, key, json.dumps(value)))
+        return True

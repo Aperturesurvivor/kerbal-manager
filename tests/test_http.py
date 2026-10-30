@@ -35,7 +35,7 @@ class HTTPTests(unittest.TestCase):
             try: return error.code, error.read(), error.headers
             finally: error.close()
     def test_prefix_and_assets_serve_without_private_files(self):
-        for route in ['/kerbal/', '/kerbal/styles.css', '/kerbal/app.js']:
+        for route in ['/kerbal/', '/kerbal/styles.css', '/kerbal/app.js', '/kerbal/workspace.js', '/kerbal/icon.svg', '/kerbal-prototype/', '/kerbal-next/']:
             code, _, headers = self.request(route)
             self.assertEqual(code, 200)
             self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])
@@ -54,6 +54,12 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('/api/health', headers={'Host': 'example.ts.net'})[0], 403)
         self.assertEqual(self.request('/api/health', headers={'Host': 'example.ts.net', 'Tailscale-User-Login': 'other@example.com'})[0], 403)
         self.assertEqual(self.request('/api/health', headers={'Host': 'example.ts.net', 'Tailscale-User-Login': 'owner@example.com'})[0], 200)
+    def test_profile_switch_keeps_assistant_connection_metadata(self):
+        token = json.loads(self.request('/api/bootstrap')[1])['csrf']
+        code, body, _ = self.request('/api/active', {'profile':'test'}, {'Content-Type':'application/json','X-Kerbal-CSRF':token})
+        self.assertEqual(code, 200)
+        self.assertIn('assistant', json.loads(body))
+
     def test_csrf_and_origin_protect_mutations(self):
         token = json.loads(self.request('/api/bootstrap')[1])['csrf']
         headers = {'Content-Type': 'application/json'}
