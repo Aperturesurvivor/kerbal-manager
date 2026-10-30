@@ -172,7 +172,7 @@ $('#profile-list').addEventListener('contextmenu',e=>{
  const row=e.target.closest('.profile-item');if(!row)return;
  e.preventDefault();showProfileMenu(row.dataset.profileRow,e.clientX,e.clientY,row.querySelector('.setup-button'));
 });
-let renderedChatThread=null,renderedChatCount=0,renderedChatMode=null,chatFollowLatest=true;
+let renderedChatThread=null,renderedChatCount=0,renderedChatMode=null,renderedChatThinking=false,renderedChangeCard='',renderedChatEnabled=true,chatFollowLatest=true;
 const chatModes={};
 const chatSizes={};
 let drawerDrag=null;
@@ -207,7 +207,7 @@ function finishDrawerResize(commit=true){
  $('#assistant-dock').classList.remove('resizing-drawer');
 }
 function startDrawerResize(event){
- if(event.button!==0||!event.isPrimary||event.target.closest('button')||!messages.length)return;
+ if(event.button!==0||!event.isPrimary||event.target.closest('button')||(!messages.length&&!changeCardMarkup()))return;
  event.preventDefault();
  drawerDrag={id:event.pointerId,target:event.currentTarget,y:event.clientY,height:$('#conversation-drawer').getBoundingClientRect().height,mode:chatModes[state.active]||'collapsed',size:chatSizes[state.active],moved:false};
  event.currentTarget.setPointerCapture(event.pointerId);
@@ -217,28 +217,37 @@ function chatMessage(message,extra=''){
 }
 function renderChat(){
  const dock=$('#assistant-dock'),log=$('#chat-messages');
- dock.hidden=!state.chatEnabled;
- const mode=messages.length?(chatModes[state.active]||'collapsed'):'collapsed',open=mode!=='collapsed';
- dock.dataset.mode=mode;
+ const thinking=state.chatEnabled&&thinkingInProfile(),card=changeCardMarkup(),hasContent=!!messages.length||!!card;
+ $('#chat-form').setAttribute('aria-busy',String(chatPending));
+ $('.composer-content').hidden=!state.chatEnabled;$('.chat-note').hidden=!state.chatEnabled;
+ const mode=hasContent?(chatModes[state.active]||'collapsed'):'collapsed',open=mode!=='collapsed';
+ dock.hidden=!state.chatEnabled&&(!card||!open);
+ $('.drawer-header>span').textContent=state.chatEnabled?'Conversation':'Changes';
+ dock.dataset.mode=mode;dock.toggleAttribute('data-has-card',!!card);
  dock.toggleAttribute('data-resized',chatSizes[state.active]!==undefined);
  if(chatSizes[state.active]!==undefined)dock.style.setProperty('--drawer-height',`${chatSizes[state.active]}px`);else dock.style.removeProperty('--drawer-height');
- $('#drawer-resize').hidden=!messages.length;
+ $('#drawer-resize').hidden=!hasContent;
  const drawer=$('#conversation-drawer');drawer.inert=!open;drawer.setAttribute('aria-hidden',String(!open));
- $('#reopen-conversation').hidden=!messages.length||open;
+ $('#reopen-conversation').hidden=!hasContent||open;
  $('#reopen-conversation').setAttribute('aria-expanded',String(open));
  const expand=$('#expand-conversation'),expanded=mode==='expanded';
  expand.setAttribute('aria-label',expanded?'Show latest exchange':'Expand conversation');
  expand.title=expanded?'Show latest exchange':'Expand conversation';
  expand.innerHTML=icon(expanded?'contract':'expand');
- log.setAttribute('aria-label',`${expanded?'Full conversation':'Latest exchange'} for ${(profile()?.name||'Your workspace')}`);
+ log.setAttribute('aria-label',`${state.chatEnabled?(expanded?'Full conversation':'Latest exchange'):'Changes'} for ${(profile()?.name||'Your workspace')}`);
  const input=$('#chat-input');input.setAttribute('aria-label',`Message for ${(profile()?.name||'Your workspace')}`);
  if(document.activeElement!==input)input.value=chatDrafts[state.active]||'';
- const first=expanded?0:Math.max(0,messages.length-2),sameThread=renderedChatThread===messages;
- if(!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode){
-  log.innerHTML=messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'')).join('');
-  chatFollowLatest=true;log.scrollTop=log.scrollHeight;
+ $('.chat-note').textContent=thinking&&mode==='collapsed'?'Thinking…':chatPending&&!thinking?'Assistant is responding in another profile':B?.assistant?.configured?'AI uses this profile · Review changes before applying':'AI connection is not set up · Open Settings';
+ const first=expanded?0:Math.max(0,messages.length-(thinking?1:2)),sameThread=renderedChatThread===messages;
+ if(!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode||renderedChatThinking!==thinking||renderedChangeCard!==card||renderedChatEnabled!==state.chatEnabled){
+  const active=document.activeElement,inCard=!!active?.closest('.change-card'),focusAttributes=inCard?['data-action','data-cancel','data-unqueue','data-apply','data-review-plan','aria-label'].map(key=>[key,active.getAttribute(key)]):null;
+  const follow=chatFollowLatest||!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode||renderedChatThinking!==thinking||!renderedChangeCard,scroll=log.scrollTop;
+  log.innerHTML=(state.chatEnabled?messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'')).join(''):'')+card+(thinking?'<div class="assistant-thinking" role="status" aria-live="polite"><span>Thinking<span class="sr-only">…</span></span><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>':'');
+  if(follow){chatFollowLatest=true;log.scrollTop=log.scrollHeight;}else log.scrollTop=scroll;
+  if(inCard){const target=active.id==='change-card-title'?null:[...log.querySelectorAll('.change-card button')].find(button=>focusAttributes.every(([key,value])=>button.getAttribute(key)===value));(target||log.querySelector('#change-card-title'))?.focus({preventScroll:true});}
  }
- renderedChatThread=messages;renderedChatCount=messages.length;renderedChatMode=mode;
+ renderedChatThread=messages;renderedChatCount=messages.length;renderedChatMode=mode;renderedChatThinking=thinking;renderedChangeCard=card;renderedChatEnabled=state.chatEnabled;
+ if(card){const height=log.querySelector('.change-card').getBoundingClientRect().height+$('.drawer-header').offsetHeight+20+(state.chatEnabled&&messages.length?70:0);dock.style.setProperty('--review-height',Math.ceil(height)+'px');}
  updateDrawerBounds();
 }
 function showConversation(){
@@ -276,7 +285,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Tab'&&!$('#overlay').hidden){const items=[...$('#overlay').querySelectorAll('button,input,select,textarea,a[href]')].filter(el=>!el.disabled&&el.offsetParent!==null);if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
 });
 $('#sidebar-scrim').addEventListener('click',()=>closeSidebar());
-window.addEventListener('resize',()=>{finishProfileDrag();profileDropCleanup?.();closeProfileMenu();positionSelections(false);});
+window.addEventListener('resize',()=>{finishProfileDrag();profileDropCleanup?.();closeProfileMenu();positionSelections(false);if(typeof changeCardMarkup==='function'&&changeCardMarkup())renderChat();});
 
 // Initial Safari layout, fonts, and newly rendered controls can settle without a resize.
 let selectionLayoutFrame=0;

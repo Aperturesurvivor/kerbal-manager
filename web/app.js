@@ -4,8 +4,9 @@ let preferences={};try{preferences=JSON.parse(localStorage.getItem('kerbal-manag
 let state={theme:preferences.theme||'dark',chatEnabled:preferences.chatEnabled!==false,profiles:[],active:null};
 let B=null,csrf='',page='installed',category='All mods',collection='popular',query='',installedQuery='',offset=0,onlyCompatible=true,catalog=null;
 let messages=[],busy=false,focusReturn=null,toastTimer,searchTimer,searchSequence=0,detailSequence=0,selected=null,detailTab='Overview',modalKind='',lastDiagnosis=null,lastJob=null,pollTimer=null,chatPending=false;
-const profileViews={},chatThreads={},chatDrafts={};
-let profileGeneration=0,statusTimer=null,statusRefreshing=false,expandedMod=null;
+const profileViews={},chatThreads={},chatDrafts={},changeCards={};
+let profileGeneration=0,statusTimer=null,statusRefreshing=false,expandedMod=null,chatPendingProfile=null;
+function thinkingInProfile(){return chatPending&&chatPendingProfile===state.active;}
 const profile=()=>state.profiles.find(p=>p.id===state.active);
 const queue=()=>B?.queue||[];
 const displayVersion=value=>String(value??'').replace(/^\d+:/,'').replace(/^v/i,'');
@@ -51,7 +52,6 @@ function renderChrome(){
  paintTheme();positionSelections();renderChat();
  $('#chat-input').disabled=!profile()||chatPending;
  $('#chat-form button[type="submit"]').disabled=!profile()||chatPending;
- $('.chat-note').textContent=chatPending?'Thinking…':B?.assistant?.configured?'AI uses this profile · Review changes before applying':'AI connection is not set up · Open Settings';
 }
 function closeSidebar(){$('#app').classList.remove('sidebar-open');$('#sidebar-toggle').setAttribute('aria-expanded','false');$('#sidebar-scrim').hidden=true;}
 async function switchProfile(id){
@@ -208,20 +208,48 @@ async function addRemoval(id){
  const owner=state.active;
  if(!queue().some(q=>q.id===id)){const updated=await api('queue',{profile:owner,expected:queue(),items:[...queue(),{id,type:'remove'}]});if(owner!==state.active)return;B.queue=updated;}renderChrome();restoreInlineDetail();showQueue();
 }
+function changeCard(title,subtitle,body,footer){
+ return `<section class="change-card" aria-labelledby="change-card-title"><header class="change-card-header"><div><h3 id="change-card-title" tabindex="-1">${esc(title)}</h3><p>${esc(subtitle)}</p></div><button class="icon-button" data-action="hide-changes" aria-label="Hide change review">${icon('close')}</button></header><div class="change-card-body">${body}</div><footer class="change-card-footer">${footer}</footer></section>`;
+}
+function openChangeCard(card,owner=state.active){
+ changeCards[owner]=card;if(owner!==state.active)return;
+ closeDialog();chatModes[owner]='expanded';if(chatSizes[owner]!==undefined)chatSizes[owner]=Math.max(320,chatSizes[owner]);
+ renderChat();document.getElementById('change-card-title')?.focus({preventScroll:true});
+}
 function showQueue(){
  if(busy||lastJob&&['failed','cancelled','interrupted'].includes(lastJob.status)){showJob(lastJob||B.recentJobs.find(j=>j.id===B.activeJob));return;}
- const q=queue();openDialog('Review changes',`${profile()?.name||'No profile'}${profile()?.version?' · KSP '+profile().version:''}`,q.length?`<p class="info-note">These are your requests. Resolve the plan to see required dependencies and cascading removals. No downloads are approved yet.</p>${q.map((m,j)=>`<div class="queue-row"><div><span class="row-icon">${icon(m.type==='install'?'plus':'trash')}</span><div><strong>${esc(m.name||m.id)}</strong><small>${m.type==='install'?'Install':'Remove'}${m.version?' · '+esc(displayVersion(m.version)):''}</small></div></div><button class="icon-button" data-unqueue="${j}" aria-label="Remove ${esc(m.name||m.id)} from queue">${icon('close')}</button></div>`).join('')}`:'<p class="info-note">No pending changes.</p>',`<span>${q.length} requests</span><button class="button ${q.length?'button-primary':'button-outline'}" data-action="${q.length?'resolve':'close'}">${q.length?'Resolve plan':'Close'}</button>`,'queue');
+ openChangeCard({kind:'queue'});
 }
-function showPlan(plan){
+function showPlan(plan){if(state.profiles.some(p=>p.id===plan.profile))openChangeCard({kind:'plan',plan},plan.profile);}
+function changeCardMarkup(){
+ const card=changeCards[state.active];
+ if(card?.kind==='queue')return queueCard();
+ if(card?.kind==='plan')return planCard(card.plan)||'';
+ if(card?.kind==='job')return changeJobCard(card.job);
+ return '';
+}
+function queueCard(){
+ const q=queue();return changeCard('Review changes',`${profile()?.name||'No profile'}${profile()?.version?' · KSP '+profile().version:''}`,q.length?`<p class="info-note">These are your requests. Resolve the plan to see required dependencies and cascading removals. No downloads are approved yet.</p>${q.map((m,j)=>`<div class="queue-row"><div><span class="row-icon">${icon(m.type==='install'?'plus':'trash')}</span><div><strong>${esc(m.name||m.id)}</strong><small>${m.type==='install'?'Install':'Remove'}${m.version?' · '+esc(displayVersion(m.version)):''}</small></div></div><button class="icon-button" data-unqueue="${j}" aria-label="Remove ${esc(m.name||m.id)} from queue">${icon('close')}</button></div>`).join('')}`:'<p class="info-note">No pending changes.</p>',`<span>${q.length} request${q.length===1?'':'s'}</span><button class="button ${q.length?'button-primary':'button-outline'}" data-action="${q.length?'resolve':'hide-changes'}">${q.length?'Resolve plan':'Close'}</button>`);
+}
+function planCard(plan){
  const p=state.profiles.find(x=>x.id===plan.profile);if(!p)return;
  const requested=new Set(plan.requests.map(q=>q.id));
- openDialog('Review resolved plan',`${p.name} · KSP ${p.version}`,`${plan.used?'<p class="info-note">This plan has already been applied.</p>':plan.expired?'<p class="info-note">This plan is over 30 minutes old. Resolve a fresh plan before applying.</p>':''}<p class="info-note">Apply changes modifies this profile’s files. A recovery point is created first. Saves stay in place.</p>${plan.changes.map(m=>`<div class="queue-row"><div><span class="row-icon">${icon(m.type==='install'?'plus':'trash')}</span><div><strong>${esc(m.name)}</strong><small>${m.type==='install'?'Install':'Remove'} · ${esc(displayVersion(m.version))} · ${requested.has(m.id)?'Requested':m.type==='install'?'Required dependency':'Dependent removal'}</small></div></div><span class="mono muted">${m.type==='install'?bytes(m.size):''}</span></div>`).join('')}<div class="queue-summary"><span>Download ${bytes(plan.downloadBytes)}</span><span>${bytes(B.freeBytes)} free</span></div><details class="resolver-evidence"><summary>CKAN resolver output</summary><pre>${esc(plan.output)}</pre></details>`,`<button class="button button-outline" data-action="revise">Revise requests</button><button class="button button-primary" data-apply="${esc(plan.id)}" ${busy||plan.profile!==state.active||!p.available||!p.managed||plan.used||plan.expired?'disabled':''}>Apply changes</button>`,'plan');
+ return changeCard('Review resolved plan',`${p.name} · KSP ${p.version}`,`${plan.used?'<p class="info-note">This plan has already been applied.</p>':plan.expired?'<p class="info-note">This plan is over 30 minutes old. Resolve a fresh plan before applying.</p>':''}<p class="info-note">Apply changes modifies this profile’s files. A recovery point is created first. Saves stay in place.</p>${plan.changes.map(m=>`<div class="queue-row"><div><span class="row-icon">${icon(m.type==='install'?'plus':'trash')}</span><div><strong>${esc(m.name)}</strong><small>${m.type==='install'?'Install':'Remove'} · ${esc(displayVersion(m.version))} · ${requested.has(m.id)?'Requested':m.type==='install'?'Required dependency':'Dependent removal'}</small></div></div><span class="mono muted">${m.type==='install'?bytes(m.size):''}</span></div>`).join('')}<div class="queue-summary"><span>Download ${bytes(plan.downloadBytes)}</span><span>${bytes(B.freeBytes)} free</span></div><details class="resolver-evidence"><summary>CKAN resolver output</summary><pre>${esc(plan.output)}</pre></details>`,`<button class="button button-outline" data-action="revise">Revise requests</button><button class="button button-primary" data-apply="${esc(plan.id)}" ${busy||plan.profile!==state.active||!p.available||!p.managed||plan.used||plan.expired?'disabled':''}>Apply changes</button>`);
 }
 function jobBody(job){
  return `<div class="queue-notice">${icon(['failed','interrupted'].includes(job.status)?'alert':'pulse')}<span>${esc(job.message)}</span></div>${['queued','running'].includes(job.status)?'<div class="scan-progress"><span></span></div>':''}${job.snapshot?'<p class="info-note">Recovery point saved before file changes. Saves are preserved.</p>':''}${job.log?`<details class="resolver-evidence"><summary>Operation output</summary><pre>${esc(job.log)}</pre></details>`:''}`;
 }
+function changeJobCard(job){
+ const owner=state.profiles.find(p=>p.id===job.profile);
+ return changeCard(job.label,`${owner?.name||'Profile operation'} · ${job.status}`,jobBody(job),`<span>${esc(job.status)}</span>${['queued','running'].includes(job.status)?`<button class="button button-outline" data-cancel="${esc(job.id)}">Cancel safely</button>`:`<button class="button button-outline" data-action="dismiss-job">Close</button>`}${job.status==='succeeded'&&job.label==='Resolve change plan'&&job.result?.id?`<button class="button button-primary" data-review-plan="${esc(job.result.id)}">Review plan</button>`:''}`);
+}
+function updateChangeJob(job){
+ const card=changeCards[job.profile];if(card?.kind!=='job'||card.job.id!==job.id)return;
+ card.job=job;if(job.profile===state.active)renderChat();
+}
 function showJob(job){
  if(!job)return;lastJob=job;const owner=state.profiles.find(p=>p.id===job.profile);
+ if(['Resolve change plan','Apply reviewed changes'].includes(job.label)&&job.profile===state.active){openChangeCard({kind:'job',job});return;}
  openDialog(job.label,`${owner?.name||'Profile operation'} · ${job.status}`,`<div id="job-detail">${jobBody(job)}</div>`,`<span id="job-state">${esc(job.status)}</span>${['queued','running'].includes(job.status)?`<button class="button button-outline" data-cancel="${esc(job.id)}">Cancel safely</button>`:`<button class="button button-outline" data-action="dismiss-job">Close</button>`}${job.status==='succeeded'&&job.label==='Resolve change plan'&&job.result?.id?`<button class="button button-primary" data-review-plan="${esc(job.result.id)}">Review plan</button>`:''}`,'job');
 }
 function watch(job,open=true){
@@ -229,7 +257,7 @@ function watch(job,open=true){
  let failures=0;
  async function poll(){
   try{
-   const current=await api('jobs/'+job.id);failures=0;lastJob=current;
+   const current=await api('jobs/'+job.id);failures=0;lastJob=current;updateChangeJob(current);
    if(modalKind==='job'){$('#job-detail').innerHTML=jobBody(current);$('#job-state').textContent=current.status;}
    if(['queued','running'].includes(current.status)){pollTimer=setTimeout(poll,700);return;}
    // Keep the timer sentinel set while bootstrap runs, so it cannot start another watcher.
@@ -244,7 +272,7 @@ function watch(job,open=true){
     else{lastJob=null;renderChrome();toast(current.label+' completed.');}
    }else showJob(current);
   }catch(error){
-   failures++;if(modalKind==='job'&&$('#job-detail'))$('#job-detail').innerHTML=`<p class="info-note">Connection interrupted. Reconnecting to this operation; it has not been restarted.</p>`;
+   failures++;updateChangeJob({...lastJob,message:'Connection interrupted. Reconnecting to this operation; it has not been restarted.'});if(modalKind==='job'&&$('#job-detail'))$('#job-detail').innerHTML=`<p class="info-note">Connection interrupted. Reconnecting to this operation; it has not been restarted.</p>`;
    pollTimer=setTimeout(poll,Math.min(5000,700*failures));
   }
  }
@@ -308,7 +336,7 @@ async function saveConnection(form){
 async function ask(text){
  text=text.trim();if(!text||!profile()||chatPending)return;
  if(!B.assistant?.configured){settings();toast('Complete the secure AI connection first.');return;}
- const owner=state.active,generation=profileGeneration,thread=messages;thread.push({role:'user',text});chatModes[owner]=chatSizes[owner]!==undefined?'expanded':'latest';chatPending=true;renderChrome();
+ const owner=state.active,generation=profileGeneration,thread=messages;thread.push({role:'user',text});chatModes[owner]=chatSizes[owner]!==undefined?'expanded':'latest';chatPending=true;chatPendingProfile=owner;renderChrome();
  try{
   const result=await api('assistant',{profile:owner,messages:thread.slice(-16).map(m=>({role:m.role,text:(m.text||'').slice(0,4000)}))});
   thread.push({role:'assistant',text:result.text});
@@ -327,7 +355,7 @@ async function ask(text){
    }
   }
  }catch(error){thread.push({role:'assistant',text:'The request could not be completed: '+error.message});}
- finally{chatPending=false;renderChrome();}
+ finally{chatPending=false;chatPendingProfile=null;renderChrome();}
 }
 async function dispatch(button){
  const d=button.dataset;
@@ -354,7 +382,8 @@ async function dispatch(button){
  if(d.restore){watch(await api('restore',{profile:state.active,snapshot:d.restore}));return;}
  switch(d.action){
   case 'close':closeDialog();break;
-  case 'dismiss-job':lastJob=null;closeDialog();renderChrome();break;
+  case 'dismiss-job':lastJob=null;delete changeCards[state.active];closeDialog();renderChrome();break;
+  case 'hide-changes':delete changeCards[state.active];renderChat();break;
   case 'sidebar':{const open=$('#app').classList.toggle('sidebar-open');$('#sidebar-toggle').setAttribute('aria-expanded',String(open));$('#sidebar-scrim').hidden=!open;break;}
   case 'theme':state.theme=state.theme==='dark'?'light':'dark';save();paintTheme();if(modalKind==='settings')settings();break;
   case 'toggle-chat':state.chatEnabled=!state.chatEnabled;save();renderChat();settings();$('#overlay [data-action="toggle-chat"]').focus();break;

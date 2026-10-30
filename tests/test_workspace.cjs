@@ -4,7 +4,7 @@ const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
 function renderer(){
  const main={innerHTML:''};
- const context=vm.createContext({chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:()=>null},document:{querySelector:()=>main},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{}});
+ const context=vm.createContext({chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:()=>null},document:{querySelector:()=>main,getElementById:()=>null},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{}});
  const source=readFileSync(new URL('../web/app.js',`file://${__filename}`),'utf8');
  vm.runInContext(source.split("document.addEventListener('click'")[0],context);
  return {context,main};
@@ -25,10 +25,10 @@ test('a newly named profile can exist without a game version',async()=>{
 });
 test('resolved review labels dependencies and keeps Apply explicit and profile-scoped',()=>{
  const {context}=renderer();
- vm.runInContext(`state.profiles=[{id:'one',name:'Exploration',version:'1.12.5'}];state.active='one';B={freeBytes:12*1024**3};openDialog=(title,subtitle,body,footer)=>{review={title,subtitle,body,footer}};
+ vm.runInContext(`state.profiles=[{id:'one',name:'Exploration',version:'1.12.5',available:true,managed:true}];state.active='one';B={freeBytes:12*1024**3};openDialog=()=>{throw Error('Review opened an overlay')};
  showPlan({id:'plan-one',profile:'one',requests:[{id:'Waterfall'}],changes:[{id:'Waterfall',name:'Waterfall',version:'1',type:'install',size:1},{id:'ModuleManager',name:'ModuleManager',version:'4',type:'install',size:1}],downloadBytes:2,output:'fixture'});`,context);
- const review=vm.runInContext('review',context);
- assert.match(review.subtitle,/Exploration/);assert.match(review.body,/Requested/);assert.match(review.body,/Required dependency/);assert.match(review.footer,/data-apply="plan-one"/);assert.match(review.footer,/Revise requests/);
+ const card=vm.runInContext('changeCardMarkup()',context);
+ assert.match(card,/Exploration/);assert.match(card,/Requested/);assert.match(card,/Required dependency/);assert.match(card,/data-apply="plan-one"/);assert.match(card,/Revise requests/);assert.doesNotMatch(card,/data-apply="plan-one" disabled/);
 });
 test('a queue response cannot replace another profile’s queue after switching',async()=>{
  const {context}=renderer();
@@ -70,8 +70,8 @@ test('assistant effect processing stops if a profile changes during navigation',
 });
 test('completed resolver output can reopen its persisted review',()=>{
  const {context}=renderer();
- vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];openDialog=(title,subtitle,body,footer)=>{jobFooter=footer};showJob({id:'job',profile:'one',label:'Resolve change plan',status:'succeeded',result:{id:'resolved-plan'},message:'Completed'})`,context);
- assert.match(vm.runInContext('jobFooter',context),/data-review-plan="resolved-plan"/);
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];openDialog=()=>{throw Error('Change progress opened an overlay')};showJob({id:'job',profile:'one',label:'Resolve change plan',status:'succeeded',result:{id:'resolved-plan'},message:'Completed'})`,context);
+ assert.match(vm.runInContext('changeCardMarkup()',context),/data-review-plan="resolved-plan"/);
 });
 test('collapsing a mod ignores its pending detail response',async()=>{
  const {context}=renderer();
@@ -86,4 +86,29 @@ test('opening another mod closes the previous one and ignores its late response'
  vm.runInContext(`finishFirst({id:'first',version:'1'})`,context);await vm.runInContext('first',context);
  assert.deepEqual(Array.from(vm.runInContext('panels',context)),['second']);assert.equal(vm.runInContext('selected.id',context),'second');
  await vm.runInContext(`toggleDetail('second')`,context);assert.equal(vm.runInContext('expandedMod',context),null);
+});
+
+test('thinking belongs to the requesting profile and clears after a failed response',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'},{id:'two',name:'Two'}];B={assistant:{configured:true}};messages=[];renderChrome=()=>{};api=()=>new Promise((resolve,reject)=>{failRequest=reject});pending=ask('Hello');`,context);
+ assert.equal(vm.runInContext('thinkingInProfile()',context),true);
+ vm.runInContext(`state.active='two'`,context);assert.equal(vm.runInContext('thinkingInProfile()',context),false);
+ vm.runInContext(`failRequest(Error('Fixture failure'))`,context);await vm.runInContext('pending',context);
+ assert.equal(vm.runInContext('chatPending',context),false);assert.equal(vm.runInContext('chatPendingProfile',context),null);
+});
+test('review cards remain profile-scoped and use the current request list',()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'},{id:'two',name:'Two'}];B={queue:[{id:'Waterfall',type:'install'}]};openDialog=()=>{throw Error('Queue opened an overlay')};showQueue()`,context);
+ assert.match(vm.runInContext('changeCardMarkup()',context),/Waterfall/);
+ vm.runInContext(`B.queue=[]`,context);assert.match(vm.runInContext('changeCardMarkup()',context),/No pending changes/);
+ vm.runInContext(`state.active='two'`,context);assert.equal(vm.runInContext('changeCardMarkup()',context),'');
+});
+
+test('used and expired plan cards cannot enable Apply',()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',managed:true,available:true,version:'1.12.5'}];B={freeBytes:1};basePlan={id:'review',profile:'one',requests:[],changes:[],output:'',downloadBytes:0}`,context);
+ for(const flag of ['used','expired']){
+  vm.runInContext(`showPlan({...basePlan,${flag}:true})`,context);
+  assert.match(vm.runInContext('changeCardMarkup()',context),/data-apply="review" disabled/);
+ }
 });
