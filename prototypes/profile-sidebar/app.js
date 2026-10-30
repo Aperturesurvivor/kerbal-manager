@@ -70,12 +70,17 @@ function positionSelectionHighlight(track,animate=true){
  const highlight=track.querySelector('.selection-highlight'),selected=track.querySelector(track.dataset.current||'.active');
  if(!selected){highlight.hidden=true;return;}
  const frame=track.getBoundingClientRect(),row=selected.getBoundingClientRect();
+ const px=value=>Math.round(value*1000)/1000;
+ const width=`${px(row.width)}px`,height=`${px(row.height)}px`;
+ const transform=`translate(${px(row.left-frame.left-track.clientLeft)}px, ${px(row.top-frame.top-track.clientTop)}px)`;
+ // A layout notification for an unchanged target must not interrupt its animation.
+ if(!highlight.hidden&&highlight.style.width===width&&highlight.style.height===height&&highlight.style.transform===transform)return;
  const immediate=!animate||highlight.dataset.ready!=='true';
  if(immediate)highlight.classList.add('positioning');
  highlight.hidden=false;
- highlight.style.width=`${row.width}px`;
- highlight.style.height=`${row.height}px`;
- highlight.style.transform=`translate(${row.left-frame.left-track.clientLeft}px,${row.top-frame.top-track.clientTop}px)`;
+ highlight.style.width=width;
+ highlight.style.height=height;
+ highlight.style.transform=transform;
  if(immediate){void highlight.offsetHeight;highlight.classList.remove('positioning');}
  highlight.dataset.ready='true';
 }
@@ -420,3 +425,25 @@ hydrate();renderChrome();renderPage();renderChat();
 
 $('#sidebar-scrim').addEventListener('click',closeSidebar);
 window.addEventListener('resize',()=>{finishProfileDrag();profileDropCleanup?.();closeProfileMenu();positionSelections(false);});
+
+// Initial Safari layout, fonts, and newly rendered controls can settle without a resize.
+let selectionLayoutFrame=0;
+function queueSelectionLayout(){
+ if(selectionLayoutFrame)return;
+ selectionLayoutFrame=requestAnimationFrame(()=>{
+  selectionLayoutFrame=0;
+  if(!profileDrag&&!profileDropCleanup)positionSelections(false);
+ });
+}
+const selectionResizeObserver=new ResizeObserver(queueSelectionLayout),observedSelections=new Set();
+function observeSelectionLayout(){
+ const current=new Set(document.querySelectorAll('.selection-track,.selection-track button'));
+ for(const element of observedSelections)if(!current.has(element)){selectionResizeObserver.unobserve(element);observedSelections.delete(element);}
+ for(const element of current)if(!observedSelections.has(element)){selectionResizeObserver.observe(element);observedSelections.add(element);}
+ queueSelectionLayout();
+}
+new MutationObserver(observeSelectionLayout).observe($('#app'),{childList:true,subtree:true});
+new MutationObserver(observeSelectionLayout).observe($('#overlay'),{childList:true,subtree:true});
+window.addEventListener('load',queueSelectionLayout);
+document.fonts.ready.then(queueSelectionLayout);
+observeSelectionLayout();

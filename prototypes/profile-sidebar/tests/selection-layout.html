@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Selection layout regression</title>
+<style>body{margin:0;font:14px system-ui}pre{margin:0;padding:12px}iframe{display:block;width:1280px;height:900px;border:0}</style>
+<pre id="result" role="status">Running delayed-layout regression…</pre>
+<iframe src="../index.html" title="Prototype under test"></iframe>
+<script>
+const frame=document.querySelector('iframe');
+const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+frame.addEventListener('load',async()=>{
+ const doc=frame.contentDocument;
+ await paint();
+ // Simulate dimensions settling after the initial render, without a window resize.
+ const style=doc.createElement('style');
+ style.textContent='.profile-item .setup-button{padding-block:23px}.workspace-tab{font-size:19px}';
+ doc.head.append(style);
+ await paint();
+ setTimeout(()=>{
+  const checks=[...doc.querySelectorAll('.selection-track')].map(track=>{
+   const selected=track.querySelector(track.dataset.current||'.active').getBoundingClientRect();
+   const highlight=track.querySelector('.selection-highlight').getBoundingClientRect();
+   const error=Math.max(...['left','top','width','height'].map(key=>Math.abs(selected[key]-highlight[key])));
+   return {group:track.className,error,pass:error<1};
+  });
+  const pass=checks.every(check=>check.pass);
+  document.title=(pass?'PASS':'FAIL')+' — Selection layout regression';
+  document.querySelector('#result').textContent=(pass?'PASS':'FAIL')+'\n'+JSON.stringify(checks,null,2);
+ },500);
+});
+</script>

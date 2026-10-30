@@ -57,3 +57,11 @@ Chat is visible by default and toggleable in Settings. Its composer and sample p
 Verified Chat navigation, typed messages and sample replies, separate per-profile threads/drafts, shared mod cards, hiding the active Chat page, and the saved visibility preference after reload. The four-tab picker and composer fit at 320×844 without horizontal overflow. The exact Tailscale URL loaded with its CSS, JavaScript, and icon, and Chat navigation worked there without browser warnings/errors. Only `/kerbal-prototype` changed in the existing Serve configuration. No physical remote device was available for testing.
 
 Chat input refinement: the composer uses the sidebar surface color, with no border or focused outline. Send uses a rocket icon with the existing accessible button label. Verified color equality in both themes, focused outline removal, message submission, and clear browser logs through the Tailscale URL.
+
+## Reload/layout regression
+
+Selection geometry is rechecked after load, font readiness, and control/track size changes. Dynamically rendered selectors are observed too. Unchanged destinations leave in-flight selection animations alone, and drag previews retain control of their own movement.
+
+To run the delayed-layout regression, start `python3 -m http.server 0 --bind 127.0.0.1 --directory prototypes/profile-sidebar` from the repository root, then open `/tests/selection-layout.html` on the printed local port. It loads the real prototype in an iframe and changes row/tab dimensions after startup without a window resize. Expected: **PASS**, with both highlights matching their selected controls within one pixel. The normal preview server does not expose this test file.
+
+The fixture failed before the fix (26px profile and 19.68px navigation error) and passed afterward with zero error. The Tailscale page was inspected in native Safari after reload. Selection animation, dynamic Browse filters, and drag/reorder were checked in the in-app browser; browser warnings/errors were empty. Safari’s exact intermittent startup trigger was not isolated beyond the stale geometry shown in the reported and live page; the regression covers late layout changes that previously left those measurements stale.
