@@ -14,6 +14,9 @@ const ICONS={
  rocket:'<path d="M9 15 6 12c1.2-3.4 4.7-8.6 14-9 .4 9.3-4.8 12.8-8 14l-3-2Z"/><circle cx="15.5" cy="7.5" r="2"/><path d="m6 12-3 1v-3l5-4m4 11-1 3h3l4-5M7 16c-3 0-4 5-4 5s5-1 5-4"/>',
  arrowUp:'<path d="M12 20V4m-6 6 6-6 6 6"/>',
  chevronUp:'<path d="m6 15 6-6 6 6"/>',
+ chevronDown:'<path d="m6 9 6 6 6-6"/>',
+ expand:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
+ contract:'<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m13 5v-5h5"/>',
  chevronRight:'<path d="m9 5 7 7-7 7"/>',
  chevrons:'<path d="m8 8 4-4 4 4m-8 8 4 4 4-4"/>',
  play:'<path d="m8 4 12 8-12 8V4Z"/>',
@@ -308,32 +311,40 @@ function applyQueue(){
 }
 function scan(){if(scanning)return;scanning=true;scanned=false;go('diagnose');renderDiagnose();setTimeout(()=>{scanning=false;scanned=true;if(page==='diagnose')renderDiagnose();},1100)}
 function repair(){if(!queue().some(q=>q.type==='repair'))queue().push({type:'repair',id:'cloud-repair'});save();renderChrome();showQueue();}
-let renderedChatThread=null,renderedChatCount=0;
+let renderedChatThread=null,renderedChatCount=0,renderedChatMode=null,chatFollowLatest=true;
+const chatModes={};
 function chatMessage(message,extra=''){
  return `<article class="chat-message from-${message.role} ${extra}"><div>${message.html||esc(message.text).replace(/\n/g,'<br>')}</div></article>`;
 }
 function renderChat(){
  const dock=$('#assistant-dock'),log=$('#chat-messages');
  dock.hidden=!state.chatEnabled;
- $('#main').classList.toggle('has-assistant',state.chatEnabled);
- $('#main').classList.toggle('has-recent-chat',state.chatEnabled&&messages.length>0);
- $('#recent-chat').hidden=!messages.length;
- log.setAttribute('aria-label',`Recent conversation for ${profile().name}`);
+ const mode=messages.length?(chatModes[state.active]||'collapsed'):'collapsed',open=mode!=='collapsed';
+ dock.dataset.mode=mode;
+ const drawer=$('#conversation-drawer');drawer.inert=!open;drawer.setAttribute('aria-hidden',String(!open));
+ $('#reopen-conversation').hidden=!messages.length||open;
+ $('#reopen-conversation').setAttribute('aria-expanded',String(open));
+ const expand=$('#expand-conversation'),expanded=mode==='expanded';
+ expand.setAttribute('aria-label',expanded?'Show latest exchange':'Expand conversation');
+ expand.title=expanded?'Show latest exchange':'Expand conversation';
+ expand.innerHTML=icon(expanded?'contract':'expand');
+ log.setAttribute('aria-label',`${expanded?'Full conversation':'Latest exchange'} for ${profile().name}`);
  const input=$('#chat-input');input.setAttribute('aria-label',`Message for ${profile().name}`);
  if(document.activeElement!==input)input.value=chatDrafts[state.active]||'';
- const first=Math.max(0,messages.length-4),sameThread=renderedChatThread===messages;
- log.innerHTML=messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'')).join('');
- renderedChatThread=messages;renderedChatCount=messages.length;
- // This scrolls only the clipped recent messages; the workspace keeps its position.
- log.scrollTop=log.scrollHeight;
+ const first=expanded?0:Math.max(0,messages.length-2),sameThread=renderedChatThread===messages;
+ if(!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode){
+  log.innerHTML=messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'')).join('');
+  chatFollowLatest=true;log.scrollTop=log.scrollHeight;
+ }
+ renderedChatThread=messages;renderedChatCount=messages.length;renderedChatMode=mode;
 }
 function showConversation(){
- openDialog('Conversation',esc(profile().name),`<div class="conversation-history">${messages.length?messages.map(m=>chatMessage(m)).join(''):'<p>No messages yet.</p>'}</div>`,`<span>Simulated responses</span><button class="button button-outline" data-action="close">Close</button>`);
- const dialog=$('#overlay .dialog');dialog.scrollTop=dialog.scrollHeight;
+ chatModes[state.active]=chatModes[state.active]==='expanded'?'latest':'expanded';renderChat();$('#expand-conversation').focus({preventScroll:true});
 }
 function showChat(){if(!state.chatEnabled){toast('Enable Chat in Settings first.');return false;}return true;}
 function ask(text){
  text=text.trim();if(!text||!showChat())return;
+ if(chatModes[state.active]!=='expanded')chatModes[state.active]='latest';
  messages.push({role:'user',text});const t=text.toLowerCase();let reply;
  if(/visual|graphic|parallax|beautiful/.test(t)){
   go('discover');category='Visuals';renderDiscover();
@@ -362,7 +373,7 @@ document.addEventListener('click',e=>{
   closeDialog();
   if(wasActive)switchProfile(state.profiles[Math.min(index,state.profiles.length-1)].id);
   else{save();renderProfileList();}
-  delete profileViews[id];delete chatThreads[id];delete chatDrafts[id];toast(`${name} deleted.`);return;
+  delete profileViews[id];delete chatThreads[id];delete chatDrafts[id];delete chatModes[id];toast(`${name} deleted.`);return;
  }
  if(button.matches('a.brand')){e.preventDefault();go('installed');return;}
  if(button.dataset.page){go(button.dataset.page);return;}
@@ -382,6 +393,8 @@ document.addEventListener('click',e=>{
  case 'theme':state.theme=state.theme==='dark'?'light':'dark';paintTheme();save();if(!$('#overlay').hidden&&$('#dialog-title')?.textContent==='Settings')settings();break;
  case 'chat':if(showChat())$('#chat-input').focus();break;
  case 'conversation':showConversation();break;
+ case 'collapse-chat':chatModes[state.active]='collapsed';renderChat();$('#reopen-conversation').focus({preventScroll:true});break;
+ case 'reopen-chat':chatModes[state.active]='latest';renderChat();$('#expand-conversation').focus({preventScroll:true});break;
  case 'profiles':go('profiles');break;
  case 'settings':settings();break;
  case 'mcp':showMcp();break;
@@ -396,7 +409,7 @@ document.addEventListener('click',e=>{
  case 'history':showHistory();break;
  case 'clear-search':query='';category='All mods';renderDiscover();$('#mod-search').focus();break;
  case 'launch':openDialog('Ready for launch?',`${esc(profile().name)} / KSP 1.12.5`,`<p class="detail-description">A real installation would launch KSP with the active profile. This is a clickable interface prototype, so launching the game is simulated.</p><dl class="detail-meta"><div><dt>ACTIVE PROFILE</dt><dd>${esc(profile().name)}</dd></div><div><dt>INSTALLED MODS</dt><dd>${profile().installed.length}</dd></div></dl>`,`<span>No game will be started</span><button class="button button-primary" data-action="close">Return to workspace ${icon('arrowRight')}</button>`);break;
- case 'reset':Object.keys(profileViews).forEach(key=>delete profileViews[key]);state=fresh();messages=[];Object.keys(chatThreads).forEach(id=>delete chatThreads[id]);Object.keys(chatDrafts).forEach(id=>delete chatDrafts[id]);chatThreads[state.active]=messages;scanned=false;save();closeDialog();paintTheme();go('installed');renderChat();toast('Demo reset to its starting state.');break;
+ case 'reset':Object.keys(profileViews).forEach(key=>delete profileViews[key]);state=fresh();messages=[];Object.keys(chatThreads).forEach(id=>delete chatThreads[id]);Object.keys(chatDrafts).forEach(id=>delete chatDrafts[id]);Object.keys(chatModes).forEach(id=>delete chatModes[id]);chatThreads[state.active]=messages;scanned=false;save();closeDialog();paintTheme();go('installed');renderChat();toast('Demo reset to its starting state.');break;
  }
 });
 document.addEventListener('input',e=>{if(e.target.id==='chat-input')chatDrafts[state.active]=e.target.value;if(e.target.id==='mod-search'){query=e.target.value;renderCatalog();}if(e.target.id==='installed-search'){installedQuery=e.target.value;const mods=profile().installed.map(find).filter(m=>`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(mods);}});
@@ -432,7 +445,12 @@ document.addEventListener('keydown',e=>{
   [...$('#profile-list').querySelectorAll('[data-profile]')].find(b=>b.dataset.profile===id)?.focus();return;
  }
  if(row&&(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))){const rect=row.getBoundingClientRect();e.preventDefault();showProfileMenu(row.dataset.profile,rect.right,rect.bottom,row);return;}
- if(e.key==='Escape'){closeDialog();closeSidebar();return;}
+ if(e.key==='Escape'){
+  if($('#overlay').hidden&&e.target.closest('#assistant-dock')&&chatModes[state.active]!=='collapsed'){
+   e.preventDefault();chatModes[state.active]=chatModes[state.active]==='expanded'?'latest':'collapsed';renderChat();$('#chat-input').focus({preventScroll:true});return;
+  }
+  closeDialog();closeSidebar();return;
+ }
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(page!=='discover')go('discover');$('#mod-search').focus();return;}
  if(e.key==='Enter'&&e.target.matches('[data-detail][role="button"]')){showDetail(e.target.dataset.detail);return;}
  if(e.target.id==='chat-input'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chat-form').requestSubmit();return;}
@@ -466,17 +484,7 @@ window.addEventListener('load',queueSelectionLayout);
 document.fonts.ready.then(queueSelectionLayout);
 observeSelectionLayout();
 
-// Recent bubbles do not own a user-scrollable history. Gestures there scroll the page.
-$('#recent-chat').addEventListener('wheel',event=>{
- const main=$('#main'),unit=event.deltaMode===1?16:event.deltaMode===2?main.clientHeight:1;
- event.preventDefault();main.scrollBy({top:event.deltaY*unit,left:event.deltaX*unit});
-},{passive:false});
-let recentTouch=null;
-$('#recent-chat').addEventListener('pointerdown',event=>{if(event.pointerType==='touch'&&event.isPrimary)recentTouch={id:event.pointerId,y:event.clientY};});
-$('#recent-chat').addEventListener('pointermove',event=>{
- if(recentTouch?.id!==event.pointerId)return;
- $('#main').scrollTop+=recentTouch.y-event.clientY;recentTouch.y=event.clientY;event.preventDefault();
-},{passive:false});
-for(const type of ['pointerup','pointercancel','pointerleave'])$('#recent-chat').addEventListener(type,()=>recentTouch=null);
-const recentLog=$('#chat-messages');
-new ResizeObserver(()=>{recentLog.scrollTop=recentLog.scrollHeight;}).observe(recentLog);
+// Conversation and page have separate, visibly bounded scroll areas.
+const drawerLog=$('#chat-messages');
+drawerLog.addEventListener('scroll',()=>{chatFollowLatest=drawerLog.scrollHeight-drawerLog.clientHeight-drawerLog.scrollTop<24;});
+new ResizeObserver(()=>{if(chatFollowLatest)drawerLog.scrollTop=drawerLog.scrollHeight;}).observe(drawerLog);

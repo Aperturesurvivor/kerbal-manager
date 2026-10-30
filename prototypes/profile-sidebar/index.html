@@ -31,14 +31,18 @@
    <div id="page-content"></div>
   </main>
    <section id="assistant-dock" class="assistant-dock" aria-label="Profile assistant" hidden>
-    <div id="recent-chat" class="recent-chat" hidden>
-     <div id="chat-messages" class="recent-log" role="log" aria-live="polite"></div>
-     <button class="conversation-toggle" data-action="conversation" aria-label="Expand conversation">Conversation <span data-icon="chevronUp"></span></button>
+    <div class="assistant-panel">
+    <div id="conversation-drawer" class="conversation-drawer" inert aria-hidden="true">
+     <div class="drawer-body">
+      <div class="drawer-header"><span>Conversation</span><div class="drawer-actions"><button id="expand-conversation" class="icon-button" data-action="conversation" aria-label="Expand conversation" title="Expand conversation"><span data-icon="expand"></span></button><button class="icon-button" data-action="collapse-chat" aria-label="Collapse conversation" title="Collapse conversation"><span data-icon="chevronDown"></span></button></div></div>
+      <div id="chat-messages" class="drawer-log" role="log" aria-live="polite" tabindex="0"></div>
+     </div>
     </div>
     <div class="composer-content">
-     <form id="chat-form" class="chat-composer"><textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask about this profile…" aria-label="Message for this profile"></textarea><button class="button button-primary" type="submit" aria-label="Send message"><span data-icon="rocket"></span></button></form>
-     <p class="chat-note">Prototype · Responses are simulated.</p>
+     <form id="chat-form" class="chat-composer"><textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask about this profile…" aria-label="Message for this profile"></textarea><div class="composer-actions"><button id="reopen-conversation" class="icon-button" type="button" data-action="reopen-chat" aria-label="Show conversation" title="Show conversation" aria-controls="conversation-drawer" aria-expanded="false" hidden><span data-icon="chevronUp"></span></button><button class="button button-primary" type="submit" aria-label="Send message"><span data-icon="rocket"></span></button></div></form>
     </div>
+    </div>
+    <p class="chat-note">Prototype · Responses are simulated.</p>
    </section>
  </div>
 </div>
