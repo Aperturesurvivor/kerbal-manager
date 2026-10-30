@@ -5,7 +5,7 @@ let state={theme:preferences.theme||'dark',chatEnabled:preferences.chatEnabled!=
 let B=null,csrf='',page='installed',category='All mods',collection='popular',query='',installedQuery='',offset=0,onlyCompatible=true,catalog=null;
 let messages=[],busy=false,focusReturn=null,toastTimer,searchTimer,searchSequence=0,detailSequence=0,selected=null,detailTab='Overview',modalKind='',lastDiagnosis=null,lastJob=null,pollTimer=null,chatPending=false;
 const profileViews={},chatThreads={},chatDrafts={};
-let profileGeneration=0,statusTimer=null,statusRefreshing=false;
+let profileGeneration=0,statusTimer=null,statusRefreshing=false,expandedMod=null;
 const profile=()=>state.profiles.find(p=>p.id===state.active);
 const queue=()=>B?.queue||[];
 const displayVersion=value=>String(value??'').replace(/^\d+:/,'').replace(/^v/i,'');
@@ -59,12 +59,12 @@ async function switchProfile(id){
  finishDrawerResize(false);const generation=++profileGeneration;++detailSequence;
  if(state.active)profileViews[state.active]={page,category,collection,query,installedQuery,offset,onlyCompatible,scroll:$('#main').scrollTop};
  const data=await api('active',{profile:id});if(generation!==profileGeneration)return;
- syncState(data);selected=null;lastDiagnosis=null;lastJob=null;
+ syncState(data);selected=null;expandedMod=null;lastDiagnosis=null;lastJob=null;
  const view=profileViews[id]||{page:'installed',category:'All mods',collection:'popular',query:'',installedQuery:'',offset:0,onlyCompatible:true,scroll:0};
  ({page,category,collection,query,installedQuery,offset,onlyCompatible}=view);
  closeDialog();renderChrome();await renderPage();$('#main').scrollTop=view.scroll;closeSidebar();
 }
-async function go(next){++detailSequence;page=next;selected=null;closeSidebar();renderChrome();await renderPage();$('#main').scrollTop=0;}
+async function go(next){++detailSequence;page=next;selected=null;expandedMod=null;closeSidebar();renderChrome();await renderPage();$('#main').scrollTop=0;}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${actions?`<div class="heading-actions">${actions}</div>`:''}</div>`;}
 function setupNotice(){return `<section class="setup-empty"><h2>Choose a game installation</h2><p>You can finish setting up this profile in Configuration.</p><button class="button button-primary" data-page="configuration">Configure profile</button></section>`;}
 function unavailable(){const p=profile();$('#page-content').innerHTML=heading('Installation unavailable','The saved folder could not be read.')+`<section class="configuration-row"><div><h2>${esc(p.name)}</h2><p class="break-path">${esc(p.path)}</p><p>Your profile and pending changes are retained.</p></div><button class="button button-outline" data-page="configuration">Open Configuration</button></section>`;}
@@ -81,13 +81,20 @@ function renderInstalled(){
  if(profile().draft){$('#page-content').innerHTML=heading('Installed mods','This profile is ready to set up.')+setupNotice();return;}
  const managed=B.inventory.managed.filter(m=>!m.official).filter(m=>`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));
  $('#page-content').innerHTML=heading('Installed mods',`${profile().modCount} managed mod${profile().modCount===1?'':'s'} in this profile`)+(!profile().managed?'<p class="info-note">This installation is view-only. Duplicate it to make changes independently.</p>':'')+(profile().modCount?`<label class="search-wrap">${icon('search')}<input id="installed-search" type="search" aria-label="Search installed mods" value="${esc(installedQuery)}" placeholder="Find an installed mod"></label>`:'')+`<div id="installed-rows">${installedRows(managed)}</div>`+(B.inventory.unmanaged.length?`<details class="unmanaged-list"><summary>${B.inventory.unmanaged.length} unmanaged entries · preserved</summary>${B.inventory.unmanaged.map(m=>`<div class="dependency"><strong>${esc(m.name)}</strong><span>${esc(m.path)}</span></div>`).join('')}<p class="info-note">These files are outside CKAN management. The manager preserves them.</p></details>`:'');
+ restoreInlineDetail();
 }
-function installedRows(items){return items.length?`<div class="data-list">${items.map(m=>`<div class="data-row"><button class="row-name" data-detail="${esc(m.id)}"><span class="row-icon">${icon('box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.author)}</small></span></button><span class="row-version">${esc(displayVersion(m.installedVersion||m.version))}</span><span></span><button class="icon-button" data-remove="${esc(m.id)}" aria-label="Queue removal of ${esc(m.name)}" ${!profile().managed||busy?'disabled':''}>${icon('trash')}</button></div>`).join('')}</div>`:`<div class="setup-empty"><p>${installedQuery?'No matching installed mods.':'No CKAN-managed mods installed yet.'}</p><button class="button button-outline" data-page="discover">Browse mods</button></div>`;}
+function modEntry(m,row){
+ return `<div class="mod-entry" data-mod-id="${esc(m.id)}">${row}<div class="mod-expansion" id="mod-detail-${esc(m.id)}" aria-hidden="true" inert></div></div>`;
+}
+function detailAttributes(id){return `data-detail="${esc(id)}" aria-expanded="false" aria-controls="mod-detail-${esc(id)}"`;}
+function detailChevron(){return icon('chevronDown').replace('<svg','<svg class="mod-chevron" aria-hidden="true"');}
+function installedRows(items){return items.length?`<div class="data-list">${items.map(m=>modEntry(m,`<div class="data-row"><button class="row-name" ${detailAttributes(m.id)}><span class="row-icon">${icon('box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.author)}</small></span>${detailChevron()}</button><span class="row-version">${esc(displayVersion(m.installedVersion||m.version))}</span><button class="icon-button" data-remove="${esc(m.id)}" aria-label="Queue removal of ${esc(m.name)}" ${!profile().managed||busy?'disabled':''}>${icon('trash')}</button></div>`)).join('')}</div>`:`<div class="setup-empty"><p>${installedQuery?'No matching installed mods.':'No CKAN-managed mods installed yet.'}</p><button class="button button-outline" data-page="discover">Browse mods</button></div>`;}
 async function renderDiscover(){
  $('#page-content').innerHTML=heading('Browse mods',profile().draft?'Choose a game installation to check compatibility.':'Find your next addition.')+`<label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"><kbd>⌘ K</kbd></label><div class="filter-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div></div><div class="catalog-options"><select id="catalog-collection" aria-label="Catalog collection"><option value="popular" ${collection==='popular'?'selected':''}>Popular 100</option><option value="all" ${collection==='all'?'selected':''}>All mods</option></select><label><input id="compatible-only" type="checkbox" ${onlyCompatible&&!profile().draft?'checked':''} ${profile().draft?'disabled':''}>${profile().draft?'Choose a game version for compatibility':'Compatible with KSP '+esc(profile().version)}</label></div><div id="catalog"><p class="info-note">Reading catalog…</p></div>`;
  positionSelections();await loadCatalog();
 }
 async function loadCatalog(){
+ collapseDetail();
  const seq=++searchSequence,id=state.active;
  try{
   const data=await api('catalog?'+new URLSearchParams({profile:id,q:query,category,collection,compatible:onlyCompatible?'1':'0',offset:String(offset),limit:'36'}));
@@ -98,8 +105,9 @@ function renderCatalog(){
  if(!$('#catalog')||!catalog)return;
  $('#catalog').innerHTML=`<div class="section-header"><h2>${category==='All mods'?'Explore the catalog':esc(category)}</h2><span>${catalog.total.toLocaleString()} mods</span></div>`+catalog.items.map(m=>{
   const installed=B.inventory.managed.some(x=>x.id===m.id),queued=queue().some(x=>x.id===m.id);
-  return `<article class="mod-card"><button class="mod-list-name" data-detail="${esc(m.id)}"><span class="mod-symbol">${icon(m.category==='Visuals'?'cloud':'box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span></button><span class="row-version">${esc(displayVersion(m.version))}</span><button class="button button-outline" data-install="${esc(m.id)}" ${installed||queued||busy?'disabled':''}>${installed?'Installed':queued?'Queued':'Add'}</button></article>`;
+  return modEntry(m,`<article class="mod-card"><button class="mod-list-name" ${detailAttributes(m.id)}><span class="mod-symbol">${icon(m.category==='Visuals'?'cloud':'box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span>${detailChevron()}</button><span class="row-version">${esc(displayVersion(m.version))}</span><button class="button button-outline" data-install="${esc(m.id)}" ${installed||queued||busy?'disabled':''}>${installed?'Installed':queued?'Queued':'Add'}</button></article>`);
  }).join('')+(!catalog.items.length?'<p class="info-note">No matching mods. Try another search or switch to All mods.</p>':'')+`<div class="pagination"><button class="button button-outline" data-action="previous" ${offset===0?'disabled':''}>Previous</button><span>${catalog.total?offset+1:0}–${Math.min(offset+catalog.limit,catalog.total)} of ${catalog.total}</span><button class="button button-outline" data-action="next" ${offset+catalog.limit>=catalog.total?'disabled':''}>Next</button></div>`;
+ restoreInlineDetail();
 }
 function renderConfiguration(){
  const p=profile();
@@ -116,8 +124,8 @@ async function showDetail(id,version){
  const m=await api('mods/'+encodeURIComponent(id)+'?'+new URLSearchParams({profile:owner,...(version?{version}:{})}));
  if(owner!==state.active||seq!==detailSequence)return;selected=m;renderDetail();
 }
-function renderDetail(){
- const m=selected,p=profile();if(!m||!p)return;
+function renderDetail(animate=true){
+ const m=selected,p=profile(),panel=detailPanel(m?.id);if(!m||!p||!panel||expandedMod!==m.id)return;
  const installed=B.inventory.managed.find(x=>x.id===m.id),queued=queue().some(q=>q.id===m.id);
  let body='';
  if(detailTab==='Overview'){
@@ -128,15 +136,55 @@ function renderDetail(){
  if(detailTab==='Versions')body=`<label class="field">Release<select id="release-select" aria-label="Mod version">${m.versions.map(v=>`<option value="${esc(v.version)}" ${v.version===m.version?'selected':''}>${esc(displayVersion(v.version))}${p.draft?'':v.compatible?' · compatible':' · different KSP version'}</option>`).join('')}</select></label><p class="info-note">Compatibility comes from publisher metadata. CKAN checks dependencies and conflicts when resolving your plan.</p>`;
  const tabs=`<div class="detail-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="detail-tabs">${['Overview','Dependencies','Versions'].map(t=>`<button class="${detailTab===t?'active':''}" data-detail-tab="${t}" aria-pressed="${detailTab===t}">${t}</button>`).join('')}</div></div>`;
  const footer=`<span>${installed?'Installed '+esc(installed.installedVersion||installed.version):bytes(m.size)}</span><button class="button button-primary" data-${installed?'remove':'install'}="${esc(m.id)}" ${busy||queued||(!p.draft&&p.managed&&!m.compatible&&!installed)?'disabled':''}>${installed?'Queue removal':queued?'Queued':'Queue install'}</button>`;
- if(modalKind==='detail'&&$('#detail-body')){
-  const releaseFocused=document.activeElement?.id==='release-select';
-  document.querySelectorAll('[data-detail-tab]').forEach(button=>{button.classList.toggle('active',button.dataset.detailTab===detailTab);button.setAttribute('aria-pressed',String(button.dataset.detailTab===detailTab));});
-  $('#detail-body').innerHTML=body;$('#overlay .dialog-footer').innerHTML=footer;
-  $('#overlay .dialog-header p').textContent=`by ${m.author||'Unknown author'} · ${displayVersion(m.version)}`;
-  positionSelectionHighlight($('#overlay .detail-track'));
-  if(releaseFocused)$('#release-select')?.focus({preventScroll:true});
- }else{openDialog(m.name,`by ${m.author||'Unknown author'} · ${displayVersion(m.version)}`,tabs+`<div id="detail-body">${body}</div>`,footer,'detail');positionSelections(false);}
+ const releaseFocused=document.activeElement?.id==='release-select';
+ const existing=panel.querySelector('.inline-mod-detail');
+ const update=()=>{
+  if(existing){
+   panel.querySelectorAll('[data-detail-tab]').forEach(button=>{button.classList.toggle('active',button.dataset.detailTab===detailTab);button.setAttribute('aria-pressed',String(button.dataset.detailTab===detailTab));});
+   panel.querySelector('.inline-detail-body').innerHTML=body;panel.querySelector('.inline-detail-footer').innerHTML=footer;
+   panel.querySelector('.inline-detail-author').textContent=`by ${m.author||'Unknown author'} · ${displayVersion(m.version)}`;
+  }else panel.innerHTML=`<section class="inline-mod-detail" aria-label="${esc(m.name)} details"><p class="inline-detail-author">by ${esc(m.author||'Unknown author')} · ${esc(displayVersion(m.version))}</p>${tabs}<div class="inline-detail-body">${body}</div><footer class="inline-detail-footer">${footer}</footer></section>`;
+ };
+ resizeDetail(panel,true,update,animate);positionSelectionHighlight(panel.querySelector('.detail-track'),!!existing);
+ if(releaseFocused)$('#release-select')?.focus({preventScroll:true});
 }
+function detailPanel(id){return id?document.getElementById('mod-detail-'+id):null;}
+function resizeDetail(panel,open,update,animate=true){
+ if(!panel)return;
+ const before=panel.getBoundingClientRect().height;panel._detailAnimation?.cancel();panel.style.height=before+'px';
+ update?.();panel.inert=!open;panel.setAttribute('aria-hidden',String(!open));
+ const entry=panel.closest('.mod-entry');entry.classList.toggle('is-expanded',open);entry.querySelector('[data-detail]').setAttribute('aria-expanded',String(open));
+ const content=panel.firstElementChild,style=content?getComputedStyle(content):null;
+ const after=open&&content?content.getBoundingClientRect().height+parseFloat(style.marginTop)+parseFloat(style.marginBottom):0;
+ panel.style.height=after+'px';
+ if(animate&&Math.abs(before-after)>.5&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const motion=panel.animate([{height:before+'px'},{height:after+'px'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});panel._detailAnimation=motion;
+  motion.finished.then(()=>{if(panel._detailAnimation===motion){panel.style.height=open?'auto':'0px';panel._detailAnimation=null;}}).catch(()=>{});
+ }else panel.style.height=open?'auto':'0px';
+}
+
+function collapseDetail(focus=false){
+ if(!expandedMod)return;
+ const panel=detailPanel(expandedMod);if(focus)panel?.closest('.mod-entry').querySelector('[data-detail]').focus({preventScroll:true});
+ expandedMod=null;selected=null;++detailSequence;resizeDetail(panel,false);
+}
+async function toggleDetail(id){if(expandedMod===id){collapseDetail();return;}await revealDetail(id);}
+async function revealDetail(id){
+ const owner=state.active,generation=profileGeneration;
+ if(!detailPanel(id)){
+  query=id;category='All mods';collection='all';onlyCompatible=false;offset=0;await go('discover');
+  if(owner!==state.active||generation!==profileGeneration)return;
+ }
+ const panel=detailPanel(id);if(!panel)return;
+ collapseDetail();expandedMod=id;selected=null;detailTab='Overview';
+ resizeDetail(panel,true,()=>{panel.innerHTML='<div class="inline-detail-loading" role="status">Reading mod details…</div>';});
+ const seq=detailSequence+1;
+ try{await showDetail(id);}catch(error){
+  if(owner===state.active&&expandedMod===id&&detailSequence===seq)resizeDetail(panel,true,()=>{panel.innerHTML=`<div class="inline-detail-loading"><p>${esc(error.message)}</p><button class="button button-outline" data-detail-retry="${esc(id)}">Retry</button></div>`;});
+ }
+}
+function restoreInlineDetail(){if(expandedMod&&!detailPanel(expandedMod)){expandedMod=null;selected=null;++detailSequence;}else if(expandedMod&&selected?.id===expandedMod)renderDetail(false);}
+
 function openGallery(index=0){
  const images=selected?.media?.images||[];if(!images.length)return;
  index=(index+images.length)%images.length;const art=images[index];
@@ -152,13 +200,13 @@ async function addInstall(id,version){
  if(owner!==state.active)return;
  const updated=await api('queue',{profile:owner,expected:queue(),items:[...queue(),{id,type:'install',version:version||mod.version}]});
  if(owner!==state.active)return;B.queue=updated;
- renderChrome();if(page==='discover')renderCatalog();if(modalKind==='detail')renderDetail();toast(mod.name+' queued for review.');
+ renderChrome();if(page==='discover')renderCatalog();else restoreInlineDetail();toast(mod.name+' queued for review.');
 }
 async function addRemoval(id){
  if(!profile().managed)throw Error('Duplicate this view-only installation to change mods independently.');
  if(queue().some(q=>q.type!=='remove'))throw Error('Apply or clear pending installations before queuing removals.');
  const owner=state.active;
- if(!queue().some(q=>q.id===id)){const updated=await api('queue',{profile:owner,expected:queue(),items:[...queue(),{id,type:'remove'}]});if(owner!==state.active)return;B.queue=updated;}renderChrome();showQueue();
+ if(!queue().some(q=>q.id===id)){const updated=await api('queue',{profile:owner,expected:queue(),items:[...queue(),{id,type:'remove'}]});if(owner!==state.active)return;B.queue=updated;}renderChrome();restoreInlineDetail();showQueue();
 }
 function showQueue(){
  if(busy||lastJob&&['failed','cancelled','interrupted'].includes(lastJob.status)){showJob(lastJob||B.recentJobs.find(j=>j.id===B.activeJob));return;}
@@ -274,7 +322,7 @@ async function ask(text){
     if(effect.type==='configuration')await go('configuration');
     if(effect.type==='installed')await go('installed');
     if(effect.type==='diagnose'){lastDiagnosis=effect.result;await go('diagnose');}
-    if(effect.type==='detail')await showDetail(effect.id);
+    if(effect.type==='detail')await revealDetail(effect.id);
     if(effect.type==='queue')showQueue();
    }
   }
@@ -289,7 +337,8 @@ async function dispatch(button){
  if(d.profileOptions){const rect=button.getBoundingClientRect();showProfileMenu(d.profileOptions,rect.right,rect.bottom,button);return;}
  if(d.profileCommand){editProfile(d.profileId,d.profileCommand);return;}
  if(d.category){category=d.category;offset=0;await renderDiscover();return;}
- if(d.detail){detailTab='Overview';await showDetail(d.detail);return;}
+ if(d.detail){await toggleDetail(d.detail);return;}
+ if(d.detailRetry){await revealDetail(d.detailRetry);return;}
  if(d.detailTab){detailTab=d.detailTab;renderDetail();return;}
  if(d.galleryIndex!==undefined){openGallery(Number(d.galleryIndex));return;}
  if(d.install){await addInstall(d.install);return;}
@@ -316,7 +365,7 @@ async function dispatch(button){
   case 'new-profile':showNewProfile();break;
   case 'configure':configureProfile();break;
   case 'add-installation':addInstallation();break;
-  case 'back-detail':renderDetail();break;
+  case 'back-detail':closeDialog();break;
   case 'queue':showQueue();break;
   case 'revise':showQueue();break;
   case 'resolve':watch(await api('plan',{profile:state.active}));break;
@@ -338,7 +387,7 @@ document.addEventListener('click',event=>{const button=event.target.closest('but
 document.addEventListener('input',event=>{
  if(event.target.id==='chat-input')chatDrafts[state.active]=event.target.value;
  if(event.target.id==='mod-search'){query=event.target.value;offset=0;clearTimeout(searchTimer);searchTimer=setTimeout(loadCatalog,180);}
- if(event.target.id==='installed-search'){installedQuery=event.target.value;const items=B.inventory.managed.filter(m=>!m.official&&`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(items);}
+ if(event.target.id==='installed-search'){collapseDetail();installedQuery=event.target.value;const items=B.inventory.managed.filter(m=>!m.official&&`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(items);}
 });
 document.addEventListener('change',event=>{
  if(event.target.id==='ai-provider')updateConnectionProvider();

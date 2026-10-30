@@ -73,3 +73,17 @@ test('completed resolver output can reopen its persisted review',()=>{
  vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];openDialog=(title,subtitle,body,footer)=>{jobFooter=footer};showJob({id:'job',profile:'one',label:'Resolve change plan',status:'succeeded',result:{id:'resolved-plan'},message:'Completed'})`,context);
  assert.match(vm.runInContext('jobFooter',context),/data-review-plan="resolved-plan"/);
 });
+test('collapsing a mod ignores its pending detail response',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';expandedMod='mod';detailPanel=()=>({});resizeDetail=()=>{};api=()=>new Promise(resolve=>{finish=resolve});renderDetail=()=>{rendered=true};rendered=false;pending=showDetail('mod');collapseDetail();finish({id:'mod',version:'1'});`,context);
+ await vm.runInContext('pending',context);
+ assert.equal(vm.runInContext('expandedMod',context),null);assert.equal(vm.runInContext('selected',context),null);assert.equal(vm.runInContext('rendered',context),false);
+});
+test('opening another mod closes the previous one and ignores its late response',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';panels=new Set();detailPanel=id=>({id});resizeDetail=(panel,open)=>{if(open)panels.add(panel.id);else panels.delete(panel.id)};api=path=>new Promise(resolve=>{if(path.includes('first?'))finishFirst=resolve;else finishSecond=resolve});renderDetail=()=>{};first=revealDetail('first');second=revealDetail('second');finishSecond({id:'second',version:'1'});`,context);
+ await vm.runInContext('second',context);
+ vm.runInContext(`finishFirst({id:'first',version:'1'})`,context);await vm.runInContext('first',context);
+ assert.deepEqual(Array.from(vm.runInContext('panels',context)),['second']);assert.equal(vm.runInContext('selected.id',context),'second');
+ await vm.runInContext(`toggleDetail('second')`,context);assert.equal(vm.runInContext('expandedMod',context),null);
+});
