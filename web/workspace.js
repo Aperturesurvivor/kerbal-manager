@@ -183,7 +183,7 @@ function drawerBounds(){
  return {min:Math.min(120,max),max};
 }
 function updateDrawerBounds(){
- const dock=$('#assistant-dock');if(dock.hidden)return;
+ const dock=$('#assistant-dock');if(dock.hidden||page==='chat')return;
  const {max}=drawerBounds();dock.style.setProperty('--drawer-limit',`${max}px`);
  const handle=$('#drawer-resize'),height=Math.round($('#conversation-drawer').getBoundingClientRect().height);
  handle.setAttribute('aria-valuemax',String(max));handle.setAttribute('aria-valuenow',String(Math.min(height,max)));
@@ -215,20 +215,25 @@ function startDrawerResize(event){
 function chatMessage(message,extra=''){
  return `<article class="chat-message from-${message.role} ${extra}"><div>${message.html||esc(message.text).replace(/\n/g,'<br>')}</div></article>`;
 }
+function chatWelcome(){
+ if(!profile())return '<div class="chat-start"><h1>Create a profile to get started</h1><button class="button button-primary" data-action="new-profile">New profile</button></div>';
+ return `<div class="chat-start"><h1>Ask about this profile</h1><p>Find mods, inspect your setup, or plan changes.</p><div class="chat-prompts">${['Find visual mods','Check this setup','Explain my installed mods'].map(text=>`<button class="button button-outline" data-prompt="${esc(text)}">${text}</button>`).join('')}</div></div>`;
+}
 function renderChat(){
  const dock=$('#assistant-dock'),log=$('#chat-messages');
+ dock.hidden=page!=='chat';if(dock.hidden)return;
  const thinking=state.chatEnabled&&thinkingInProfile(),card=changeCardMarkup(),hasContent=!!messages.length||!!card;
  $('#chat-form').setAttribute('aria-busy',String(chatPending));
  $('.composer-content').hidden=!state.chatEnabled;$('.chat-note').hidden=!state.chatEnabled;
- const mode=hasContent?(chatModes[state.active]||'collapsed'):'collapsed',open=mode!=='collapsed';
+ const mode='expanded',open=true;
  dock.hidden=!state.chatEnabled&&(!card||!open);
  $('.drawer-header>span').textContent=state.chatEnabled?'Conversation':'Changes';
  dock.dataset.mode=mode;dock.toggleAttribute('data-has-card',!!card);
  dock.toggleAttribute('data-resized',chatSizes[state.active]!==undefined);
  if(chatSizes[state.active]!==undefined)dock.style.setProperty('--drawer-height',`${chatSizes[state.active]}px`);else dock.style.removeProperty('--drawer-height');
- $('#drawer-resize').hidden=!hasContent;
+ $('#drawer-resize').hidden=true;
  const drawer=$('#conversation-drawer');drawer.inert=!open;drawer.setAttribute('aria-hidden',String(!open));
- $('#reopen-conversation').hidden=!hasContent||open;
+ $('#reopen-conversation').hidden=true;
  $('#reopen-conversation').setAttribute('aria-expanded',String(open));
  const expand=$('#expand-conversation'),expanded=mode==='expanded';
  expand.setAttribute('aria-label',expanded?'Show latest exchange':'Expand conversation');
@@ -242,7 +247,7 @@ function renderChat(){
  if(!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode||renderedChatThinking!==thinking||renderedChangeCard!==card||renderedChatEnabled!==state.chatEnabled){
   const active=document.activeElement,inCard=!!active?.closest('.change-card'),focusAttributes=inCard?['data-action','data-cancel','data-unqueue','data-apply','data-review-plan','aria-label'].map(key=>[key,active.getAttribute(key)]):null;
   const follow=chatFollowLatest||!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode||renderedChatThinking!==thinking||!renderedChangeCard,scroll=log.scrollTop;
-  log.innerHTML=(state.chatEnabled?messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'')).join(''):'')+card+(thinking?'<div class="assistant-thinking" role="status" aria-live="polite"><span>Thinking<span class="sr-only">…</span></span><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>':'');
+  log.innerHTML=(!hasContent?chatWelcome():'')+(state.chatEnabled?messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'')).join(''):'')+card+(thinking?'<div class="assistant-thinking" role="status" aria-live="polite"><span>Thinking<span class="sr-only">…</span></span><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>':'');
   if(follow){chatFollowLatest=true;log.scrollTop=log.scrollHeight;}else log.scrollTop=scroll;
   if(inCard){const target=active.id==='change-card-title'?null:[...log.querySelectorAll('.change-card button')].find(button=>focusAttributes.every(([key,value])=>button.getAttribute(key)===value));(target||log.querySelector('#change-card-title'))?.focus({preventScroll:true});}
  }
@@ -273,9 +278,6 @@ document.addEventListener('keydown',e=>{
  }
  if(row&&(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))){const rect=row.getBoundingClientRect();e.preventDefault();showProfileMenu(row.dataset.profile,rect.right,rect.bottom,row);return;}
  if(e.key==='Escape'){
-  if($('#overlay').hidden&&e.target.closest('#assistant-dock')&&chatModes[state.active]!=='collapsed'){
-   e.preventDefault();chatModes[state.active]=chatModes[state.active]==='expanded'?'latest':'collapsed';renderChat();$('#chat-input').focus({preventScroll:true});return;
-  }
   if($('#overlay').hidden&&expandedMod){e.preventDefault();collapseDetail(true);return;}
   closeDialog();closeSidebar();return;
  }

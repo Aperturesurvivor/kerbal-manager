@@ -1,8 +1,8 @@
 'use strict';
-// Real manager state stays on the server. Only appearance and assistant visibility are local.
+// Real manager state stays on the server. Appearance is local; conversations are per-profile session state.
 let preferences={};try{preferences=JSON.parse(localStorage.getItem('kerbal-manager-ui-v2'))||{};}catch{}
-let state={theme:preferences.theme||'dark',chatEnabled:preferences.chatEnabled!==false,profiles:[],active:null};
-let B=null,csrf='',page='installed',category='All mods',collection='popular',query='',installedQuery='',offset=0,onlyCompatible=true,catalog=null;
+let state={theme:preferences.theme||'dark',chatEnabled:true,profiles:[],active:null};
+let B=null,csrf='',page='chat',modsView='installed',category='All mods',collection='popular',query='',installedQuery='',offset=0,onlyCompatible=true,catalog=null;
 let messages=[],busy=false,focusReturn=null,toastTimer,searchTimer,searchSequence=0,detailSequence=0,selected=null,detailTab='Overview',modalKind='',lastDiagnosis=null,lastJob=null,pollTimer=null,chatPending=false;
 const profileViews={},chatThreads={},chatDrafts={},changeCards={};
 let profileGeneration=0,statusTimer=null,statusRefreshing=false,expandedMod=null,chatPendingProfile=null;
@@ -11,7 +11,7 @@ const profile=()=>state.profiles.find(p=>p.id===state.active);
 const queue=()=>B?.queue||[];
 const displayVersion=value=>String(value??'').replace(/^\d+:/,'').replace(/^v/i,'');
 const bytes=n=>!n?'0 B':n>=1024**3?(n/1024**3).toFixed(1)+' GiB':n>=1024**2?(n/1024**2).toFixed(1)+' MiB':(n/1024).toFixed(0)+' KiB';
-function save(){localStorage.setItem('kerbal-manager-ui-v2',JSON.stringify({theme:state.theme,chatEnabled:state.chatEnabled}));}
+function save(){localStorage.setItem('kerbal-manager-ui-v2',JSON.stringify({theme:state.theme}));}
 async function api(path,data){
  const response=await fetch('./api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Kerbal-CSRF':csrf},body:JSON.stringify(data)});
  let value;try{value=await response.json();}catch{throw Error('The manager is not responding. Check the serving Mac.');}
@@ -40,9 +40,11 @@ async function boot(render=true){
 async function persistProfileOrder(){
  try{await api('profile-order',{order:state.profiles.map(p=>p.id)});}catch(error){await boot(false);throw error;}
 }
+function navigationPage(){return page==='installed'||page==='discover'?'mods':page==='diagnose'?'configuration':page;}
+function navigationMarkup(){return [['chat','Chat'],['mods','Mods'],['configuration','Config']].map(([id,label])=>`<button class="workspace-tab ${navigationPage()===id?'active':''}" data-page="${id}" ${navigationPage()===id?'aria-current="page"':''}>${label}</button>`).join('');}
 function renderChrome(){
- renderProfileList();
- $('#navigation').innerHTML=[['installed','Installed'],['discover','Browse'],['configuration','Configuration']].map(([id,label])=>`<button class="workspace-tab ${page===id||(id==='configuration'&&page==='diagnose')?'active':''}" data-page="${id}" ${page===id||(id==='configuration'&&page==='diagnose')?'aria-current="page"':''}>${label}</button>`).join('');
+ renderProfileList();$('#app').dataset.view=navigationPage();
+ $('#navigation').innerHTML=navigationMarkup();
  const attention=lastJob&&['failed','interrupted','cancelled'].includes(lastJob.status);
  $('#queue-status').hidden=!busy&&!queue().length&&!attention;
  $('#queue-status').textContent=busy?'View operation':attention?'Operation result':`Review ${queue().length} change${queue().length===1?'':'s'}`;
@@ -57,18 +59,19 @@ function closeSidebar(){$('#app').classList.remove('sidebar-open');$('#sidebar-t
 async function switchProfile(id){
  if(busy)throw Error('Wait for the operation to finish before switching profiles.');
  finishDrawerResize(false);const generation=++profileGeneration;++detailSequence;
- if(state.active)profileViews[state.active]={page,category,collection,query,installedQuery,offset,onlyCompatible,scroll:$('#main').scrollTop};
+ if(state.active)profileViews[state.active]={page,modsView,category,collection,query,installedQuery,offset,onlyCompatible,scroll:$('#main').scrollTop};
  const data=await api('active',{profile:id});if(generation!==profileGeneration)return;
  syncState(data);selected=null;expandedMod=null;lastDiagnosis=null;lastJob=null;
- const view=profileViews[id]||{page:'installed',category:'All mods',collection:'popular',query:'',installedQuery:'',offset:0,onlyCompatible:true,scroll:0};
- ({page,category,collection,query,installedQuery,offset,onlyCompatible}=view);
+ const view=profileViews[id]||{page:'chat',modsView:'installed',category:'All mods',collection:'popular',query:'',installedQuery:'',offset:0,onlyCompatible:true,scroll:0};
+ ({page,modsView,category,collection,query,installedQuery,offset,onlyCompatible}=view);
  closeDialog();renderChrome();await renderPage();$('#main').scrollTop=view.scroll;closeSidebar();
 }
-async function go(next){++detailSequence;page=next;selected=null;expandedMod=null;closeSidebar();renderChrome();await renderPage();$('#main').scrollTop=0;}
+async function go(next){++detailSequence;page=next==='mods'?modsView:next;if(page==='installed'||page==='discover')modsView=page;selected=null;expandedMod=null;closeSidebar();renderChrome();await renderPage();$('#main').scrollTop=0;}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${actions?`<div class="heading-actions">${actions}</div>`:''}</div>`;}
 function setupNotice(){return `<section class="setup-empty"><h2>Choose a game installation</h2><p>You can finish setting up this profile in Configuration.</p><button class="button button-primary" data-page="configuration">Configure profile</button></section>`;}
 function unavailable(){const p=profile();$('#page-content').innerHTML=heading('Installation unavailable','The saved folder could not be read.')+`<section class="configuration-row"><div><h2>${esc(p.name)}</h2><p class="break-path">${esc(p.path)}</p><p>Your profile and pending changes are retained.</p></div><button class="button button-outline" data-page="configuration">Open Configuration</button></section>`;}
 async function renderPage(){
+ if(page==='chat'){$('#page-content').innerHTML='';renderChat();return;}
  if(!profile()){$('#page-content').innerHTML=heading('Create a profile','Choose a game installation whenever you’re ready.')+`<button class="button button-primary" data-action="new-profile">${icon('plus')}New profile</button>`;return;}
  if(!profile().available&&!profile().draft&&page!=='configuration'){unavailable();return;}
  if(page==='installed')renderInstalled();
@@ -78,11 +81,12 @@ async function renderPage(){
  renderChat();
 }
 function renderInstalled(){
- if(profile().draft){$('#page-content').innerHTML=heading('Installed mods','This profile is ready to set up.')+setupNotice();return;}
+ if(profile().draft){$('#page-content').innerHTML=heading('Mods','This profile is ready to set up.')+modsPicker()+setupNotice();return;}
  const managed=B.inventory.managed.filter(m=>!m.official).filter(m=>`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));
- $('#page-content').innerHTML=heading('Installed mods',`${profile().modCount} managed mod${profile().modCount===1?'':'s'} in this profile`)+(!profile().managed?'<p class="info-note">This installation is view-only. Duplicate it to make changes independently.</p>':'')+(profile().modCount?`<label class="search-wrap">${icon('search')}<input id="installed-search" type="search" aria-label="Search installed mods" value="${esc(installedQuery)}" placeholder="Find an installed mod"></label>`:'')+`<div id="installed-rows">${installedRows(managed)}</div>`+(B.inventory.unmanaged.length?`<details class="unmanaged-list"><summary>${B.inventory.unmanaged.length} unmanaged entries · preserved</summary>${B.inventory.unmanaged.map(m=>`<div class="dependency"><strong>${esc(m.name)}</strong><span>${esc(m.path)}</span></div>`).join('')}<p class="info-note">These files are outside CKAN management. The manager preserves them.</p></details>`:'');
- restoreInlineDetail();
+ $('#page-content').innerHTML=heading('Mods',`${profile().modCount} managed mod${profile().modCount===1?'':'s'} in this profile`)+modsPicker()+(!profile().managed?'<p class="info-note">This installation is view-only. Duplicate it to make changes independently.</p>':'')+(profile().modCount?`<label class="search-wrap">${icon('search')}<input id="installed-search" type="search" aria-label="Search installed mods" value="${esc(installedQuery)}" placeholder="Find an installed mod"></label>`:'')+`<div id="installed-rows">${installedRows(managed)}</div>`+(B.inventory.unmanaged.length?`<details class="unmanaged-list"><summary>${B.inventory.unmanaged.length} unmanaged entries · preserved</summary>${B.inventory.unmanaged.map(m=>`<div class="dependency"><strong>${esc(m.name)}</strong><span>${esc(m.path)}</span></div>`).join('')}<p class="info-note">These files are outside CKAN management. The manager preserves them.</p></details>`:'');
+ restoreInlineDetail();positionSelections();
 }
+function modsPicker(){return `<div class="mods-picker selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><nav aria-label="Mod views">${[['installed','Installed'],['discover','Browse']].map(([id,label])=>`<button class="mods-view ${page===id?'active':''}" data-page="${id}" aria-pressed="${page===id}">${label}</button>`).join('')}</nav></div>`;}
 function modEntry(m,row){
  return `<div class="mod-entry" data-mod-id="${esc(m.id)}">${row}<div class="mod-expansion" id="mod-detail-${esc(m.id)}" aria-hidden="true" inert></div></div>`;
 }
@@ -90,7 +94,7 @@ function detailAttributes(id){return `data-detail="${esc(id)}" aria-expanded="fa
 function detailChevron(){return icon('chevronDown').replace('<svg','<svg class="mod-chevron" aria-hidden="true"');}
 function installedRows(items){return items.length?`<div class="data-list">${items.map(m=>modEntry(m,`<div class="data-row"><button class="row-name" ${detailAttributes(m.id)}><span class="row-icon">${icon('box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.author)}</small></span>${detailChevron()}</button><span class="row-version">${esc(displayVersion(m.installedVersion||m.version))}</span><button class="icon-button" data-remove="${esc(m.id)}" aria-label="Queue removal of ${esc(m.name)}" ${!profile().managed||busy?'disabled':''}>${icon('trash')}</button></div>`)).join('')}</div>`:`<div class="setup-empty"><p>${installedQuery?'No matching installed mods.':'No CKAN-managed mods installed yet.'}</p><button class="button button-outline" data-page="discover">Browse mods</button></div>`;}
 async function renderDiscover(){
- $('#page-content').innerHTML=heading('Browse mods',profile().draft?'Choose a game installation to check compatibility.':'Find your next addition.')+`<label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"><kbd>⌘ K</kbd></label><div class="filter-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div></div><div class="catalog-options"><select id="catalog-collection" aria-label="Catalog collection"><option value="popular" ${collection==='popular'?'selected':''}>Popular 100</option><option value="all" ${collection==='all'?'selected':''}>All mods</option></select><label><input id="compatible-only" type="checkbox" ${onlyCompatible&&!profile().draft?'checked':''} ${profile().draft?'disabled':''}>${profile().draft?'Choose a game version for compatibility':'Compatible with KSP '+esc(profile().version)}</label></div><div id="catalog"><p class="info-note">Reading catalog…</p></div>`;
+ $('#page-content').innerHTML=heading('Mods',profile().draft?'Choose a game installation to check compatibility.':'Find your next addition.')+modsPicker()+`<label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"><kbd>⌘ K</kbd></label><div class="filter-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div></div><div class="catalog-options"><select id="catalog-collection" aria-label="Catalog collection"><option value="popular" ${collection==='popular'?'selected':''}>Popular 100</option><option value="all" ${collection==='all'?'selected':''}>All mods</option></select><label><input id="compatible-only" type="checkbox" ${onlyCompatible&&!profile().draft?'checked':''} ${profile().draft?'disabled':''}>${profile().draft?'Choose a game version for compatibility':'Compatible with KSP '+esc(profile().version)}</label></div><div id="catalog"><p class="info-note">Reading catalog…</p></div>`;
  positionSelections();await loadCatalog();
 }
 async function loadCatalog(){
@@ -111,7 +115,7 @@ function renderCatalog(){
 }
 function renderConfiguration(){
  const p=profile();
- $('#page-content').innerHTML=heading('Configuration','Manage this setup.')+`<section class="configuration-row"><div><h2>Game version</h2><p>${p.draft?'Choose an owned game installation when you’re ready.':`KSP ${esc(p.version)} · ${p.managed?'Independent profile':'View-only installation'}`}</p>${p.path?`<p class="break-path">${esc(p.path)}</p>`:''}</div><button class="button button-outline" data-action="configure" ${busy?'disabled':''}>${p.draft?'Choose installation':'Try another version'}</button></section><section class="configuration-row"><div><h2>Installations</h2><p>Add an installed KSP version from this Mac.</p></div><button class="button button-outline" data-action="add-installation">Add installation</button></section>${!p.draft?`<section class="configuration-row"><div><h2>Diagnostics</h2><p>Inspect files, dependencies, and startup evidence.</p></div><button class="button button-outline" data-action="scan" ${!p.available?'disabled':''}>Run diagnostics</button></section><section class="configuration-row"><div><h2>Recovery points</h2><p>Restore mods and configuration. Saves stay in place.</p></div><button class="button button-outline" data-action="history" ${!p.available||!p.managed?'disabled':''}>View recovery points</button></section><section class="configuration-row"><div><h2>Catalog</h2><p>${B.catalog.available?`${B.catalog.total.toLocaleString()} cached packages`:'No cached catalog'}${!p.managed?' · Requires a managed profile to refresh':''}</p></div><button class="button button-outline" data-action="refresh" ${busy||!p.available||!p.managed?'disabled':''}>Refresh catalog</button></section>`:''}${recentOperations().length?`<section class="configuration-row"><div><h2>Recent operations</h2><p>Review completed, failed, or interrupted work.</p></div><button class="button button-outline" data-action="activity">View results</button></section>`:''}${p.needsRecovery?'<p class="info-note">This profile needs recovery before further changes or Play. Close its game and restore a recovery point.</p>':''}`;
+ $('#page-content').innerHTML=heading('Configuration','Manage this setup.')+`<section class="configuration-row"><div><h2>Game version</h2><p>${p.draft?'Choose an owned game installation when you’re ready.':`KSP ${esc(p.version)} · ${p.managed?'Independent profile':'View-only installation'}`}</p>${p.path?`<p class="break-path">${esc(p.path)}</p>`:''}</div><button class="button button-outline" data-action="configure" ${busy?'disabled':''}>${p.draft?'Choose installation':'Try another version'}</button></section><section class="configuration-row"><div><h2>AI connection</h2><p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an API key to use Chat.'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></section><section class="configuration-row"><div><h2>Installations</h2><p>Add an installed KSP version from this Mac.</p></div><button class="button button-outline" data-action="add-installation">Add installation</button></section>${!p.draft?`<section class="configuration-row"><div><h2>Diagnostics</h2><p>Inspect files, dependencies, and startup evidence.</p></div><button class="button button-outline" data-action="scan" ${!p.available?'disabled':''}>Run diagnostics</button></section><section class="configuration-row"><div><h2>Recovery points</h2><p>Restore mods and configuration. Saves stay in place.</p></div><button class="button button-outline" data-action="history" ${!p.available||!p.managed?'disabled':''}>View recovery points</button></section><section class="configuration-row"><div><h2>Catalog</h2><p>${B.catalog.available?`${B.catalog.total.toLocaleString()} cached packages`:'No cached catalog'}${!p.managed?' · Requires a managed profile to refresh':''}</p></div><button class="button button-outline" data-action="refresh" ${busy||!p.available||!p.managed?'disabled':''}>Refresh catalog</button></section>`:''}${recentOperations().length?`<section class="configuration-row"><div><h2>Recent operations</h2><p>Review completed, failed, or interrupted work.</p></div><button class="button button-outline" data-action="activity">View results</button></section>`:''}${p.needsRecovery?'<p class="info-note">This profile needs recovery before further changes or Play. Close its game and restore a recovery point.</p>':''}`;
 }
 function openDialog(title,subtitle,body,footer='',kind='generic'){
  if($('#overlay').hidden)focusReturn=document.activeElement;modalKind=kind;
@@ -213,7 +217,7 @@ function changeCard(title,subtitle,body,footer){
 }
 function openChangeCard(card,owner=state.active){
  changeCards[owner]=card;if(owner!==state.active)return;
- closeDialog();chatModes[owner]='expanded';if(chatSizes[owner]!==undefined)chatSizes[owner]=Math.max(320,chatSizes[owner]);
+ closeDialog();page='chat';selected=null;expandedMod=null;++detailSequence;closeSidebar();renderChrome();chatModes[owner]='expanded';if(chatSizes[owner]!==undefined)chatSizes[owner]=Math.max(320,chatSizes[owner]);
  renderChat();document.getElementById('change-card-title')?.focus({preventScroll:true});
 }
 function showQueue(){
@@ -311,7 +315,7 @@ function showActivity(){
  openDialog('Recent operations',profile()?.name||'Your workspace',jobs.length?jobs.map(job=>`<div class="history-item"><div><strong>${esc(job.label)}</strong><small>${esc(job.status)} · ${new Date(job.ended||job.created).toLocaleString()}</small></div><button class="button button-outline" data-job="${esc(job.id)}">View result</button></div>`).join(''):'<p class="info-note">No operations for this profile yet.</p>',`<button class="button button-outline" data-action="close">Close</button>`);
 }
 function settings(){
- openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>Chat<p>Show the assistant on every page</p></div><button class="chat-setting-switch" role="switch" aria-label="Show Chat" aria-checked="${state.chatEnabled}" data-action="toggle-chat"><span></span></button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
+ openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
 }
 function connectionSettings(saved=false){
  const a=B.assistant||{},provider=a.configured?(a.providerId||'openai'):'openrouter',model=a.configured?a.model:'openai/gpt-6-luna';
@@ -359,8 +363,9 @@ async function ask(text){
 }
 async function dispatch(button){
  const d=button.dataset;
- if(button.matches('a.brand')){await go('installed');return;}
+ if(button.matches('a.brand')){await go('chat');return;}
  if(d.page){await go(d.page);return;}
+ if(d.prompt){await ask(d.prompt);return;}
  if(d.profile){await switchProfile(d.profile);return;}
  if(d.profileOptions){const rect=button.getBoundingClientRect();showProfileMenu(d.profileOptions,rect.right,rect.bottom,button);return;}
  if(d.profileCommand){editProfile(d.profileId,d.profileCommand);return;}
@@ -386,7 +391,6 @@ async function dispatch(button){
   case 'hide-changes':delete changeCards[state.active];renderChat();break;
   case 'sidebar':{const open=$('#app').classList.toggle('sidebar-open');$('#sidebar-toggle').setAttribute('aria-expanded',String(open));$('#sidebar-scrim').hidden=!open;break;}
   case 'theme':state.theme=state.theme==='dark'?'light':'dark';save();paintTheme();if(modalKind==='settings')settings();break;
-  case 'toggle-chat':state.chatEnabled=!state.chatEnabled;save();renderChat();settings();$('#overlay [data-action="toggle-chat"]').focus();break;
   case 'settings':settings();break;
   case 'ai-connection':connectionSettings();break;
   case 'remove-ai-key':B.assistant=await api('assistant/configuration',{remove:true});renderChat();connectionSettings();toast('Saved key removed.');break;
@@ -412,6 +416,7 @@ async function dispatch(button){
   case 'reconnect':await boot();break;
  }
 }
+function showConnectionError(error){$('#app').dataset.view='connection-error';$('#assistant-dock').hidden=true;document.querySelector('[data-action="launch"]').disabled=true;$('#page-content').innerHTML=heading('Manager unavailable',error.message)+`<button class="button button-outline" data-action="reconnect">Reconnect</button>`;}
 document.addEventListener('click',event=>{const button=event.target.closest('button,a.brand');if(button&&!button.disabled)dispatch(button).catch(handleError);});
 document.addEventListener('input',event=>{
  if(event.target.id==='chat-input')chatDrafts[state.active]=event.target.value;
@@ -444,4 +449,5 @@ document.addEventListener('submit',async event=>{
 window.addEventListener('kerbal-installation-selected',async event=>{try{await api('register',{path:event.detail});await boot(false);await go('configuration');}catch(error){handleError(error);}});
 window.addEventListener('focus',()=>refreshStatus());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshStatus();});
-hydrate();paintTheme();boot().catch(error=>{$('#page-content').innerHTML=heading('Manager unavailable',error.message)+`<button class="button button-outline" data-action="reconnect">Reconnect</button>`;});
+
+hydrate();paintTheme();boot().catch(showConnectionError);

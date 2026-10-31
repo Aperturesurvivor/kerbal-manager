@@ -2,11 +2,12 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
-function renderer(){
- const main={innerHTML:''};
- const context=vm.createContext({chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:()=>null},document:{querySelector:()=>main,getElementById:()=>null},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{}});
+function renderer(preferences=null){
+ const main={innerHTML:'',dataset:{}};
+ const context=vm.createContext({chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:()=>JSON.stringify(preferences)},document:{querySelector:()=>main,getElementById:()=>null},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{}});
  const source=readFileSync(new URL('../web/app.js',`file://${__filename}`),'utf8');
  vm.runInContext(source.split("document.addEventListener('click'")[0],context);
+ vm.runInContext('renderChrome=()=>{};closeSidebar=()=>{};',context);
  return {context,main};
 }
 test('unavailable setup offers Configuration without losing the selected record',async()=>{
@@ -19,7 +20,7 @@ test('unavailable setup offers Configuration without losing the selected record'
 });
 test('a newly named profile can exist without a game version',async()=>{
  const {context,main}=renderer();
- vm.runInContext(`state.profiles=[{id:'draft',name:'Later',draft:true,available:false}];state.active='draft';`,context);
+ vm.runInContext(`state.profiles=[{id:'draft',name:'Later',draft:true,available:false}];state.active='draft';page='installed';`,context);
  await vm.runInContext(`renderPage()`,context);
  assert.match(main.innerHTML,/Choose a game installation/);assert.match(main.innerHTML,/Configure profile/);
 });
@@ -111,4 +112,33 @@ test('used and expired plan cards cannot enable Apply',()=>{
   vm.runInContext(`showPlan({...basePlan,${flag}:true})`,context);
   assert.match(vm.runInContext('changeCardMarkup()',context),/data-apply="review" disabled/);
  }
+});
+
+test('Chat is the default page and the top picker contains only Chat, Mods, Config',()=>{
+ const {context}=renderer();assert.equal(vm.runInContext('page',context),'chat');
+ const html=vm.runInContext('navigationMarkup()',context);
+ assert.deepEqual([...html.matchAll(/data-page="(.*?)"/g)].map(m=>m[1]),['chat','mods','configuration']);
+ for(const view of ['installed','discover']){vm.runInContext(`page='${view}'`,context);assert.equal(vm.runInContext('navigationPage()',context),'mods');}
+});
+test('an unavailable installation can still use its Chat page',async()=>{
+ const {context}=renderer();vm.runInContext(`state.active='missing';state.profiles=[{id:'missing',name:'Missing',available:false}];renderChat=()=>{chatRendered=true};unavailable=()=>{throw Error('Chat was replaced with unavailable screen')}`,context);
+ await vm.runInContext('renderPage()',context);assert.equal(vm.runInContext('chatRendered',context),true);
+});
+test('opening manual review moves to Chat without changing the selected profile',()=>{
+ const {context}=renderer();vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];B={queue:[]};page='installed';showQueue()`,context);
+ assert.equal(vm.runInContext('page',context),'chat');assert.equal(vm.runInContext('state.active',context),'one');
+});
+
+test('an old hidden-chat preference cannot hide the new primary Chat page',()=>{
+ const {context}=renderer({chatEnabled:false});assert.equal(vm.runInContext('state.chatEnabled',context),true);assert.equal(vm.runInContext('page',context),'chat');
+});
+test('Mods returns to its last Installed or Browse view',async()=>{
+ const {context}=renderer();vm.runInContext(`renderPage=async()=>{};modsView='discover'`,context);
+ await vm.runInContext(`go('mods')`,context);assert.equal(vm.runInContext('page',context),'discover');
+ await vm.runInContext(`(async()=>{await go('installed');await go('chat');await go('mods')})()`,context);assert.equal(vm.runInContext('page',context),'installed');
+});
+
+test('a failed initial connection shows recovery instead of a hidden Chat page',()=>{
+ const {context,main}=renderer();vm.runInContext(`showConnectionError(Error('Fixture unavailable'))`,context);
+ assert.equal(main.dataset.view,'connection-error');assert.match(main.innerHTML,/Manager unavailable/);assert.match(main.innerHTML,/Reconnect/);
 });

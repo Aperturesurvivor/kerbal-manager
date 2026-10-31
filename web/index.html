@@ -6,9 +6,9 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./workspace.js" defer></script><script src="./app.js" defer></script>
 </head>
 <body>
-<div class="app" id="app">
+<div class="app" id="app" data-view="chat">
  <aside class="sidebar" id="profile-sidebar" aria-label="Setup profiles">
-  <a class="brand" href="#installed" aria-label="Kerbal home"><img class="brand-icon" src="./icon.svg" alt="" width="34" height="34"><span>Kerbal</span></a>
+  <a class="brand" href="#chat" aria-label="Kerbal home"><img class="brand-icon" src="./icon.svg" alt="" width="34" height="34"><span>Kerbal</span></a>
   <button class="new-setup" data-action="new-profile"><span data-icon="plus"></span>New profile</button>
   <div class="profile-list-label">Profiles</div>
   <p class="sr-only" id="profile-help">Press and drag a profile to reorder. Use Alt and the up or down arrow to move a focused profile. Right click or press Shift F10 for profile options.</p>
@@ -30,7 +30,7 @@
   <main id="main" tabindex="-1">
    <div id="page-content"><div class="empty-state"><p>Connecting to the manager…</p></div></div>
   </main>
-   <section id="assistant-dock" class="assistant-dock" aria-label="Profile assistant" hidden>
+   <section id="assistant-dock" class="assistant-dock" role="main" aria-label="Profile chat" hidden>
     <div class="assistant-panel">
     <div id="drawer-resize" class="drawer-resize" role="separator" tabindex="0" aria-label="Resize conversation" aria-orientation="horizontal" aria-controls="conversation-drawer" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" title="Drag to resize · Arrow keys to adjust"></div>
     <div id="conversation-drawer" class="conversation-drawer" inert aria-hidden="true">
