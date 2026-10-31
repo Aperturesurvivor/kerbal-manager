@@ -86,7 +86,7 @@ def make_server(engine, port=8908, identity=None):
                 if not self.identity_allowed():
                     return self.json({"error": "Access is restricted to this Mac and its owner's Tailscale identity."}, 403)
                 query = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
-                if route == "/api/health": return self.json({"name": "Kerbal Manager", "version": "0.1.0", "pid": os.getpid()})
+                if route == "/api/health": return self.json({"name": "Vector", "version": "0.1.0", "pid": os.getpid()})
                 if route == "/api/bootstrap": return self.json({**(engine.bootstrap(query["profile"]) if query.get("profile") else engine.bootstrap()), "csrf": token, "assistant": assistant.status() if assistant else {"configured": False}})
                 if route == "/api/catalog":
                     p = engine.profile_record(query.get("profile"))
@@ -161,13 +161,13 @@ def make_server(engine, port=8908, identity=None):
 
 def main():
     os.umask(0o077)
-    parser = argparse.ArgumentParser(description="Kerbal Manager local server")
+    parser = argparse.ArgumentParser(description="Vector local server")
     parser.add_argument("--port", type=int, default=8908)
     parser.add_argument("--home")
     args = parser.parse_args()
     engine = Engine(home=args.home)
     server = make_server(engine, args.port)
-    print(f"Kerbal Manager: http://127.0.0.1:{args.port}/", flush=True)
+    print(f"Vector: http://127.0.0.1:{args.port}/", flush=True)
     try: server.serve_forever()
     except KeyboardInterrupt: pass
     finally: server.server_close()

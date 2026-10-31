@@ -38,7 +38,7 @@ class MCP:
         try:
             with urlopen('http://127.0.0.1:8908/api/' + route, timeout=30) as response: return json.load(response)
         except (HTTPError, URLError, TimeoutError) as error:
-            raise ValueError('The local manager is unavailable or rejected the request. Open Kerbal Manager first.') from error
+            raise ValueError('The local manager is unavailable or rejected the request. Open Vector first.') from error
 
     def call(self, name, args):
         definition = next((t for t in TOOLS if t['name'] == name), None)

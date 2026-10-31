@@ -1,6 +1,8 @@
-# Kerbal Manager
+# Vector
 
-A local KSP 1 mod manager with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and Chat / Mods / Config workspace share the real manager engine. Optional OpenRouter or OpenAI chat uses that same catalog and request queue; applying changes remains explicit.
+A local KSP 1 workspace with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and Chat / Mods / Config workspace share the real manager engine. Optional OpenRouter or OpenAI chat uses that same catalog and request queue; applying changes remains explicit.
+
+Vector is intended to grow into a modern KSP superapp. Josiah chose the name for its flight meaning and connection to the KSP Vector engine. The sidebar uses a compact text-only wordmark.
 
 This is a working macOS alpha, not a public release. It uses the installed official CKAN client as its package engine. It does not bundle KSP, CKAN, a model, or credentials.
 
@@ -12,7 +14,7 @@ Requirements: macOS 14 or newer on Apple Silicon, Python 3.10+, Xcode Command Li
 ./script/build_and_run.sh
 ```
 
-This builds and opens `dist/Kerbal Manager.app`. The app starts the local server if needed. The build records the current Python executable; Python must remain installed at that path. For development without the native window:
+This builds and opens `dist/Vector.app`. The app starts the local server if needed. The build records the current Python executable; Python must remain installed at that path. For development without the native window:
 
 ```sh
 python3 -m kerbal --port 8908
@@ -110,10 +112,12 @@ The new shell is tested against actual catalog/inventory and an existing TweakSc
 
 The backend retains its 54-test baseline; all 21 UI regression tests pass. Coverage adds profile lifecycle/version-drift checks, stale queue-update rejection, cross-profile async responses, release-selection races, persisted review/results, game-exit refresh and assistant tool/privacy bounds. Desktop and 390×844 layouts were checked in light/dark modes with no horizontal overflow and no browser warnings/errors. Physical touch, phone keyboard behavior, live provider calls and gameplay remain unverified.
 
-The Chat / Mods / Config workspace is installed in `~/Applications/Kerbal Manager.app` and served by the existing private [Kerbal Manager](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal/) route through loopback port 8908. Native build 4 uses one theme-matched 60-point header around the tab picker and Play button, with blank header space available for window dragging. Installation, launch, signature verification, tab clicks and both themes were checked; existing profile records and saved AI configuration were preserved.
+The Chat / Mods / Config workspace is installed in `~/Applications/Vector.app` and served by the existing private [Vector](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal/) route through loopback port 8908. Native build 5 uses one theme-matched 60-point header around the tab picker and Play button, with blank header space available for window dragging. Installation, launch, signature verification, tab clicks and both themes were checked; existing profile records and saved AI configuration were preserved.
 
-The separate integrated private beta is [Kerbal Manager beta](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-next/), through loopback port 8912. Use the same owner’s Tailscale account; the serving Mac and relevant manager process must remain running. HTTPS assets and authenticated bootstrap were verified on this Mac, not on a physical remote device. The static `/kerbal-prototype/` remains a separate sample-data preview.
+The separate integrated private beta is [Vector beta](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-next/), through loopback port 8912. Use the same owner’s Tailscale account; the serving Mac and relevant manager process must remain running. HTTPS assets and authenticated bootstrap were verified on this Mac, not on a physical remote device. The static `/kerbal-prototype/` remains a separate sample-data preview.
 
 ## Open-source preparation
 
-This source is kept in a standalone local Git repository. Final project name, license choice, public repository, and distribution signing remain decisions for the owner. No license grant or public publication is implied yet. See `THIRD_PARTY.md` for upstream attribution.
+The source is kept in the private `kerbal-manager` repository. License choice, public repository, and distribution signing remain decisions for the owner. No license grant or public publication is implied yet. See `THIRD_PARTY.md` for upstream attribution.
+
+The Vector rename preserves the existing application bundle identifier, Python module, private routes and `KerbalManager` data directory so profiles, history and saved credentials continue to use the same state.

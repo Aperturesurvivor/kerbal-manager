@@ -113,7 +113,7 @@ class CKAN:
                             process.stdin.write(b"N\n"); process.stdin.flush()
                             rejected = True
                         # Avoid answering the same prompt again on a partial chunk.
-                        output += "\n[Kerbal Manager: confirmation handled]\n"
+                        output += "\n[Vector: confirmation handled]\n"
                     if time.monotonic() - last_report > .35:
                         report(clean[-18000:])
                         last_report = time.monotonic()

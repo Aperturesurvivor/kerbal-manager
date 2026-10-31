@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         webView.uiDelegate = self
         webView.setValue(false, forKey: "drawsBackground")
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 940), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-        window.title = "Kerbal Manager"
+        window.title = "Vector"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
@@ -103,9 +103,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let mainMenu = NSMenu()
         let appMenuItem = NSMenuItem(); mainMenu.addItem(appMenuItem)
         let appMenu = NSMenu(); appMenuItem.submenu = appMenu
-        appMenu.addItem(withTitle: "About Kerbal Manager", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: "About Vector", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit Kerbal Manager", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "Quit Vector", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let editItem = NSMenuItem(); mainMenu.addItem(editItem)
         let edit = NSMenu(title: "Edit"); editItem.submenu = edit
         for (name, selector, key) in [("Undo", "undo:", "z"), ("Cut", "cut:", "x"), ("Copy", "copy:", "c"), ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")] {
@@ -124,7 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             if let data = data, let object = try? JSONSerialization.jsonObject(with: data), let dictionary = object as? [String: Any] {
                 managerName = dictionary["name"] as? String
             }
-            let valid = httpStatus == 200 && managerName == "Kerbal Manager"
+            let valid = httpStatus == 200 && ["Vector", "Kerbal Manager"].contains(managerName ?? "")
             DispatchQueue.main.async {
                 if valid { self.webView.load(URLRequest(url: self.baseURL)); return }
                 if startIfNeeded { self.startServer() }
@@ -139,7 +139,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func startServer() {
         guard let resources = Bundle.main.resourceURL,
               let runtime = NSDictionary(contentsOf: resources.appendingPathComponent("runtime.plist"))?["Python"] as? String else {
-            showError("The application runtime is missing. Rebuild Kerbal Manager."); return
+            showError("The application runtime is missing. Rebuild Vector."); return
         }
         let home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/KerbalManager")
         do {
@@ -159,7 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func showError(_ message: String) {
-        let alert = NSAlert(); alert.messageText = "Kerbal Manager needs attention"; alert.informativeText = message; alert.runModal()
+        let alert = NSAlert(); alert.messageText = "Vector needs attention"; alert.informativeText = message; alert.runModal()
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 

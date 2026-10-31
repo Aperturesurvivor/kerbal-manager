@@ -291,7 +291,7 @@ function configureProfile(){
 }
 function addInstallation(){
  if(window.webkit?.messageHandlers?.kerbal){window.webkit.messageHandlers.kerbal.postMessage({command:'chooseInstallation'});return;}
- openDialog('Add installation','Use the path on the Mac running Kerbal Manager.',`<form id="register-form"><label class="field">KSP folder<input name="path" required placeholder="Full path to the folder containing GameData"></label><p class="info-note">The existing installation remains view-only. Game version is detected from its files.</p></form>`,`<button class="button button-primary" type="submit" form="register-form">Add installation</button>`);
+ openDialog('Add installation','Use the path on the Mac running Vector.',`<form id="register-form"><label class="field">KSP folder<input name="path" required placeholder="Full path to the folder containing GameData"></label><p class="info-note">The existing installation remains view-only. Game version is detected from its files.</p></form>`,`<button class="button button-primary" type="submit" form="register-form">Add installation</button>`);
 }
 function editProfile(id,action){
  const p=state.profiles.find(q=>q.id===id);if(!p)return;closeProfileMenu(true);
