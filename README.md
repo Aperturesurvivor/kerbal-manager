@@ -2,7 +2,7 @@
 
 A local KSP 1 workspace with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and Chat / Mods / Config workspace share the real manager engine. Optional OpenRouter or OpenAI chat uses that same catalog and request queue; applying changes remains explicit.
 
-Vector is intended to grow into a modern KSP superapp. Josiah chose the name for its flight meaning and connection to the KSP Vector engine. The sidebar uses a compact text-only wordmark.
+Vector is intended to grow into a modern KSP superapp. Josiah chose the name for its flight meaning and connection to the KSP Vector engine. The sidebar uses a compact rocket-arrow mark as its primary identity.
 
 This is a working macOS alpha, not a public release. It uses the installed official CKAN client as its package engine. It does not bundle KSP, CKAN, a model, or credentials.
 
@@ -63,7 +63,7 @@ Discover now opens a curated **Popular 100** collection. The selector also expos
 
 The collection has 113 reviewed publisher images across 64 projects, with original colors, galleries, visible credits, source links, and local caching. The remaining 36 projects have clearly labeled metadata cards rather than invented screenshots. Media is not tied to the selected release. The browser never contacts external image hosts directly. See [the media ledger](media/README.md) for coverage and provenance; `python3 script/cache_media.py` optionally prefetches everything for offline browsing.
 
-The browser workspace uses an unboxed rocket mark. The native bundle retains the generated monochrome orbital icon at standard macOS sizes; its source and generation prompt remain in `native/Assets/`.
+The sidebar and browser icon use the unboxed rocket-arrow mark in `web/icon.svg`. The native bundle uses the same design on a monochrome rounded tile at standard macOS sizes. Its generated source and prompt remain in `native/Assets/`; the in-app SVG is a clean reconstruction of that direction.
 
 ## AI connection
 
@@ -112,7 +112,7 @@ The new shell is tested against actual catalog/inventory and an existing TweakSc
 
 The backend retains its 54-test baseline; all 21 UI regression tests pass. Coverage adds profile lifecycle/version-drift checks, stale queue-update rejection, cross-profile async responses, release-selection races, persisted review/results, game-exit refresh and assistant tool/privacy bounds. Desktop and 390×844 layouts were checked in light/dark modes with no horizontal overflow and no browser warnings/errors. Physical touch, phone keyboard behavior, live provider calls and gameplay remain unverified.
 
-The Chat / Mods / Config workspace is installed in `~/Applications/Vector.app` and served by the existing private [Vector](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal/) route through loopback port 8908. Native build 5 uses one theme-matched 60-point header around the tab picker and Play button, with blank header space available for window dragging. Installation, launch, signature verification, tab clicks and both themes were checked; existing profile records and saved AI configuration were preserved.
+The Chat / Mods / Config workspace is installed in `~/Applications/Vector.app` and served by the existing private [Vector](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal/) route through loopback port 8908. Native build 6 uses one theme-matched 60-point header around the tab picker and Play button, with blank header space available for window dragging. Installation, launch, signature verification, tab clicks and both themes were checked; existing profile records and saved AI configuration were preserved.
 
 The separate integrated private beta is [Vector beta](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-next/), through loopback port 8912. Use the same owner’s Tailscale account; the serving Mac and relevant manager process must remain running. HTTPS assets and authenticated bootstrap were verified on this Mac, not on a physical remote device. The static `/kerbal-prototype/` remains a separate sample-data preview.
 

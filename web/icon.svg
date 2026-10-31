@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="220 230 820 820">
   <style>g{fill:#202023}@media(prefers-color-scheme:dark){g{fill:#f2f2f4}}</style>
-  <g transform="translate(6 -3.5) rotate(35 32 32)">
-    <path fill-rule="evenodd" d="M32 9c-7 6-11 14-11 23v12h22V32c0-9-4-17-11-23Zm0 13a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z"/>
-    <path d="m21 32-7 10v9l10-7Zm22 0 7 10v9l-10-7ZM27 47h10c0 5-5 10-5 10s-5-5-5-10Z"/>
+  <g>
+    <path fill-rule="evenodd" d="M988 268C831 332 700 410 591 517L429 570Q421 573 415 579L299 695Q290 705 304 707L486 670Q501 666 495 680L469 732Q463 743 472 752L512 792Q520 800 532 794L584 769Q600 761 596 779L566 939Q563 955 576 946L678 845Q684 840 687 829L744 663C862 578 934 438 997 281Q1002 265 988 268ZM819 488A48 48 0 1 1 723 488A48 48 0 1 1 819 488Z"/>
+    <path d="M417 781Q434 764 449 778L483 807Q498 822 481 837L269 987Q251 999 261 980Z"/>
   </g>
 </svg>
