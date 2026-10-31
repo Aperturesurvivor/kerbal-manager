@@ -119,11 +119,10 @@ The Chat / Mods / Config workspace is installed in `~/Applications/Vector.app` a
 
 The separate integrated private beta is [Vector beta](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-next/), through loopback port 8912. Use the same owner’s Tailscale account; the serving Mac and relevant manager process must remain running. HTTPS assets and authenticated bootstrap were verified on this Mac, not on a physical remote device. The static `/kerbal-prototype/` remains a separate sample-data preview.
 
+Markdown verification: 29 Node checks (22 workspace plus seven formatting/integration checks) and 54 Python tests pass. Build 12 is installed and signature-verified. A real OpenRouter reply rendered bold, italics, strikethrough, a heading, list, quote, table, code and a link in the native app, inspected in both themes. A 390px isolated browser sample using the same renderer and styles contains wide code in its own scroller without page overflow. Production and beta Markdown assets match source. No mod/setup operation was submitted.
+
 ## Open-source preparation
 
 The source is kept in the private `kerbal-manager` repository. License choice, public repository, and distribution signing remain decisions for the owner. No license grant or public publication is implied yet. See `THIRD_PARTY.md` for upstream attribution.
 
 The Vector rename preserves the existing application bundle identifier, Python module, private routes and `KerbalManager` data directory so profiles, history and saved credentials continue to use the same state.
-
-Markdown verification: 29 Node checks (22 workspace plus seven formatting/integration checks) and 54 Python tests pass. Build 12 is installed and signature-verified. A real OpenRouter reply rendered bold, italics, strikethrough, a heading, list, quote, table, code and a link in the native app, inspected in both themes. A 390px isolated browser sample using the same renderer and styles contains wide code in its own scroller without page overflow. Production and beta Markdown assets match source. No mod/setup operation was submitted.
-
