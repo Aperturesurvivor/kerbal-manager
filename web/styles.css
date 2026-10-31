@@ -168,25 +168,21 @@ main>.filter-bar{max-width:800px;margin-left:auto;margin-right:auto}
 /* The native window uses the existing toolbar as its drag header. */
 .native-app .toolbar{height:60px;min-height:60px}
 
-/* Keep the native app mark beside the macOS window controls. */
-.native-app .sidebar{position:relative;padding-top:92px}.native-app .brand{position:absolute;top:5px;left:98px;width:28px;height:28px;padding:0}.native-app .brand-icon{width:28px;height:28px}
-
-/* Expanded sidebar and a persistent compact rail on desktop. */
-.profile-monogram{display:none}.sidebar{position:relative;padding-top:56px;overflow-x:hidden}.brand{padding:0 12px 24px;gap:10px;white-space:nowrap}.brand-name{font-size:21px;font-weight:500;letter-spacing:-.5px}.sidebar-collapse{position:absolute;top:10px;right:12px;width:28px;height:28px;padding:4px;border-radius:7px;z-index:4}.sidebar-collapse svg{width:20px;height:20px;transition:transform 280ms cubic-bezier(.22,1,.36,1)}.sidebar-label,.brand-name{overflow:hidden;white-space:nowrap}.native-app .sidebar{padding-top:48px}.native-app .brand{position:static;width:auto;height:auto;padding:0 12px 24px}.native-app .brand-icon{width:32px;height:32px}.native-app .sidebar-collapse{position:fixed;top:5px;left:98px;right:auto}
+/* The window-control cap joins the main panel; the sidebar can hide completely. */
+.window-header{position:fixed;left:0;top:0;width:238px;height:78px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--bg);z-index:20}
+.window-header::after{content:"";position:absolute;right:0;top:100%;width:20px;height:20px;pointer-events:none;background:radial-gradient(circle at 0 100%,transparent 19.5px,var(--bg) 20px)}
+.window-header .brand,.sidebar-mobile-header .brand{position:static;display:flex;align-items:center;width:auto;height:28px;padding:0;gap:7px;white-space:nowrap;min-width:0}
+.window-header .brand{flex:1}.window-header .brand-icon{width:24px;height:24px}.window-header .brand-name{font-size:17px;font-weight:500;letter-spacing:-.4px}
+.sidebar-collapse{position:static;display:flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;padding:4px;border-radius:7px}.sidebar-collapse svg{width:20px;height:20px;transition:transform 280ms cubic-bezier(.22,1,.36,1)}
+.sidebar-mobile-header{display:none}.sidebar-label,.brand-name{white-space:nowrap}.native-app .window-header{height:60px;padding:5px 12px 0 90px;align-items:flex-start}
 @media(min-width:701px){
- .app{transition:grid-template-columns 280ms cubic-bezier(.22,1,.36,1)}
- .app.sidebar-collapsed{grid-template-columns:80px minmax(0,1fr)}
- .sidebar-collapsed .sidebar{padding-left:12px;padding-right:12px}
- .sidebar-collapsed .brand{justify-content:center;padding-left:0;padding-right:0;gap:0}
- .sidebar-collapsed .brand-icon{width:28px;height:28px}
- .sidebar-collapsed .brand .brand-name,.sidebar-collapsed .sidebar-label,.sidebar-collapsed #theme-label,.sidebar-collapsed .version-label,.sidebar-collapsed .profile-list-label,.sidebar-collapsed .profile-name,.sidebar-collapsed .profile-options,.sidebar-collapsed .setup-dot{display:none}
- .sidebar-collapsed .sidebar-collapse svg{transform:scaleX(-1)}
- .sidebar-collapsed .new-setup{justify-content:center;min-height:38px;height:38px;padding:0;margin:0 0 22px;gap:0}
- .sidebar-collapsed .setup-button{justify-content:center;padding:0;gap:0;height:40px;min-height:40px}
- .sidebar-collapsed .profile-monogram{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;font-size:11px;font-weight:550;letter-spacing:.2px}
- .sidebar-collapsed .sidebar-bottom{padding:20px 0 0;align-items:center;gap:12px}
- .sidebar-collapsed .sidebar-settings,.sidebar-collapsed .theme-toggle{justify-content:center;width:40px;height:36px;gap:0}
+ .app,.app.chat-open{grid-template-columns:238px minmax(0,1fr);transition:grid-template-columns 280ms cubic-bezier(.22,1,.36,1)}
+ .sidebar{position:relative;width:238px;min-width:0;padding-top:100px;overflow-x:hidden;transform:none;transition:transform 280ms cubic-bezier(.22,1,.36,1),visibility 0s}
+ .native-app .sidebar{padding-top:84px}
+ .app.sidebar-collapsed{grid-template-columns:0px minmax(0,1fr)}
+ .sidebar-collapsed .sidebar{transform:translateX(-100%);visibility:hidden;transition:transform 280ms cubic-bezier(.22,1,.36,1),visibility 0s 280ms}
+ .sidebar-collapsed .window-header .sidebar-collapse svg{transform:scaleX(-1)}
 }
-@media(max-width:700px){.sidebar{position:fixed}.sidebar-collapse{position:absolute}.brand-name{display:inline}}
-
-.profile-drag-ghost.compact{padding:0;justify-content:center}.profile-drag-ghost.compact .setup-dot,.profile-drag-ghost.compact .profile-name{display:none}.profile-drag-ghost.compact .profile-monogram{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;font-size:11px;font-weight:550;letter-spacing:.2px}
+@media(max-width:700px){
+ .window-header{display:none}.sidebar{padding-top:22px}.sidebar-mobile-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding:0 12px}.sidebar-mobile-header .brand{height:32px}.sidebar-mobile-header .brand-icon{width:32px;height:32px}.sidebar-mobile-header .brand-name{font-size:21px;font-weight:500;letter-spacing:-.5px}
+}

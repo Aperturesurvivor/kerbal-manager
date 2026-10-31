@@ -7,9 +7,15 @@
 </head>
 <body>
 <div class="app" id="app" data-view="chat">
- <aside class="sidebar" id="profile-sidebar" aria-label="Setup profiles">
+ <header class="window-header" aria-label="Vector">
+  <a class="brand" href="#chat" aria-label="Vector home" title="Vector"><img class="brand-icon" src="./icon.svg" alt="" width="24" height="24"><span class="brand-name">Vector</span></a>
   <button id="sidebar-collapse" class="icon-button sidebar-collapse" data-action="sidebar" aria-label="Collapse sidebar" aria-controls="profile-sidebar" aria-expanded="true" title="Collapse sidebar"><span data-icon="sidebar"></span></button>
-  <a class="brand" href="#chat" aria-label="Vector home" title="Vector"><img class="brand-icon" src="./icon.svg" alt="" width="36" height="36"><span class="brand-name">Vector</span></a>
+ </header>
+ <aside class="sidebar" id="profile-sidebar" aria-label="Setup profiles">
+  <div class="sidebar-mobile-header">
+   <a class="brand" href="#chat" aria-label="Vector home" title="Vector"><img class="brand-icon" src="./icon.svg" alt="" width="32" height="32"><span class="brand-name">Vector</span></a>
+   <button class="icon-button sidebar-collapse" data-action="sidebar" aria-label="Close profiles" aria-controls="profile-sidebar" aria-expanded="false"><span data-icon="sidebar"></span></button>
+  </div>
   <button class="new-setup" data-action="new-profile" aria-label="New profile" title="New profile"><span data-icon="plus"></span><span class="sidebar-label">New profile</span></button>
   <div class="profile-list-label">Profiles</div>
   <p class="sr-only" id="profile-help">Press and drag a profile to reorder. Use Alt and the up or down arrow to move a focused profile. Right click or press Shift F10 for profile options.</p>

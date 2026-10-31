@@ -64,10 +64,9 @@ function positionSelectionHighlight(track,animate=true){
  highlight.dataset.ready='true';
 }
 function positionSelections(animate=true){document.querySelectorAll('.selection-track').forEach(track=>positionSelectionHighlight(track,animate));}
-function profileInitials(name){const words=String(name).trim().split(/\s+/).filter(Boolean);return (words.length>1?words.slice(0,2).map(word=>Array.from(word)[0]).join(''):Array.from(words[0]||'?').slice(0,2).join('')).toUpperCase();}
 function renderProfileList(){
  profileDropCleanup?.();
- $('#profile-list').innerHTML=state.profiles.map(p=>`<div class="profile-item ${p.id===state.active?'current':''}" data-profile-row="${esc(p.id)}"><button class="setup-button ${p.id===state.active?'selected':''}" data-profile="${esc(p.id)}" aria-label="Open ${esc(p.name)}" title="${esc(p.name)}" aria-describedby="profile-help" aria-pressed="${p.id===state.active}"><span class="setup-dot">${icon('folder')}</span><span class="profile-monogram" aria-hidden="true">${esc(profileInitials(p.name))}</span><span class="profile-name">${esc(p.name)}</span></button><button class="profile-options icon-button" data-profile-options="${esc(p.id)}" aria-label="Options for ${esc(p.name)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="16" cy="10" r="1.3"/></svg></button></div>`).join('');
+ $('#profile-list').innerHTML=state.profiles.map(p=>`<div class="profile-item ${p.id===state.active?'current':''}" data-profile-row="${esc(p.id)}"><button class="setup-button ${p.id===state.active?'selected':''}" data-profile="${esc(p.id)}" aria-label="Open ${esc(p.name)}" title="${esc(p.name)}" aria-describedby="profile-help" aria-pressed="${p.id===state.active}"><span class="setup-dot">${icon('folder')}</span><span class="profile-name">${esc(p.name)}</span></button><button class="profile-options icon-button" data-profile-options="${esc(p.id)}" aria-label="Options for ${esc(p.name)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="16" cy="10" r="1.3"/></svg></button></div>`).join('');
  positionSelectionHighlight($('.profile-rail'));
 }
 let profileDrag=null,profileDropCleanup=null,ignoreProfileClickUntil=0,profileMenuReturn=null;
@@ -149,7 +148,7 @@ document.addEventListener('pointermove',e=>{
   drag.started=true;drag.row.setPointerCapture(e.pointerId);
   drag.items=[...$('#profile-list').querySelectorAll('.profile-item')].map(el=>({el,id:el.dataset.profileRow,rect:el.getBoundingClientRect()}));
   drag.slots=drag.items.map(item=>item.rect);drag.original=drag.items.map(item=>item.id);drag.preview=[...drag.original];
-  drag.ghost=drag.row.cloneNode(true);drag.ghost.removeAttribute('data-profile');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.tabIndex=-1;drag.ghost.className='setup-button profile-drag-ghost'+($('#app').classList.contains('sidebar-collapsed')?' compact':'');
+  drag.ghost=drag.row.cloneNode(true);drag.ghost.removeAttribute('data-profile');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.tabIndex=-1;drag.ghost.className='setup-button profile-drag-ghost';
   Object.assign(drag.ghost.style,{left:`${drag.rect.left}px`,top:`${drag.rect.top}px`,width:`${drag.rect.width}px`,height:`${drag.rect.height}px`});
   document.body.append(drag.ghost);drag.row.closest('.profile-item').classList.add('drag-source');$('.profile-rail').classList.add('sorting');document.body.classList.add('reordering-profiles');
  }

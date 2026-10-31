@@ -59,6 +59,7 @@ function syncSidebar(){
  const app=$('#app'),mobile=window.matchMedia('(max-width:700px)').matches;
  app.classList.toggle('sidebar-collapsed',state.sidebarCollapsed);
  const expanded=mobile?app.classList.contains('sidebar-open'):!state.sidebarCollapsed;
+ $('#profile-sidebar').inert=!expanded;
  document.querySelectorAll('[data-action="sidebar"]').forEach(button=>{
   const label=mobile?(expanded?'Close profiles':'Open profiles'):(expanded?'Collapse sidebar':'Expand sidebar');
   button.setAttribute('aria-expanded',String(expanded));button.setAttribute('aria-label',label);button.title=label;
@@ -465,5 +466,5 @@ window.addEventListener('kerbal-installation-selected',async event=>{try{await a
 window.addEventListener('focus',()=>refreshStatus());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshStatus();});
 
-window.matchMedia('(max-width:700px)').addEventListener('change',()=>{closeSidebar();syncSidebar();});
+window.matchMedia('(max-width:700px)').addEventListener('change',()=>closeSidebar());
 hydrate();syncSidebar();paintTheme();boot().catch(showConnectionError);
