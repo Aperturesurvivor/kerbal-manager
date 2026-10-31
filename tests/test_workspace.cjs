@@ -142,3 +142,31 @@ test('a failed initial connection shows recovery instead of a hidden Chat page',
  const {context,main}=renderer();vm.runInContext(`showConnectionError(Error('Fixture unavailable'))`,context);
  assert.equal(main.dataset.view,'connection-error');assert.match(main.innerHTML,/Manager unavailable/);assert.match(main.innerHTML,/Reconnect/);
 });
+
+test('desktop rail preference persists independently of the mobile overlay',()=>{
+ const {context}=renderer({theme:'light',sidebarCollapsed:true});
+ vm.runInContext(`
+  mobile=false;classes=new Set();attributes={};
+  app={classList:{toggle(name,force){const next=force===undefined?!classes.has(name):force;if(next)classes.add(name);else classes.delete(name);return next;},contains:name=>classes.has(name),remove:name=>classes.delete(name)}};
+  scrim={hidden:true};button={setAttribute:(name,value)=>{attributes[name]=value}};
+  $=selector=>selector==='#app'?app:scrim;
+  document.querySelectorAll=()=>[button];window={matchMedia:()=>({matches:mobile})};
+  localStorage.setItem=(key,value)=>{saved=JSON.parse(value)};
+  finishProfileDrag=()=>{};profileDropCleanup=null;closeProfileMenu=()=>{};positionSelections=()=>{};
+  syncSidebar();
+ `,context);
+ assert.equal(vm.runInContext('classes.has("sidebar-collapsed")',context),true);
+ assert.equal(vm.runInContext('attributes["aria-expanded"]',context),'false');
+ assert.equal(vm.runInContext('attributes["aria-label"]',context),'Expand sidebar');
+ vm.runInContext('toggleSidebar()',context);
+ assert.equal(vm.runInContext('state.sidebarCollapsed',context),false);
+ assert.equal(vm.runInContext('saved.sidebarCollapsed',context),false);
+ assert.equal(vm.runInContext('saved.theme',context),'light');
+ vm.runInContext('mobile=true;toggleSidebar()',context);
+ assert.equal(vm.runInContext('classes.has("sidebar-open")',context),true);
+ assert.equal(vm.runInContext('state.sidebarCollapsed',context),false);
+ assert.equal(vm.runInContext('scrim.hidden',context),false);
+ vm.runInContext('toggleSidebar()',context);
+ assert.equal(vm.runInContext('classes.has("sidebar-open")',context),false);
+ assert.equal(vm.runInContext('scrim.hidden',context),true);
+});

@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                 const header = document.querySelector('.toolbar');
                 if (!header) return;
                 const height = header.getBoundingClientRect().bottom;
-                const excluded = [...document.querySelectorAll('.toolbar button,.toolbar a,.sidebar .brand,.sidebar .new-setup')]
+                const excluded = [...document.querySelectorAll('.toolbar button,.toolbar a,.sidebar .brand,.sidebar .new-setup,.sidebar .sidebar-collapse')]
                     .map(element => element.getBoundingClientRect())
                     .filter(rect => rect.width > 0 && rect.height > 0 && rect.top < height && rect.bottom > 0)
                     .map(rect => ({x: rect.left - 4, y: rect.top - 4, width: rect.width + 8, height: rect.height + 8}));

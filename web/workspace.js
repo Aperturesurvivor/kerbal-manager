@@ -1,5 +1,6 @@
 'use strict';
 const ICONS={
+ sidebar:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
  orbit:'<ellipse cx="12" cy="12" rx="11" ry="4.5" transform="rotate(-42 12 12)"/><circle cx="12" cy="12" r="6.8"/><path d="m19 3 2-2"/>',
  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -43,7 +44,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=s=>document.querySelector(s);
 function hydrate(root=document){root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));}
 function toast(text){clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
-function paintTheme(){document.documentElement.dataset.theme=state.theme;const light=state.theme==='light';$('.theme-toggle').setAttribute('aria-label',`Switch to ${light?'dark':'light'} mode`);$('.theme-toggle [data-icon]').innerHTML=icon(light?'moon':'sun');$('#theme-label').textContent=light?'Dark mode':'Light mode';}
+function paintTheme(){document.documentElement.dataset.theme=state.theme;const light=state.theme==='light';$('.theme-toggle').setAttribute('aria-label',`Switch to ${light?'dark':'light'} mode`);$('.theme-toggle').title=`Switch to ${light?'dark':'light'} mode`;$('.theme-toggle [data-icon]').innerHTML=icon(light?'moon':'sun');$('#theme-label').textContent=light?'Dark mode':'Light mode';}
 function positionSelectionHighlight(track,animate=true){
  const highlight=track.querySelector('.selection-highlight'),selected=track.querySelector(track.dataset.current||'.active');
  if(!selected){highlight.hidden=true;return;}
@@ -63,9 +64,10 @@ function positionSelectionHighlight(track,animate=true){
  highlight.dataset.ready='true';
 }
 function positionSelections(animate=true){document.querySelectorAll('.selection-track').forEach(track=>positionSelectionHighlight(track,animate));}
+function profileInitials(name){const words=String(name).trim().split(/\s+/).filter(Boolean);return (words.length>1?words.slice(0,2).map(word=>Array.from(word)[0]).join(''):Array.from(words[0]||'?').slice(0,2).join('')).toUpperCase();}
 function renderProfileList(){
  profileDropCleanup?.();
- $('#profile-list').innerHTML=state.profiles.map(p=>`<div class="profile-item ${p.id===state.active?'current':''}" data-profile-row="${esc(p.id)}"><button class="setup-button ${p.id===state.active?'selected':''}" data-profile="${esc(p.id)}" aria-label="Open ${esc(p.name)}" aria-describedby="profile-help" aria-pressed="${p.id===state.active}"><span class="setup-dot">${icon('folder')}</span><span class="profile-name">${esc(p.name)}</span></button><button class="profile-options icon-button" data-profile-options="${esc(p.id)}" aria-label="Options for ${esc(p.name)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="16" cy="10" r="1.3"/></svg></button></div>`).join('');
+ $('#profile-list').innerHTML=state.profiles.map(p=>`<div class="profile-item ${p.id===state.active?'current':''}" data-profile-row="${esc(p.id)}"><button class="setup-button ${p.id===state.active?'selected':''}" data-profile="${esc(p.id)}" aria-label="Open ${esc(p.name)}" title="${esc(p.name)}" aria-describedby="profile-help" aria-pressed="${p.id===state.active}"><span class="setup-dot">${icon('folder')}</span><span class="profile-monogram" aria-hidden="true">${esc(profileInitials(p.name))}</span><span class="profile-name">${esc(p.name)}</span></button><button class="profile-options icon-button" data-profile-options="${esc(p.id)}" aria-label="Options for ${esc(p.name)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="16" cy="10" r="1.3"/></svg></button></div>`).join('');
  positionSelectionHighlight($('.profile-rail'));
 }
 let profileDrag=null,profileDropCleanup=null,ignoreProfileClickUntil=0,profileMenuReturn=null;
@@ -147,7 +149,7 @@ document.addEventListener('pointermove',e=>{
   drag.started=true;drag.row.setPointerCapture(e.pointerId);
   drag.items=[...$('#profile-list').querySelectorAll('.profile-item')].map(el=>({el,id:el.dataset.profileRow,rect:el.getBoundingClientRect()}));
   drag.slots=drag.items.map(item=>item.rect);drag.original=drag.items.map(item=>item.id);drag.preview=[...drag.original];
-  drag.ghost=drag.row.cloneNode(true);drag.ghost.removeAttribute('data-profile');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.tabIndex=-1;drag.ghost.className='setup-button profile-drag-ghost';
+  drag.ghost=drag.row.cloneNode(true);drag.ghost.removeAttribute('data-profile');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.tabIndex=-1;drag.ghost.className='setup-button profile-drag-ghost'+($('#app').classList.contains('sidebar-collapsed')?' compact':'');
   Object.assign(drag.ghost.style,{left:`${drag.rect.left}px`,top:`${drag.rect.top}px`,width:`${drag.rect.width}px`,height:`${drag.rect.height}px`});
   document.body.append(drag.ghost);drag.row.closest('.profile-item').classList.add('drag-source');$('.profile-rail').classList.add('sorting');document.body.classList.add('reordering-profiles');
  }

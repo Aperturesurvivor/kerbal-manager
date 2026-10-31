@@ -1,7 +1,7 @@
 'use strict';
 // Real manager state stays on the server. Appearance is local; conversations are per-profile session state.
 let preferences={};try{preferences=JSON.parse(localStorage.getItem('kerbal-manager-ui-v2'))||{};}catch{}
-let state={theme:preferences.theme||'dark',chatEnabled:true,profiles:[],active:null};
+let state={theme:preferences.theme||'dark',sidebarCollapsed:preferences.sidebarCollapsed===true,chatEnabled:true,profiles:[],active:null};
 let B=null,csrf='',page='chat',modsView='installed',category='All mods',collection='popular',query='',installedQuery='',offset=0,onlyCompatible=true,catalog=null;
 let messages=[],busy=false,focusReturn=null,toastTimer,searchTimer,searchSequence=0,detailSequence=0,selected=null,detailTab='Overview',modalKind='',lastDiagnosis=null,lastJob=null,pollTimer=null,chatPending=false;
 const profileViews={},chatThreads={},chatDrafts={},changeCards={};
@@ -11,7 +11,7 @@ const profile=()=>state.profiles.find(p=>p.id===state.active);
 const queue=()=>B?.queue||[];
 const displayVersion=value=>String(value??'').replace(/^\d+:/,'').replace(/^v/i,'');
 const bytes=n=>!n?'0 B':n>=1024**3?(n/1024**3).toFixed(1)+' GiB':n>=1024**2?(n/1024**2).toFixed(1)+' MiB':(n/1024).toFixed(0)+' KiB';
-function save(){localStorage.setItem('kerbal-manager-ui-v2',JSON.stringify({theme:state.theme}));}
+function save(){localStorage.setItem('kerbal-manager-ui-v2',JSON.stringify({theme:state.theme,sidebarCollapsed:state.sidebarCollapsed}));}
 async function api(path,data){
  const response=await fetch('./api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Kerbal-CSRF':csrf},body:JSON.stringify(data)});
  let value;try{value=await response.json();}catch{throw Error('The manager is not responding. Check the serving Mac.');}
@@ -55,7 +55,22 @@ function renderChrome(){
  $('#chat-input').disabled=!profile()||chatPending;
  $('#chat-form button[type="submit"]').disabled=!profile()||chatPending;
 }
-function closeSidebar(){$('#app').classList.remove('sidebar-open');$('#sidebar-toggle').setAttribute('aria-expanded','false');$('#sidebar-scrim').hidden=true;}
+function syncSidebar(){
+ const app=$('#app'),mobile=window.matchMedia('(max-width:700px)').matches;
+ app.classList.toggle('sidebar-collapsed',state.sidebarCollapsed);
+ const expanded=mobile?app.classList.contains('sidebar-open'):!state.sidebarCollapsed;
+ document.querySelectorAll('[data-action="sidebar"]').forEach(button=>{
+  const label=mobile?(expanded?'Close profiles':'Open profiles'):(expanded?'Collapse sidebar':'Expand sidebar');
+  button.setAttribute('aria-expanded',String(expanded));button.setAttribute('aria-label',label);button.title=label;
+ });
+}
+function toggleSidebar(){
+ finishProfileDrag();profileDropCleanup?.();closeProfileMenu();
+ if(window.matchMedia('(max-width:700px)').matches){const open=$('#app').classList.toggle('sidebar-open');$('#sidebar-scrim').hidden=!open;}
+ else{state.sidebarCollapsed=!state.sidebarCollapsed;save();}
+ syncSidebar();positionSelections();
+}
+function closeSidebar(){$('#app').classList.remove('sidebar-open');$('#sidebar-scrim').hidden=true;syncSidebar();}
 async function switchProfile(id){
  if(busy)throw Error('Wait for the operation to finish before switching profiles.');
  finishDrawerResize(false);const generation=++profileGeneration;++detailSequence;
@@ -389,7 +404,7 @@ async function dispatch(button){
   case 'close':closeDialog();break;
   case 'dismiss-job':lastJob=null;delete changeCards[state.active];closeDialog();renderChrome();break;
   case 'hide-changes':delete changeCards[state.active];renderChat();break;
-  case 'sidebar':{const open=$('#app').classList.toggle('sidebar-open');$('#sidebar-toggle').setAttribute('aria-expanded',String(open));$('#sidebar-scrim').hidden=!open;break;}
+  case 'sidebar':toggleSidebar();break;
   case 'theme':state.theme=state.theme==='dark'?'light':'dark';save();paintTheme();if(modalKind==='settings')settings();break;
   case 'settings':settings();break;
   case 'ai-connection':connectionSettings();break;
@@ -450,4 +465,5 @@ window.addEventListener('kerbal-installation-selected',async event=>{try{await a
 window.addEventListener('focus',()=>refreshStatus());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshStatus();});
 
-hydrate();paintTheme();boot().catch(showConnectionError);
+window.matchMedia('(max-width:700px)').addEventListener('change',()=>{closeSidebar();syncSidebar();});
+hydrate();syncSidebar();paintTheme();boot().catch(showConnectionError);

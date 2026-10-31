@@ -8,14 +8,15 @@
 <body>
 <div class="app" id="app" data-view="chat">
  <aside class="sidebar" id="profile-sidebar" aria-label="Setup profiles">
-  <a class="brand" href="#chat" aria-label="Vector home" title="Vector"><img class="brand-icon" src="./icon.svg" alt="" width="36" height="36"></a>
-  <button class="new-setup" data-action="new-profile"><span data-icon="plus"></span>New profile</button>
+  <button id="sidebar-collapse" class="icon-button sidebar-collapse" data-action="sidebar" aria-label="Collapse sidebar" aria-controls="profile-sidebar" aria-expanded="true" title="Collapse sidebar"><span data-icon="sidebar"></span></button>
+  <a class="brand" href="#chat" aria-label="Vector home" title="Vector"><img class="brand-icon" src="./icon.svg" alt="" width="36" height="36"><span class="brand-name">Vector</span></a>
+  <button class="new-setup" data-action="new-profile" aria-label="New profile" title="New profile"><span data-icon="plus"></span><span class="sidebar-label">New profile</span></button>
   <div class="profile-list-label">Profiles</div>
   <p class="sr-only" id="profile-help">Press and drag a profile to reorder. Use Alt and the up or down arrow to move a focused profile. Right click or press Shift F10 for profile options.</p>
   <div class="profile-rail selection-track" data-current=".current"><div class="profile-highlight selection-highlight" id="profile-highlight" aria-hidden="true" hidden></div><nav id="profile-list" aria-label="Profiles"></nav></div>
   <div id="profile-announcement" class="sr-only" role="status" aria-live="polite"></div>
   <div class="sidebar-bottom">
-   <button class="sidebar-settings" data-action="settings"><span data-icon="settings"></span>Settings</button>
+   <button class="sidebar-settings" data-action="settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span><span class="sidebar-label">Settings</span></button>
    <button class="theme-toggle" data-action="theme" aria-label="Switch to light mode"><span data-icon="sun"></span><span id="theme-label">Light mode</span></button>
    <span class="version-label">Local manager</span>
   </div>
@@ -23,7 +24,7 @@
  <button id="sidebar-scrim" class="sidebar-scrim" aria-label="Close profile sidebar" hidden></button>
  <div class="workspace">
   <header class="toolbar">
-   <div class="toolbar-leading"><button id="sidebar-toggle" class="icon-button" data-action="sidebar" aria-label="Toggle profiles" aria-controls="profile-sidebar" aria-expanded="false"><span data-icon="layers"></span></button></div>
+   <div class="toolbar-leading"><button id="sidebar-toggle" class="icon-button" data-action="sidebar" aria-label="Toggle profiles" aria-controls="profile-sidebar" aria-expanded="false"><span data-icon="sidebar"></span></button></div>
    <div class="workspace-navigation selection-track"><div class="workspace-highlight selection-highlight" aria-hidden="true" hidden></div><nav id="navigation" aria-label="Selected profile views"></nav></div>
    <div class="toolbar-actions"><button class="button button-outline" data-action="queue" id="queue-status" hidden>Review changes</button><button class="button button-primary launch-button" data-action="launch"><span data-icon="play"></span>Play</button></div>
   </header>
