@@ -18,7 +18,7 @@ final class WindowDragArea: NSView {
     }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKUIDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKUIDelegate {
     var window: NSWindow!
     var webView: WKWebView!
     var server: Process?
@@ -74,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         webView.setValue(false, forKey: "drawsBackground")
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 940), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         window.title = "Vector"
+        window.delegate = self
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
@@ -99,6 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         ])
         window.center()
         window.makeKeyAndOrderFront(nil)
+        centerWindowControls()
         NSApp.activate(ignoringOtherApps: true)
         let mainMenu = NSMenu()
         let appMenuItem = NSMenuItem(); mainMenu.addItem(appMenuItem)
@@ -161,6 +163,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func showError(_ message: String) {
         let alert = NSAlert(); alert.messageText = "Vector needs attention"; alert.informativeText = message; alert.runModal()
     }
+    // Keep AppKit's own controls and native actions; expand their titlebar container
+    // so their centers can follow the same 60-point header as the web controls.
+    func centerWindowControls() {
+        guard let window, !window.styleMask.contains(.fullScreen),
+              let close = window.standardWindowButton(.closeButton),
+              let minimize = window.standardWindowButton(.miniaturizeButton),
+              let zoom = window.standardWindowButton(.zoomButton),
+              let container = close.superview?.superview else { return }
+        let buttons = [close, minimize, zoom]
+        let current = close.convert(NSPoint(x: close.bounds.midX, y: close.bounds.midY), to: nil)
+        let next = minimize.convert(NSPoint(x: minimize.bounds.midX, y: minimize.bounds.midY), to: nil)
+        let spacing = next.x - current.x
+        let targetY = window.frame.height - 30
+        let shift = targetY - current.y
+        if abs(shift) > 0.25 {
+            var frame = container.frame
+            frame.origin.y += shift
+            frame.size.height -= shift
+            guard (20...120).contains(frame.height) else { return }
+            container.frame = frame
+        }
+        for (index, button) in buttons.enumerated() {
+            guard let parent = button.superview else { continue }
+            let point = parent.convert(NSPoint(x: 16 + CGFloat(index) * spacing, y: targetY), from: nil)
+            button.setFrameOrigin(NSPoint(x: point.x, y: point.y - button.frame.height / 2))
+        }
+
+    }
+    func windowDidResize(_ notification: Notification) { DispatchQueue.main.async { self.centerWindowControls() } }
+    func windowDidBecomeKey(_ notification: Notification) { DispatchQueue.main.async { self.centerWindowControls() } }
+    func windowDidExitFullScreen(_ notification: Notification) { DispatchQueue.main.async { self.centerWindowControls() } }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -169,6 +203,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if body["command"] as? String == "appearance", let theme = body["theme"] as? String, ["dark", "light"].contains(theme) {
             window.backgroundColor = theme == "dark" ? NSColor(srgbRed: 36.0/255, green: 36.0/255, blue: 38.0/255, alpha: 1) : .white
             window.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
+            DispatchQueue.main.async { self.centerWindowControls() }
             return
         }
         if body["command"] as? String == "headerLayout", let height = body["height"] as? Double,
@@ -180,6 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             }
             dragArea.isDraggingEnabled = body["enabled"] as? Bool == true
             if headerHeight.constant != height { headerHeight.constant = height }
+            centerWindowControls()
             return
         }
         guard body["command"] as? String == "chooseInstallation" else { return }

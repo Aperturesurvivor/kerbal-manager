@@ -174,11 +174,11 @@ main>.filter-bar{max-width:800px;margin-left:auto;margin-right:auto}
 .window-header .brand,.sidebar-mobile-header .brand{position:static;display:flex;align-items:center;width:auto;height:28px;padding:0;gap:7px;white-space:nowrap;min-width:0}
 .window-header .brand{flex:1}.window-header .brand-icon{width:24px;height:24px}.window-header .brand-name{font-size:17px;font-weight:500;letter-spacing:-.4px}
 .sidebar-collapse{position:static;display:flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;padding:4px;border-radius:7px}.sidebar-collapse svg{width:20px;height:20px;transition:transform 280ms cubic-bezier(.22,1,.36,1)}
-.sidebar-mobile-header{display:none}.sidebar-label,.brand-name{white-space:nowrap}.native-app .window-header{height:38px;padding:5px 12px 5px 90px;align-items:center}
+.sidebar-mobile-header{display:none}.sidebar-label,.brand-name{white-space:nowrap}.native-app .window-header{height:60px;padding:16px 12px 16px 90px;align-items:center}
 @media(min-width:701px){
  .app,.app.chat-open{grid-template-columns:238px minmax(0,1fr);transition:grid-template-columns 280ms cubic-bezier(.22,1,.36,1)}
  .sidebar{position:relative;width:238px;min-width:0;padding-top:100px;overflow-x:hidden;transform:none;transition:transform 280ms cubic-bezier(.22,1,.36,1),visibility 0s}
- .native-app .sidebar{padding-top:62px}
+ .native-app .sidebar{padding-top:84px}
  .app.sidebar-collapsed{grid-template-columns:0px minmax(0,1fr)}
  .sidebar-collapsed .sidebar{transform:translateX(-100%);visibility:hidden;transition:transform 280ms cubic-bezier(.22,1,.36,1),visibility 0s 280ms}
  .sidebar-collapsed .window-header .sidebar-collapse svg{transform:scaleX(-1)}
