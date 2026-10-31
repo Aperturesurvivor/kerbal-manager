@@ -2,13 +2,19 @@ import Cocoa
 import WebKit
 
 final class WindowDragArea: NSView {
+    var isDraggingEnabled = false
+    var excludedRects: [NSRect] = []
+    override var isFlipped: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let local = convert(point, from: superview)
+        guard isDraggingEnabled, bounds.contains(local), !excludedRects.contains(where: { $0.contains(local) }) else { return nil }
+        return self
+    }
     override var mouseDownCanMoveWindow: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func mouseDown(with event: NSEvent) {
-        window?.performDrag(with: event)
-    }
-    override func resetCursorRects() {
-        addCursorRect(bounds, cursor: .openHand)
+        guard let window else { return }
+        window.performDrag(with: event)
     }
 }
 
@@ -17,6 +23,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var webView: WKWebView!
     var server: Process?
     var attempts = 0
+    let dragArea = WindowDragArea()
+    var headerHeight: NSLayoutConstraint!
     let baseURL = URL(string: "http://127.0.0.1:8908/")!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -27,6 +35,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.add(self, name: "kerbal")
         configuration.userContentController.addUserScript(WKUserScript(source: """
+            document.documentElement.classList.add('native-app');
+            let headerLayoutFrame = 0;
+            const syncNativeHeader = () => {
+                const header = document.querySelector('.toolbar');
+                if (!header) return;
+                const height = header.getBoundingClientRect().bottom;
+                const excluded = [...document.querySelectorAll('.toolbar button,.toolbar a,.sidebar .brand,.sidebar .new-setup')]
+                    .map(element => element.getBoundingClientRect())
+                    .filter(rect => rect.width > 0 && rect.height > 0 && rect.top < height && rect.bottom > 0)
+                    .map(rect => ({x: rect.left - 4, y: rect.top - 4, width: rect.width + 8, height: rect.height + 8}));
+                window.webkit.messageHandlers.kerbal.postMessage({command: 'headerLayout', height, excluded,
+                    enabled: !document.querySelector('.overlay:not([hidden]),#app.sidebar-open')});
+            };
+            const queueNativeHeader = () => {
+                if (!headerLayoutFrame) headerLayoutFrame = requestAnimationFrame(() => { headerLayoutFrame = 0; syncNativeHeader(); });
+            };
+            new MutationObserver(queueNativeHeader).observe(document.body, {
+                childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class']
+            });
+            const header = document.querySelector('.toolbar');
+            if (header) new ResizeObserver(queueNativeHeader).observe(header);
+            window.addEventListener('resize', queueNativeHeader);
+            window.addEventListener('load', queueNativeHeader);
+            document.fonts?.ready.then(queueNativeHeader);
+            queueNativeHeader();
             const syncWindowTheme = () => window.webkit.messageHandlers.kerbal.postMessage({
                 command: 'appearance', theme: document.documentElement.dataset.theme
             });
@@ -45,24 +78,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
         window.minSize = NSSize(width: 900, height: 640)
-        window.backgroundColor = .black
+        window.backgroundColor = NSColor(srgbRed: 36.0/255, green: 36.0/255, blue: 38.0/255, alpha: 1)
         let content = NSView()
-        let dragArea = WindowDragArea()
-        dragArea.setAccessibilityElement(true)
-        dragArea.setAccessibilityRole(.group)
-        dragArea.setAccessibilityLabel("Drag window")
-        dragArea.setAccessibilityHelp("Drag this top strip to move Kerbal Manager.")
+        dragArea.setAccessibilityElement(false)
         window.contentView = content
         content.addSubview(webView)
         content.addSubview(dragArea)
         webView.translatesAutoresizingMaskIntoConstraints = false
         dragArea.translatesAutoresizingMaskIntoConstraints = false
+        headerHeight = dragArea.heightAnchor.constraint(equalToConstant: 60)
         NSLayoutConstraint.activate([
             dragArea.topAnchor.constraint(equalTo: content.topAnchor),
             dragArea.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             dragArea.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            dragArea.heightAnchor.constraint(equalToConstant: 40),
-            webView.topAnchor.constraint(equalTo: dragArea.bottomAnchor),
+            headerHeight,
+            webView.topAnchor.constraint(equalTo: content.topAnchor),
             webView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             webView.bottomAnchor.constraint(equalTo: content.bottomAnchor)
@@ -137,8 +167,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == "127.0.0.1", message.frameInfo.securityOrigin.port == 8908,
               let body = message.body as? [String: Any] else { return }
         if body["command"] as? String == "appearance", let theme = body["theme"] as? String, ["dark", "light"].contains(theme) {
-            window.backgroundColor = theme == "dark" ? .black : .white
+            window.backgroundColor = theme == "dark" ? NSColor(srgbRed: 36.0/255, green: 36.0/255, blue: 38.0/255, alpha: 1) : .white
             window.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
+            return
+        }
+        if body["command"] as? String == "headerLayout", let height = body["height"] as? Double,
+           height.isFinite, (40...160).contains(height), let rectangles = body["excluded"] as? [[String: Double]], rectangles.count <= 32 {
+            dragArea.excludedRects = rectangles.compactMap { rect in
+                guard let x = rect["x"], let y = rect["y"], let width = rect["width"], let h = rect["height"],
+                      [x, y, width, h].allSatisfy({ $0.isFinite }), width >= 0, h >= 0 else { return nil }
+                return NSRect(x: x, y: y, width: width, height: h)
+            }
+            dragArea.isDraggingEnabled = body["enabled"] as? Bool == true
+            if headerHeight.constant != height { headerHeight.constant = height }
             return
         }
         guard body["command"] as? String == "chooseInstallation" else { return }
