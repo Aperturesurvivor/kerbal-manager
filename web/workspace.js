@@ -214,7 +214,8 @@ function startDrawerResize(event){
  event.currentTarget.setPointerCapture(event.pointerId);
 }
 function chatMessage(message,extra=''){
- return `<article class="chat-message from-${message.role} ${extra}"><div>${message.html||esc(message.text).replace(/\n/g,'<br>')}</div></article>`;
+ const assistant=message.role==='assistant';
+ return `<article class="chat-message from-${assistant?'assistant':'user'} ${extra}"><div${assistant?' class="markdown-body"':''}>${assistant?ChatMarkdown.render(message.text):esc(message.text).replace(/\n/g,'<br>')}</div></article>`;
 }
 function chatWelcome(){
  if(!profile())return '<div class="chat-start"><h1>Create a profile to get started</h1><button class="button button-primary" data-action="new-profile">New profile</button></div>';

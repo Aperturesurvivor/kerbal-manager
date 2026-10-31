@@ -39,6 +39,8 @@ Inside Mods, Browse and Installed rows expand details inline, one at a time. Cli
 
 **Chat** is the default tab and uses the full workspace for conversation, thinking status and review cards. **Mods** groups Installed and Browse, retaining inline details and search. **Config** contains game-version/setup, diagnostics, recovery, catalog and AI connection controls. Play is available from every tab. Each profile retains its own conversation, draft and last Mods view during the session.
 
+AI replies render Markdown: bold, italics, strikethrough, headings, nested lists, checklists, quotes, tables, links, and inline/fenced code. User messages stay literal. Model-provided HTML is escaped; only HTTP, HTTPS and email links can open, and images become links rather than loading remote content automatically. The renderer runs locally without new dependencies. Code blocks and wide tables scroll within the message.
+
 Choosing change review from Mods opens its card in Chat. Resolve never approves installation; Apply remains a separate human action. The three-dot thinking indicator appears only in the requesting profile and clears on success or failure; reduced-motion preferences disable its movement.
 
 Profiles and state live under `~/Library/Application Support/KerbalManager/`. APFS copies use independent copy-on-write files, never writable hard links. Copies on other filesystems require enough space for full contents. Operations reserve 5 GiB of free headroom. The app never deletes caches or user files to make room automatically.
@@ -91,6 +93,7 @@ For an MCP client, configure an absolute Python executable, arguments `-m kerbal
 python3 -m unittest discover -s tests -v
 node --check web/app.js
 node --test tests/test_workspace.cjs
+node --test tests/test_markdown.cjs
 ./script/build_and_run.sh --verify
 ```
 
@@ -110,9 +113,9 @@ Live evidence on the development Mac: a clean independent 1.12.5 profile; actual
 
 The new shell is tested against actual catalog/inventory and an existing TweakScale request, which resolved to ModuleManager, KSP Recall and TweakScale Redistributable without applying. Disposable fixture profiles exercise named drafts, detected version selection, copying, queue/dependency review, actual fixture-file installation, injected failure rollback, recovery, rename/order and reversible removal. The existing game installation and pending real request are retained.
 
-The backend retains its 54-test baseline; all 22 UI regression tests pass. Coverage adds profile lifecycle/version-drift checks, stale queue-update rejection, cross-profile async responses, release-selection races, persisted review/results, game-exit refresh and assistant tool/privacy bounds. Desktop and 390×844 layouts were checked in light/dark modes with no horizontal overflow and no browser warnings/errors. Physical touch, phone keyboard behavior, live provider calls and gameplay remain unverified.
+The backend retains its 54-test baseline; all 22 UI regression tests pass. Coverage adds profile lifecycle/version-drift checks, stale queue-update rejection, cross-profile async responses, release-selection races, persisted review/results, game-exit refresh and assistant tool/privacy bounds. Desktop and 390×844 layouts were checked in light/dark modes with no horizontal overflow and no browser warnings/errors. Physical touch, phone keyboard behavior and gameplay remain unverified; the later Markdown check below verifies a live provider reply.
 
-The Chat / Mods / Config workspace is installed in `~/Applications/Vector.app` and served by the existing private [Vector](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal/) route through loopback port 8908. Native build 11 uses one theme-matched 60-point header around the tab picker and Play button, with blank header space available for window dragging. Installation, launch, signature verification, tab clicks and both themes were checked; existing profile records and saved AI configuration were preserved.
+The Chat / Mods / Config workspace is installed in `~/Applications/Vector.app` and served by the existing private [Vector](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal/) route through loopback port 8908. Native build 12 uses one theme-matched 60-point header around the tab picker and Play button, with blank header space available for window dragging. Installation, launch, signature verification, tab clicks and both themes were checked; existing profile records and saved AI configuration were preserved.
 
 The separate integrated private beta is [Vector beta](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-next/), through loopback port 8912. Use the same owner’s Tailscale account; the serving Mac and relevant manager process must remain running. HTTPS assets and authenticated bootstrap were verified on this Mac, not on a physical remote device. The static `/kerbal-prototype/` remains a separate sample-data preview.
 
@@ -121,3 +124,6 @@ The separate integrated private beta is [Vector beta](https://josiahs-mac-mini.t
 The source is kept in the private `kerbal-manager` repository. License choice, public repository, and distribution signing remain decisions for the owner. No license grant or public publication is implied yet. See `THIRD_PARTY.md` for upstream attribution.
 
 The Vector rename preserves the existing application bundle identifier, Python module, private routes and `KerbalManager` data directory so profiles, history and saved credentials continue to use the same state.
+
+Markdown verification: 29 Node checks (22 workspace plus seven formatting/integration checks) and 54 Python tests pass. Build 12 is installed and signature-verified. A real OpenRouter reply rendered bold, italics, strikethrough, a heading, list, quote, table, code and a link in the native app, inspected in both themes. A 390px isolated browser sample using the same renderer and styles contains wide code in its own scroller without page overflow. Production and beta Markdown assets match source. No mod/setup operation was submitted.
+
