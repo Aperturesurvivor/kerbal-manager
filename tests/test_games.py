@@ -143,6 +143,26 @@ class GameTests(unittest.TestCase):
         self.assertTrue(base.exists())
         with self.assertRaises(ManagerError):self.engine.delete_game_version('1.11.2','fixture-delete-123456')
 
+    def test_incomplete_owned_cache_stays_visible_and_can_be_deleted(self):
+        base=game(self.engine.games.root/'macos-1.12.5')
+        (base/'.vector-base.json').write_text(json.dumps({'version':'1.12.5'}))
+        (base/'buildID.txt').unlink()
+        cached=next(v for v in self.engine.game_versions()['versions'] if v['version']=='1.12.5')
+        self.assertTrue(cached['cached']);self.assertTrue(cached['incomplete']);self.assertFalse(cached['ready'])
+        self.assertTrue(self.engine.delete_game_version('1.12.5')['removed'])
+        self.assertFalse(base.exists())
+
+    def test_pending_deletion_can_finish_after_ownership_marker_is_removed(self):
+        base=game(self.engine.games.root/'macos-1.12.5')
+        marker=base/'.vector-base.json';marker.write_text(json.dumps({'version':'1.12.5'}))
+        with patch.object(Path,'rmdir',side_effect=OSError('Injected interruption at final removal')):
+            with self.assertRaises(OSError):self.engine.delete_game_version('1.12.5','interrupted-delete-1234')
+        self.assertFalse(marker.exists())
+        cached=next(v for v in self.engine.game_versions()['versions'] if v['version']=='1.12.5')
+        self.assertTrue(cached['cached']);self.assertTrue(cached['incomplete'])
+        self.assertTrue(self.engine.delete_game_version('1.12.5','retry-delete-123456')['removed'])
+        self.assertFalse(base.exists())
+
     def fake_download(self, version='1.12.5'):
         def download(item, destination, report, cancelled, job_id):
             destination.rmdir()

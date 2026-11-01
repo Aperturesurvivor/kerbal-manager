@@ -200,7 +200,7 @@ class Engine:
         return self.bootstrap()
 
     def game_versions(self):
-        library = self.games.status()
+        library = self.games.status(self.store.all('game-base-delete'))
         for item in library['versions']:
             item['profiles'] = [{'name': p['name'], 'archived': bool(p.get('archived'))} for p in self.store.all('profile') if not p.get('draft') and p.get('version') == item['version']]
         return library
@@ -224,11 +224,13 @@ class Engine:
             for profile in self.store.all('profile'):
                 if profile.get('path') and Path(profile['path']).resolve().is_relative_to(base.resolve()):
                     raise ManagerError('A profile points directly into this cache. Move it to an independent profile before deleting.')
+            identity = list((base.lstat().st_dev, base.lstat().st_ino)) if base.exists() or base.is_symlink() else None
+            pending = next((p for p in self.store.all('game-base-delete') if p.get('owned') and p.get('result') is None and p.get('version') == version and p.get('identity') == identity), None)
+            self.games.deletion_target(version, pending['identity'] if pending else None)
             if request_id and not previous:
-                identity = list((base.lstat().st_dev, base.lstat().st_ino)) if base.exists() or base.is_symlink() else None
-                previous = {'version': version, 'identity': identity}
+                previous = {'version': version, 'identity': identity, 'owned': True}
                 self.store.put('game-base-delete', request_id, previous)
-            result = self.games.delete_base(version)
+            result = self.games.delete_base(version, pending['identity'] if pending else None)
             if request_id:
                 self.store.put('game-base-delete', request_id, {**previous, 'result': result})
             return result

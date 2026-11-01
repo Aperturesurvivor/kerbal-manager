@@ -137,54 +137,69 @@ class GameLibrary:
                 pass
         return result
 
-    def status(self):
+    def status(self, pending_deletions=()):
         detected = self.sources()
-        ready = {}
+        cached = {}
         for directory in self.root.iterdir():
             if directory.name.startswith('.') or directory.is_symlink() or not directory.is_dir():
                 continue
             record = read_json(directory / '.vector-base.json')
+            version = record.get('version')
+            if not version:
+                identity = [directory.stat().st_dev, directory.stat().st_ino]
+                pending = next((p for p in pending_deletions if p.get('owned') and p.get('result') is None and p.get('identity') == identity and directory.name == 'macos-' + p['version']), None)
+                if pending: version = pending['version']
+            if not isinstance(version, str) or not re.fullmatch(r'\d+\.\d+\.\d+', version) or directory.name != 'macos-' + version:
+                continue
+            ready = False
             try:
-                _, version = validate_game(directory)
-                if record.get('version') == version:
-                    ready[version] = {**record, 'logicalBytes': tree_bytes(directory)}
+                _, detected_version = validate_game(directory)
+                ready = version == detected_version and record.get('version') == version
             except (ManagerError, OSError):
                 pass
+            cached[version] = {**record, 'ready': ready, 'logicalBytes': tree_bytes(directory)}
         available = {item['version']: dict(item) for item in self.catalog.get('versions', [])}
         for item in detected:
             available.setdefault(item['version'], {'version': item['version']})
-        for version, item in ready.items():
+        for version, item in cached.items():
             available.setdefault(version, {'version': version})
         versions = []
         for version, item in available.items():
             local = next((source for source in detected if source['version'] == version), None)
-            versions.append({'version': version, 'ready': version in ready, 'detected': bool(local),
-                             'logicalBytes': ready.get(version, {}).get('logicalBytes', 0),
+            versions.append({'version': version, 'ready': cached.get(version, {}).get('ready', False), 'cached': version in cached, 'incomplete': version in cached and not cached[version]['ready'], 'detected': bool(local),
+                             'logicalBytes': cached.get(version, {}).get('logicalBytes', 0),
                              'source': local['source'] if local else None,
                              'downloadBytes': item.get('downloadBytes', 0), 'downloadable': bool(item.get('manifest')) and sys.platform == 'darwin',
-                             'dlc': ready.get(version, {}).get('dlc', local.get('dlc', False) if local else False)})
+                             'dlc': cached.get(version, {}).get('dlc', local.get('dlc', False) if local else False)})
         versions.sort(key=lambda item: tuple(map(int, item['version'].split('.'))), reverse=True)
         return {'versions': versions, 'detectedCount': len(detected), 'helperAvailable': self.helper.is_file(),
                 'steamConnected': (self.session_home / 'user.json').is_file(), 'platform': 'macos'}
 
-    def delete_base(self, version):
-        """Remove only an owned cache; caller holds the shared operation lock."""
+    def deletion_target(self, version, pending_identity=None):
         if not isinstance(version, str) or not re.fullmatch(r'\d+\.\d+\.\d+', version):
             raise ManagerError('Choose an installed KSP version.')
         destination = self.root / ('macos-' + version)
         if self.root.is_symlink() or self.root.resolve() != self.home.resolve() / 'game-bases':
             raise ManagerError('The game cache location needs inspection before deletion.')
         if destination.is_symlink(): raise ManagerError('A linked game cache cannot be deleted here.')
+        if not destination.exists(): return destination
+        marker = destination / '.vector-base.json'
+        identity = [destination.stat().st_dev, destination.stat().st_ino]
+        if not destination.is_dir() or marker.is_symlink() or (read_json(marker).get('version') != version and identity != pending_identity):
+            raise ManagerError('This folder is not a recognized Vector game cache.')
+        return destination
+
+    def delete_base(self, version, pending_identity=None):
+        """Remove only an owned cache; caller holds the shared operation lock."""
+        destination = self.deletion_target(version, pending_identity)
         if not destination.exists(): return {'version': version, 'removed': False}
         marker = destination / '.vector-base.json'
-        if not destination.is_dir() or marker.is_symlink() or read_json(marker).get('version') != version:
-            raise ManagerError('This folder is not a recognized Vector game cache.')
         # Keep ownership metadata until last so an interrupted cleanup can retry.
         for child in destination.iterdir():
             if child.name == marker.name: continue
             if child.is_symlink() or not child.is_dir(): child.unlink()
             else: shutil.rmtree(child)
-        marker.unlink(); destination.rmdir()
+        marker.unlink(missing_ok=True); destination.rmdir()
         return {'version': version, 'removed': True}
 
     def auth_for(self, job_id):
