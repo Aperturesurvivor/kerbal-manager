@@ -19,12 +19,13 @@ function saveChatRequests(){try{localStorage.setItem('vector-chat-requests-v1',J
 function fenceConversation(owner){return chatLoadSequence[owner]=(chatLoadSequence[owner]||0)+1;}
 async function loadConversation(owner=state.active,schedule=true){
  if(!owner)return null;
- const sequence=fenceConversation(owner);
+ const sequence=fenceConversation(owner),actionsVersion=actionRevision(owner);
  const data=await api('assistant/thread?'+new URLSearchParams({profile:owner}));
  if(sequence!==chatLoadSequence[owner]||data.profile!==owner)return null;
  const incoming=data.messages||[];
  const thread=chatThreads[owner]||(chatThreads[owner]=[]);
  if(JSON.stringify(incoming)!==JSON.stringify(thread))thread.splice(0,thread.length,...incoming);
+ acceptActionSnapshot({profile:owner,actions:data.actions,permission:data.permission},actionsVersion);
  chatOlderCounts[owner]=data.olderCount||0;chatRuns[owner]=data.run;chatLoaded[owner]=true;
  if(owner===state.active)messages=chatThreads[owner];
  syncChatPending();if(owner===state.active)renderChrome();
@@ -64,6 +65,7 @@ async function finishChatRun(owner,run,generation){
   if(effect.type==='installed')await go('installed');
   if(effect.type==='diagnose'){lastDiagnosis=effect.result;await go('diagnose');}
   if(effect.type==='detail')await revealDetail(effect.id);
+  if(effect.type==='action')await go('chat');
   if(effect.type==='queue')showQueue();
  }
  renderChrome();
@@ -121,17 +123,17 @@ function navigationMarkup(){return [['chat','Chat'],['mods','Mods'],['configurat
 function renderChrome(){
  renderProfileList();$('#app').dataset.view=navigationPage();
  $('#navigation').innerHTML=navigationMarkup();
- const attention=lastJob&&['failed','interrupted','cancelled'].includes(lastJob.status);
- $('#queue-status').hidden=!busy&&!queue().length&&!attention;
- $('#queue-status').textContent=busy?'View operation':attention?'Operation result':`Review ${queue().length} change${queue().length===1?'':'s'}`;
+ const modJob=hasActiveModActions()||B.recentJobs?.some(j=>j.id===B.activeJob&&j.chatAction);
+ $('#queue-status').hidden=!busy||!!modJob;
+ $('#queue-status').textContent='View operation';
  document.querySelector('[data-action="launch"]').disabled=!profile()||(!profile()?.available&&!profile()?.draft)||busy||profile()?.running||profile()?.needsRecovery;
  document.querySelector('[data-action="new-profile"]').disabled=busy;
  document.querySelectorAll('[data-profile-options]').forEach(button=>button.disabled=busy);
  paintTheme();positionSelections();renderChat();
  $('#chat-input').disabled=!profile()||thinkingInProfile();
  const send=$('#chat-form button[type="submit"]'),stop=$('#stop-chat'),running=activeChatRun(chatRuns[state.active]);
- send.disabled=!profile()||thinkingInProfile();send.hidden=running;
- stop.hidden=!running;stop.disabled=chatRuns[state.active]?.status==='stopping';
+ send.disabled=!profile()||thinkingInProfile()||!!permissionSaving[state.active];send.hidden=running;
+ stop.hidden=!running;syncPermissionPicker();stop.disabled=chatRuns[state.active]?.status==='stopping';
 }
 function syncSidebar(){
  const app=$('#app'),mobile=window.matchMedia('(max-width:700px)').matches;
@@ -183,17 +185,17 @@ function renderInstalled(){
 }
 function modsPicker(){return `<div class="mods-picker selection-track" data-motion-key="mods-view"><div class="selection-highlight" aria-hidden="true" hidden></div><nav aria-label="Mod views">${[['installed','Installed'],['discover','Browse']].map(([id,label])=>`<button class="mods-view ${page===id?'active':''}" data-page="${id}" aria-pressed="${page===id}">${label}</button>`).join('')}</nav></div>`;}
 function modEntry(m,row){
- return `<div class="mod-entry" data-mod-id="${esc(m.id)}">${row}<div class="mod-expansion" id="mod-detail-${esc(m.id)}" aria-hidden="true" inert></div></div>`;
+ return `<div class="mod-entry" data-mod-id="${esc(m.id)}">${row}<div class="mod-action-slot" data-mod-action-slot="${esc(m.id)}">${modActionMarkup(m.id)}</div><div class="mod-expansion" id="mod-detail-${esc(m.id)}" aria-hidden="true" inert></div></div>`;
 }
 function detailAttributes(id){return `data-detail="${esc(id)}" aria-expanded="false" aria-controls="mod-detail-${esc(id)}"`;}
 function detailChevron(){return icon('chevronDown').replace('<svg','<svg class="mod-chevron" aria-hidden="true"');}
-function installedRows(items){return items.length?`<div class="data-list">${items.map(m=>modEntry(m,`<div class="data-row"><button class="row-name" ${detailAttributes(m.id)}><span class="row-icon">${icon('box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.author)}</small></span>${detailChevron()}</button><span class="row-version">${esc(displayVersion(m.installedVersion||m.version))}</span><button class="icon-button" data-remove="${esc(m.id)}" aria-label="Queue removal of ${esc(m.name)}" ${!profile().managed||busy?'disabled':''}>${icon('trash')}</button></div>`)).join('')}</div>`:`<div class="setup-empty"><p>${installedQuery?'No matching installed mods.':'No CKAN-managed mods installed yet.'}</p><button class="button button-outline" data-page="discover">Browse mods</button></div>`;}
+function installedRows(items){return items.length?`<div class="data-list">${items.map(m=>modEntry(m,`<div class="data-row"><button class="row-name" ${detailAttributes(m.id)}><span class="row-icon">${icon('box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.author)}</small></span>${detailChevron()}</button><span class="row-version">${esc(displayVersion(m.installedVersion||m.version))}</span><button class="icon-button" data-remove="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" ${!profile().managed||busy?'disabled':''}>${icon('trash')}</button></div>`)).join('')}</div>`:`<div class="setup-empty"><p>${installedQuery?'No matching installed mods.':'No CKAN-managed mods installed yet.'}</p><button class="button button-outline" data-page="discover">Browse mods</button></div>`;}
 function catalogCard(m){
- const installed=B.inventory.managed.some(x=>x.id===m.id),queued=queue().some(x=>x.id===m.id);
+ const installed=B.inventory.managed.some(x=>x.id===m.id),action=latestManualAction(m.id),queued=action&&[...ACTION_ACTIVE,'awaiting_approval'].includes(action.status);
  const art=[m.media?.mainImage,...(m.media?.images||[])].find(image=>image&&typeof image.path==='string'&&/^\.\/api\/media\/[a-f0-9]{64}$/.test(image.path));
  const artwork=`<span class="catalog-card-art"><span class="catalog-art-fallback">${icon(m.category==='Visuals'?'cloud':'box')}<small>No preview available</small></span>${art?`<img src="${esc(art.path)}" alt="${esc(art.alt||m.name)}" loading="lazy" decoding="async">`:''}</span>`;
  const credit=art&&typeof art.source==='string'&&art.source.startsWith('https://')?`<a class="catalog-image-credit" href="${esc(art.source)}" target="_blank" rel="noopener noreferrer" title="${esc(art.credit||'Publisher image')}">${art.source.startsWith('https://www.curseforge.com/')?'CurseForge':'Image source'} ${icon('arrowUpRight')}</a>`:'';
- return modEntry(m,`<article class="mod-card catalog-card"><button class="catalog-card-open" ${detailAttributes(m.id)} aria-label="View ${esc(m.name)}">${artwork}<span class="catalog-card-copy"><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span></button><div class="catalog-card-footer"><span class="catalog-card-meta">${credit}</span><button class="button button-outline" data-install="${esc(m.id)}" data-release="${esc(m.version)}" ${installed||queued||busy||(!profile()?.draft&&profile()?.managed&&m.compatible===false)?'disabled':''} title="${m.compatible===false?'Not compatible with this profile':'Queue installation'}">${installed?'Installed':queued?'Queued':'Add'}</button></div></article>`);
+ return modEntry(m,`<article class="mod-card catalog-card"><button class="catalog-card-open" ${detailAttributes(m.id)} aria-label="View ${esc(m.name)}">${artwork}<span class="catalog-card-copy"><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span></button><div class="catalog-card-footer"><span class="catalog-card-meta">${credit}</span><button class="button button-outline" data-install="${esc(m.id)}" data-release="${esc(m.version)}" data-incompatible="${m.compatible===false}" ${installed||queued||busy||(!profile()?.draft&&profile()?.managed&&m.compatible===false)?'disabled':''} title="${m.compatible===false?'Not compatible with this profile':'Install with required dependencies'}">${installed?'Installed':queued?(action.status==='awaiting_approval'?'Waiting':'Installing…'):'Install'}</button></div></article>`);
 }
 function browseFilterCount(){return selectedCategories.length+(onlyCompatible&&!profile()?.draft?1:0)+(collection==='popular'?1:0);}
 function browseFilters(){
@@ -244,7 +246,7 @@ async function showDetail(id,version){
 }
 function renderDetail(animate=true){
  const m=selected,p=profile(),panel=detailPanel(m?.id);if(!m||!p||!panel||expandedMod!==m.id)return;
- const installed=B.inventory.managed.find(x=>x.id===m.id),queued=queue().some(q=>q.id===m.id);
+ const installed=B.inventory.managed.find(x=>x.id===m.id),action=latestManualAction(m.id),queued=action&&[...ACTION_ACTIVE,'awaiting_approval'].includes(action.status);
  let body='';
  if(detailTab==='Overview'){
   const art=m.media?.images?.[0];
@@ -253,7 +255,7 @@ function renderDetail(animate=true){
  if(detailTab==='Dependencies')body=m.depends.length?m.depends.map(d=>`<div class="dependency"><strong>${esc(d.name||(d.any_of||[]).map(x=>x.name).join(' or '))}</strong><span>Resolved by CKAN before Apply</span></div>`).join(''):'<p class="info-note">No required dependencies declared for this release.</p>';
  if(detailTab==='Versions')body=`<label class="field">Release<select id="release-select" aria-label="Mod version">${m.versions.map(v=>`<option value="${esc(v.version)}" ${v.version===m.version?'selected':''}>${esc(displayVersion(v.version))}${p.draft?'':v.compatible?' · compatible':' · different KSP version'}</option>`).join('')}</select></label><p class="info-note">Compatibility comes from publisher metadata. CKAN checks dependencies and conflicts when resolving your plan.</p>`;
  const tabs=`<div class="detail-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="detail-tabs">${['Overview','Dependencies','Versions'].map(t=>`<button class="${detailTab===t?'active':''}" data-detail-tab="${t}" aria-pressed="${detailTab===t}">${t}</button>`).join('')}</div></div>`;
- const footer=`<span>${installed?'Installed '+esc(installed.installedVersion||installed.version):bytes(m.size)}</span><button class="button button-primary" data-${installed?'remove':'install'}="${esc(m.id)}" ${busy||queued||(!p.draft&&p.managed&&!m.compatible&&!installed)?'disabled':''}>${installed?'Queue removal':queued?'Queued':'Queue install'}</button>`;
+ const footer=`<span>${installed?'Installed '+esc(installed.installedVersion||installed.version):bytes(m.size)}</span><button class="button button-primary" data-${installed?'remove':'install'}="${esc(m.id)}" ${busy||queued||(!p.draft&&p.managed&&!m.compatible&&!installed)?'disabled':''}>${installed?'Remove':queued?'Waiting':'Install'}</button>`;
  const releaseFocused=document.activeElement?.id==='release-select';
  const existing=panel.querySelector('.inline-mod-detail');
  const update=()=>{
@@ -308,24 +310,8 @@ function openGallery(index=0){
  index=(index+images.length)%images.length;const art=images[index];
  openDialog(selected.name,`Publisher artwork · ${index+1} of ${images.length}`,`<figure class="gallery-view"><img src="${esc(art.path)}" alt="${esc(art.alt||selected.name)}"><figcaption>${esc(art.credit)} · Not release-specific <a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">View source</a></figcaption></figure>`,`<button class="button button-outline" data-action="back-detail">Back to mod</button><div class="gallery-arrows"><button class="button button-outline" data-gallery-index="${index-1}">Previous</button><button class="button button-outline" data-gallery-index="${index+1}">Next</button></div>`,'gallery');
 }
-async function addInstall(id,version){
- if(profile().draft){await go('configuration');await configureProfile();return;}
- if(!profile().managed){editProfile(state.active,'duplicate');return;}
- if(busy)throw Error('Wait for the current operation to finish.');
- if(queue().some(q=>q.type!=='install'))throw Error('Apply or clear pending removals before queuing installations.');
- if(queue().some(q=>q.id===id)){showQueue();return;}
- const owner=state.active,mod=selected?.id===id?selected:await api('mods/'+encodeURIComponent(id)+'?profile='+owner);
- if(owner!==state.active)return;
- const updated=await api('queue',{profile:owner,expected:queue(),items:[...queue(),{id,type:'install',version:version||mod.version}]});
- if(owner!==state.active)return;B.queue=updated;
- renderChrome();if(page==='discover')renderCatalog();else restoreInlineDetail();toast(mod.name+' queued for review.');
-}
-async function addRemoval(id){
- if(!profile().managed)throw Error('Duplicate this view-only installation to change mods independently.');
- if(queue().some(q=>q.type!=='remove'))throw Error('Apply or clear pending installations before queuing removals.');
- const owner=state.active;
- if(!queue().some(q=>q.id===id)){const updated=await api('queue',{profile:owner,expected:queue(),items:[...queue(),{id,type:'remove'}]});if(owner!==state.active)return;B.queue=updated;}renderChrome();restoreInlineDetail();showQueue();
-}
+async function addInstall(id,version){return submitModAction(id,'install',version||(selected?.id===id?selected.version:null));}
+async function addRemoval(id){return submitModAction(id,'remove');}
 function changeCard(title,subtitle,body,footer){
  return `<section class="change-card" aria-labelledby="change-card-title"><header class="change-card-header"><div><h3 id="change-card-title" tabindex="-1">${esc(title)}</h3><p>${esc(subtitle)}</p></div><button class="icon-button" data-action="hide-changes" aria-label="Hide change review">${icon('close')}</button></header><div class="change-card-body">${body}</div><footer class="change-card-footer">${footer}</footer></section>`;
 }
@@ -378,12 +364,14 @@ function updateChangeJob(job){
  card.job=job;if(job.profile===state.active)renderChat();
 }
 function showJob(job){
+ if(job?.chatAction){openDialog('Operation details',state.profiles.find(p=>p.id===job.profile)?.name||'Profile',jobBody(job),'<button class="button button-outline" data-action="close">Close</button>');return;}
  if(!job)return;lastJob=job;const owner=state.profiles.find(p=>p.id===job.profile);
  if(['Resolve change plan','Apply reviewed changes'].includes(job.label)&&job.profile===state.active){openChangeCard({kind:'job',job});return;}
  openDialog(job.label,`${job.targetName||owner?.name||'Profile operation'} · ${job.status}`,`<div id="job-detail">${jobBody(job)}</div>`,`<span id="job-state">${esc(job.status)}</span>${['queued','running'].includes(job.status)?`<button class="button button-outline" data-cancel="${esc(job.id)}">Cancel safely</button>`:`<button class="button button-outline" data-action="dismiss-job">Close</button>`}${job.gameVersion&&['failed','cancelled','interrupted'].includes(job.status)?`<button class="button button-primary" data-retry-game="${esc(job.id)}">Retry setup</button>`:''}${job.status==='succeeded'&&job.label==='Resolve change plan'&&job.result?.id?`<button class="button button-primary" data-review-plan="${esc(job.result.id)}">Review plan</button>`:''}`,'job');
 }
 function watch(job,open=true){
- if(!job)return;lastJob=job;B.activeJob=job.id;busy=true;renderChrome();if(open)showJob(job);clearTimeout(pollTimer);
+ if(!job)return;
+ if(job.chatAction){scheduleActionPoll(job.profile,100);return;}lastJob=job;B.activeJob=job.id;busy=true;renderChrome();if(open)showJob(job);clearTimeout(pollTimer);
  let failures=0;
  async function poll(){
   try{
@@ -451,7 +439,7 @@ function showActivity(){
  openDialog('Recent operations',profile()?.name||'Your workspace',jobs.length?jobs.map(job=>`<div class="history-item"><div><strong>${esc(job.label)}</strong><small>${esc(job.status)} · ${new Date(job.ended||job.created).toLocaleString()}</small></div><button class="button button-outline" data-job="${esc(job.id)}">View result</button></div>`).join(''):'<p class="info-note">No operations for this profile yet.</p>',`<button class="button button-outline" data-action="close">Close</button>`);
 }
 function settings(){
- openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>Game versions<p>Find games and prepare versions automatically</p></div><button class="button button-outline" data-action="game-settings">Manage</button></div><div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
+ openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>Game versions<p>Find games and prepare versions automatically</p></div><button class="button button-outline" data-action="game-settings">Manage</button></div>${queue().length?`<div class="setting-row"><div>Previous pending requests<p>Retained from the earlier queue workflow.</p></div><button class="button button-outline" data-action="clear-legacy-queue">Clear requests</button></div>`:''}<div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
 }
 function connectionSettings(saved=false){
  const a=B.assistant||{},provider=a.configured?(a.providerId||'openai'):'openrouter',model=a.configured?a.model:'openai/gpt-6-luna';
@@ -474,7 +462,7 @@ async function saveConnection(form){
  finally{if(submit.isConnected)submit.disabled=false;}
 }
 async function ask(text){
- text=text.trim();if(!text||!profile()||thinkingInProfile())return false;
+ text=text.trim();if(!text||!profile()||thinkingInProfile()||permissionSaving[state.active])return false;
  if(!B.assistant?.configured){settings();toast('Complete the secure AI connection first.');return false;}
  const owner=state.active,generation=profileGeneration;
  let accepted=false;
@@ -502,6 +490,7 @@ async function ask(text){
 }
 async function dispatch(button){
  const d=button.dataset;
+ if(d.modDecision){await decideModAction(d.owner,d.modAction,d.modDecision);return;}
  if(button.matches('a.brand')){await go('chat');return;}
  if(d.page){await go(d.page);return;}
  if(d.prompt){await ask(d.prompt);return;}
@@ -546,6 +535,7 @@ async function dispatch(button){
   case 'game-settings':await gameSettings();break;
   case 'add-installation':addInstallation();break;
   case 'back-detail':closeDialog();break;
+  case 'clear-legacy-queue':{const owner=state.active,updated=await api('queue',{profile:owner,expected:queue(),items:[]});if(owner===state.active){B.queue=updated;settings();}break;}
   case 'queue':showQueue();break;
   case 'revise':showQueue();break;
   case 'resolve':watch(await api('plan',{profile:state.active}));break;
@@ -571,6 +561,7 @@ document.addEventListener('input',event=>{
  if(event.target.id==='installed-search'){collapseDetail();installedQuery=event.target.value;const items=B.inventory.managed.filter(m=>!m.official&&`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(items);}
 });
 document.addEventListener('change',event=>{
+ if(event.target.id==='chat-permission')savePermissionMode(event.target.value);
  if(event.target.id==='ai-provider')updateConnectionProvider();
  if(event.target.id==='catalog-collection'){collection=event.target.value;offset=0;syncBrowseFilters();loadCatalog();}
  if(event.target.dataset.filterCategory){const value=event.target.dataset.filterCategory;selectedCategories=event.target.checked?[...selectedCategories,value]:selectedCategories.filter(c=>c!==value);category='All mods';offset=0;syncBrowseFilters();loadCatalog();}

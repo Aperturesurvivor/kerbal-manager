@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
 <title>Vector</title>
-<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./markdown.js" defer></script><script src="./workspace.js" defer></script><script src="./controls.js" defer></script><script src="./app.js" defer></script>
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./markdown.js" defer></script><script src="./workspace.js" defer></script><script src="./controls.js" defer></script><script src="./actions.js" defer></script><script src="./app.js" defer></script>
 </head>
 <body>
 <div class="app" id="app" data-view="chat">
@@ -45,7 +45,7 @@
      </div>
     </div>
     <div class="composer-content">
-     <form id="chat-form" class="chat-composer"><textarea id="chat-input" rows="1" maxlength="4000" placeholder="Ask about this profile…" aria-label="Message for this profile"></textarea><div class="composer-actions"><button id="reopen-conversation" class="icon-button" type="button" data-action="reopen-chat" aria-label="Show conversation" title="Show conversation" aria-controls="conversation-drawer" aria-expanded="false" hidden><span data-icon="chevronUp"></span></button><button id="stop-chat" class="button button-primary" type="button" data-action="stop-chat" aria-label="Stop response" title="Stop response" hidden><span class="stop-symbol" aria-hidden="true"></span></button><button class="button button-primary" type="submit" aria-label="Send message"><span data-icon="rocket"></span></button></div></form>
+     <form id="chat-form" class="chat-composer"><textarea id="chat-input" rows="1" maxlength="4000" placeholder="Ask about this profile…" aria-label="Message for this profile"></textarea><div class="composer-footer"><div class="chat-permission-picker" data-mode="ask"><span data-icon="shield"></span><select id="chat-permission" aria-label="Chat permissions"><option value="ask" data-description="Ask before changing this profile’s mods.">Ask for approval</option><option value="auto" data-description="Install new mods automatically. Ask before removals or existing-mod changes.">Approve for me</option><option value="full" data-description="Automatically install and remove profile mods. CKAN validation and recovery stay on.">Full profile access</option></select></div><div class="composer-actions"><button id="reopen-conversation" class="icon-button" type="button" data-action="reopen-chat" aria-label="Show conversation" title="Show conversation" aria-controls="conversation-drawer" aria-expanded="false" hidden><span data-icon="chevronUp"></span></button><button id="stop-chat" class="button button-primary" type="button" data-action="stop-chat" aria-label="Stop response" title="Stop response" hidden><span class="stop-symbol" aria-hidden="true"></span></button><button class="button button-primary" type="submit" aria-label="Send message"><span data-icon="rocket"></span></button></div></div></form>
     </div>
     </div>
     <p class="chat-note">AI uses this profile · Review changes before applying</p>

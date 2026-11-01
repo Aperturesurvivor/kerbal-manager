@@ -4,7 +4,9 @@ const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
 function renderer(preferences=null,storage={}){
  const main={innerHTML:'',dataset:{}};
- const context=vm.createContext({crypto:require('node:crypto').webcrypto,chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:key=>storage[key]??(key==='kerbal-manager-ui-v2'?JSON.stringify(preferences):null),setItem:(key,value)=>{storage[key]=value;}},document:{querySelector:()=>main,getElementById:()=>null},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{},rememberSelectionPositions:()=>{}});
+ const context=vm.createContext({crypto:require('node:crypto').webcrypto,chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:key=>storage[key]??(key==='kerbal-manager-ui-v2'?JSON.stringify(preferences):null),setItem:(key,value)=>{storage[key]=value;}},document:{querySelector:()=>main,querySelectorAll:()=>[],getElementById:()=>null},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{},rememberSelectionPositions:()=>{}});
+ const motion=readFileSync(new URL('../web/workspace.js',`file://${__filename}`),'utf8');vm.runInContext(motion.slice(motion.indexOf('const esc='),motion.indexOf('const $=')),context);
+ vm.runInContext(readFileSync(new URL('../web/actions.js',`file://${__filename}`),'utf8'),context);
  const source=readFileSync(new URL('../web/app.js',`file://${__filename}`),'utf8');
  vm.runInContext(source.split("document.addEventListener('click'")[0],context);
  vm.runInContext('renderChrome=()=>{};closeSidebar=()=>{};toast=()=>{};',context);
@@ -74,8 +76,8 @@ test('catalog cards use local publisher artwork, credit and existing queue actio
  const card=vm.runInContext('catalogCard(cardMod)',context);
  assert.match(card,/catalog-card-art/);assert.match(card,/<img[^>]*src="\.\/api\/media\/[a-f0-9]{64}"/);
  assert.match(card,/Publisher/);assert.match(card,/data-install="Waterfall"/);assert.match(card,/data-detail="Waterfall"/);
- vm.runInContext(`B.queue=[{id:'Waterfall',type:'install'}]`,context);
- assert.match(vm.runInContext('catalogCard(cardMod)',context),/disabled[^>]*>Queued/);
+ vm.runInContext(`profileActions[state.active]=[{id:'pending',profile:state.active,origin:'manual',status:'resolving',requests:[{id:'Waterfall',type:'install'}]}]`,context);
+ assert.match(vm.runInContext('catalogCard(cardMod)',context),/disabled[^>]*>Installing…/);
  vm.runInContext(`B.queue=[];B.inventory.managed=[{id:'Waterfall'}]`,context);
  assert.match(vm.runInContext('catalogCard(cardMod)',context),/disabled[^>]*>Installed/);
 });
@@ -164,7 +166,7 @@ test('resolved review labels dependencies and keeps Apply explicit and profile-s
 });
 test('a queue response cannot replace another profile’s queue after switching',async()=>{
  const {context}=renderer();
- vm.runInContext(`state.profiles=[{id:'one',name:'One',managed:true},{id:'two',name:'Two',managed:true}];state.active='one';B={queue:[]};selected={id:'Waterfall',name:'Waterfall',version:'1'};api=()=>new Promise(resolve=>{finishQueue=resolve});pending=addInstall('Waterfall');state.active='two';B={queue:[{id:'Other',type:'install'}]};finishQueue([{id:'Waterfall',type:'install'}]);`,context);
+ vm.runInContext(`state.profiles=[{id:'one',name:'One',managed:true},{id:'two',name:'Two',managed:true}];state.active='one';B={queue:[]};selected={id:'Waterfall',name:'Waterfall',version:'1'};api=()=>new Promise(resolve=>{finishQueue=resolve});pending=addInstall('Waterfall');state.active='two';B={queue:[{id:'Other',type:'install'}]};finishQueue({id:'operation',profile:'one',origin:'manual',status:'resolving',requests:[{id:'Waterfall',type:'install'}]});`,context);
  await vm.runInContext('pending',context);
  assert.equal(vm.runInContext('B.queue[0].id',context),'Other');
 });
@@ -303,4 +305,42 @@ test('hidden sidebar preference persists independently of the mobile overlay',()
  assert.equal(vm.runInContext('classes.has("sidebar-open")',context),false);
  assert.equal(vm.runInContext('scrim.hidden',context),true);
  assert.equal(vm.runInContext('sidebar.inert',context),true);
+});
+
+test('permission cards show a concrete single approval instead of the old resolve/apply steps',()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];actionFixture={id:'run-one',profile:'one',origin:'chat',status:'awaiting_approval',requests:[{id:'Waterfall',name:'Waterfall',type:'install'}],changes:[{id:'Waterfall',name:'<Waterfall>',type:'install',version:'1',requested:true},{id:'ModuleManager',name:'ModuleManager',type:'install',version:'4',requested:false}],downloadBytes:2048}`,context);
+ const html=vm.runInContext('permissionCard(actionFixture)',context);
+ assert.match(html,/Allow once/);assert.match(html,/Decline/);assert.match(html,/Required dependency/);assert.match(html,/&lt;Waterfall&gt;/);
+ assert.doesNotMatch(html,/Resolve plan|Apply changes|<Waterfall>/);
+ vm.runInContext(`actionFixture.status='completed';actionFixture.verified=true`,context);
+ const done=vm.runInContext('permissionCard(actionFixture)',context);assert.match(done,/verified/i);assert.doesNotMatch(done,/data-mod-decision="allow"/);
+});
+test('direct Install sends one typed action and leaves the manual queue untouched',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',managed:true,available:true}];page='discover';B={queue:[{id:'Old',type:'install'}],inventory:{managed:[]}};calls=[];api=async (route,data)=>{calls.push({route,data});return {id:'manual-action',profile:'one',origin:'manual',status:'resolving',requests:[{id:'Waterfall',type:'install'}]}};refreshModActionSlots=()=>{};`,context);
+ await vm.runInContext(`addInstall('Waterfall','1.0')`,context);
+ assert.equal(vm.runInContext('calls.length',context),1);assert.equal(vm.runInContext('calls[0].route',context),'mod-action');
+ assert.equal(vm.runInContext('calls[0].data.version',context),'1.0');assert.equal(vm.runInContext('B.queue[0].id',context),'Old');
+ assert.equal(vm.runInContext('page',context),'discover');
+});
+test('permission changes stay bound to their originating profile',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'},{id:'two',name:'Two'}];api=()=>new Promise(resolve=>{finishPermission=resolve});pending=savePermissionMode('full');state.active='two';finishPermission({mode:'full',revision:1});`,context);
+ await vm.runInContext('pending',context);
+ assert.equal(vm.runInContext('permissionFor("one").mode',context),'full');assert.equal(vm.runInContext('permissionFor("two").mode',context),'ask');
+});
+
+test('an older action snapshot cannot erase a newly accepted install',()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';oldActionRevision=actionRevision('one');acceptModAction({id:'new',profile:'one',origin:'manual',status:'resolving',requests:[]});staleAccepted=acceptActionSnapshot({profile:'one',permission:{mode:'ask',revision:0},actions:[]},oldActionRevision)`,context);
+ assert.equal(vm.runInContext('staleAccepted',context),false);assert.equal(vm.runInContext('actionsFor()[0].id',context),'new');
+});
+test('retry after a lost install response reuses its request ID and refreshes an already completed result',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',managed:true}];page='discover';B={queue:[],inventory:{managed:[]}};requests=[];attempts=0;refreshModActionSlots=()=>{};api=async (route,data)=>{if(route==='mod-action'){requests.push(data);if(++attempts===1)throw Error('Connection lost');return {id:'done',profile:'one',origin:'manual',status:'completed',requests:[{id:'Waterfall',type:'install'}]};}return {active:'one',profiles:state.profiles,queue:[],inventory:{managed:[{id:'Waterfall'}]},activeJob:null};}`,context);
+ await assert.rejects(vm.runInContext(`addInstall('Waterfall','1')`,context));
+ await vm.runInContext(`addInstall('Waterfall','1')`,context);
+ assert.equal(vm.runInContext('requests[0].requestId===requests[1].requestId',context),true);
+ assert.equal(vm.runInContext('B.inventory.managed[0]?.id',context),'Waterfall');
 });

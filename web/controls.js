@@ -16,7 +16,7 @@
   previous.button.setAttribute('aria-expanded','false');previous.button.removeAttribute('aria-controls');
   if(restore&&previous.button.isConnected)previous.button.focus({preventScroll:true});
  }
- function optionsFor(select){return [...select.options].map(option=>({label:option.label,disabled:option.disabled||option.parentElement?.disabled===true}));}
+ function optionsFor(select){return [...select.options].map(option=>({label:option.label,description:option.dataset.description||'',disabled:option.disabled||option.parentElement?.disabled===true}));}
  function highlight(index){
   if(!open||index<0)return;open.index=index;
   for(const item of open.menu.querySelectorAll('button[data-index]'))item.classList.toggle('is-highlighted',Number(item.dataset.index)===index);
@@ -36,13 +36,14 @@
   options.forEach((option,index)=>{
    const item=document.createElement('button');item.type='button';item.setAttribute('role','option');item.tabIndex=-1;item.dataset.index=String(index);item.disabled=option.disabled;item.setAttribute('aria-selected',String(index===select.selectedIndex));
    const text=document.createElement('span');text.textContent=option.label;
+   if(option.description){const help=document.createElement('small');help.textContent=option.description;text.append(help);}
    const check=document.createElement('span');check.className='option-check';check.setAttribute('aria-hidden','true');check.textContent=index===select.selectedIndex?'✓':'';
    item.append(text,check);menu.append(item);item.addEventListener('pointerenter',()=>{if(!item.disabled)highlight(index);});
    item.addEventListener('click',()=>{select.selectedIndex=index;refresh(control);close(true);button.removeAttribute('aria-invalid');select.dispatchEvent(new Event('change',{bubbles:true}));});
   });
   document.body.append(menu);button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',menu.id);
   open={...control,menu,index:select.selectedIndex,query:'',typedAt:0};
-  const rect=button.getBoundingClientRect(),width=Math.min(Math.max(rect.width,190),window.innerWidth-24);
+  const rect=button.getBoundingClientRect(),width=Math.min(Math.max(rect.width,options.some(o=>o.description)?340:190),window.innerWidth-24);
   menu.style.width=width+'px';menu.style.left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12))+'px';
   const below=window.innerHeight-rect.bottom-18,above=rect.top-18;
   menu.style.maxHeight=Math.max(80,Math.min(280,Math.max(below,above)))+'px';
@@ -63,7 +64,7 @@
     control={select,button,text,label};controls.set(select,control);
     button.addEventListener('click',()=>show(control));
     button.addEventListener('keydown',event=>{if(!open&&['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();show(control);if(open)highlight(choiceIndex(optionsFor(select),select.selectedIndex,event.key));}});
-    select.addEventListener('change',()=>refresh(control));
+    select.addEventListener('change',()=>refresh(control));select.addEventListener('vector-select-refresh',()=>refresh(control));
     select.addEventListener('invalid',event=>{event.preventDefault();button.focus();button.setAttribute('aria-invalid','true');},true);
    }
    refresh(control);
