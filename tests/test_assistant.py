@@ -24,14 +24,23 @@ class AssistantTests(unittest.TestCase):
     def call(self,name,args,call='one'):
         return {'type':'function_call','name':name,'arguments':json.dumps(args),'call_id':call}
     def text(self,text):return {'output':[{'type':'message','content':[{'type':'output_text','text':text}]}]}
-    def test_search_uses_normal_browse_and_does_not_leak_paths(self):
+    def test_search_returns_catalog_results_without_navigation_or_leaking_paths(self):
         assistant=self.assistant([{'output':[self.call('search_mods',{'query':'Waterfall','category':'All mods'})]},self.text('Showing Waterfall.')])
         result=assistant.run(self.profile['id'],[{'role':'user','text':'Find Waterfall'}])
-        self.assertEqual(result['effects'][0]['type'],'browse')
-        self.assertEqual(result['effects'][0]['query'],'Waterfall')
+        self.assertEqual(result['effects'],[])
+        output=json.loads(self.payloads[1]['input'][-1]['output'])
+        self.assertGreater(output['total'],0)
+        self.assertTrue(output['items'])
+        self.assertNotIn('navigate',[t['name'] for t in self.payloads[0]['tools']])
         self.assertNotIn(str(self.root),json.dumps(self.payloads))
         self.assertFalse(self.payloads[0]['store'])
         self.assertEqual(self.engine.store.get('queue',self.profile['id'],[]),[])
+    def test_old_navigation_calls_are_rejected_without_effects(self):
+        assistant=self.assistant([]);effects=[]
+        result=assistant.execute('navigate',{'page':'installed'},self.profile,effects)
+        self.assertIn('not available',result['error'])
+        self.assertEqual(effects,[])
+
     def test_apply_and_unknown_arguments_are_never_executed(self):
         assistant=self.assistant([{'output':[self.call('apply',{'plan':'anything'})]},self.text('Use the review screen.')])
         result=assistant.run(self.profile['id'],[{'role':'user','text':'Apply everything'}])
@@ -55,7 +64,7 @@ class AssistantTests(unittest.TestCase):
             with self.assertRaises(ManagerError):assistant.run(self.profile['id'],messages)
         self.assertFalse(self.payloads)
     def test_tool_loop_is_bounded(self):
-        responses=[{'output':[self.call('navigate',{'page':'installed'},str(i))]} for i in range(10)]
+        responses=[{'output':[self.call('installed_mods',{},str(i))]} for i in range(10)]
         assistant=self.assistant(responses)
         result=assistant.run(self.profile['id'],[{'role':'user','text':'Keep going forever'}])
         self.assertLessEqual(len(self.payloads),6)

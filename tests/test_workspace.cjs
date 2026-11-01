@@ -196,11 +196,21 @@ test('idle status refresh re-enables Play after the game exits',async()=>{
  await vm.runInContext('refreshStatus()',context);
  assert.equal(vm.runInContext('runningShown',context),false);
 });
-test('assistant effect processing stops if a profile changes during navigation',async()=>{
- const {context}=renderer();
- vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'},{id:'two',name:'Two'}];B={assistant:{configured:true},queue:[]};messages=[];renderChrome=()=>{};api=async path=>path==='assistant/runs'?{id:'saved-run',profile:'one',status:'succeeded',text:'Result',effects:[{type:'browse'},{type:'diagnose',result:{profile:'one'}}]}:path.startsWith('assistant/thread')?{profile:'one',messages:[],run:{id:'saved-run',profile:'one',status:'succeeded'}}:{active:'one',profiles:state.profiles,assistant:{configured:true},queue:[]};go=async()=>{state.active='two';profileGeneration++};`,context);
- await vm.runInContext(`ask('Show and check mods')`,context);
- assert.equal(vm.runInContext('state.active',context),'two');assert.equal(vm.runInContext('lastDiagnosis',context),null);
+test('assistant completion never changes tabs, filters, details, or Settings, including legacy effects',async()=>{
+ for(const view of ['chat','installed','discover','configuration','settings']){
+  const {context}=renderer();
+  vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];page=${JSON.stringify(view==='settings'?'chat':view)};settingsActive=${view==='settings'};query='My search';category='Parts';selectedCategories=['Parts Pack'];expandedMod='My mod';chatRuns.one={id:'saved-run'};
+   loadConversation=async()=>{};api=async()=>({active:'one',profiles:state.profiles,assistant:{configured:true},queue:[]});
+   go=revealDetail=showQueue=()=>{throw Error('Assistant changed the workspace')};
+   completed={id:'saved-run',effects:[{type:'browse',query:'Waterfall'},{type:'configuration'},{type:'installed'},{type:'diagnose',result:{profile:'one',checks:[]}},{type:'detail',id:'Waterfall'},{type:'action'},{type:'queue'}]};`,context);
+  await vm.runInContext('finishChatRun("one",completed,profileGeneration)',context);
+  assert.equal(vm.runInContext('page',context),view==='settings'?'chat':view);
+  assert.equal(vm.runInContext('settingsActive',context),view==='settings');
+  assert.equal(vm.runInContext('query',context),'My search');
+  assert.equal(vm.runInContext('category',context),'Parts');
+  assert.equal(vm.runInContext('expandedMod',context),'My mod');
+  assert.equal(vm.runInContext('lastDiagnosis.profile',context),'one');
+ }
 });
 test('completed resolver output can reopen its persisted review',()=>{
  const {context}=renderer();

@@ -82,15 +82,10 @@ async function finishChatRun(owner,run,generation){
  if(!current())return;
  const data=await api(bootstrapPath(owner));if(!current()||data.active!==owner)return;
  syncState(data);
+ // Completed runs may contain effects saved by older app versions. Never let
+ // an assistant completion navigate, open review UI, or replace user filters.
  for(const effect of run.effects||[]){
-  if(!current())break;
-  if(effect.type==='browse'){query=effect.query||'';category=effect.category||'All mods';selectedCategories=[];collection=effect.collection||collection;if(effect.compatible!==undefined)onlyCompatible=effect.compatible;offset=0;await go('discover');}
-  if(effect.type==='configuration')await go('configuration');
-  if(effect.type==='installed')await go('installed');
-  if(effect.type==='diagnose'){lastDiagnosis=effect.result;await go('diagnose');}
-  if(effect.type==='detail')await revealDetail(effect.id);
-  if(effect.type==='action')await go('chat');
-  if(effect.type==='queue')showQueue();
+  if(effect.type==='diagnose')lastDiagnosis=effect.result;
  }
  renderChrome();
 }
