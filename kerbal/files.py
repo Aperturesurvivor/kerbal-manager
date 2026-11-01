@@ -14,6 +14,9 @@ import uuid
 RESERVE = 5 * 1024**3
 STOCK = {"Squad", "SquadExpansion"}
 VOLATILE = {"CKAN", "GameData", "saves", "thumbs", "SteamCache", "Screenshots", "Logs", "KSP.log", ".DS_Store"}
+LEGACY_RECOVERY_ROOTS = ("GameData", "CKAN", "settings.cfg", "PartDatabase.cfg")
+RECOVERY_ROOTS = LEGACY_RECOVERY_ROOTS + ("Ships", "Missions", "Tutorial", "Scenarios")
+RECOVERY_MANIFEST = ".vector-recovery.json"
 
 
 class ManagerError(Exception):
@@ -49,7 +52,12 @@ def managed_root(profile, root):
         raise ManagerError("This installation is view-only. Create a managed profile to make changes.")
     if not inside(folder, Path(root) / "profiles"):
         raise ManagerError("Profile directory is outside the managed workspace.")
-    for name in ("GameData", "CKAN"):
+    check_independent_trees(folder, RECOVERY_ROOTS)
+    return folder
+
+
+def check_independent_trees(folder, names):
+    for name in names:
         tree = folder / name
         if tree.is_symlink():
             raise ManagerError(f"{name} is a symbolic link. Changes are blocked to preserve isolation.")
@@ -57,7 +65,6 @@ def managed_root(profile, root):
             for entry in tree.rglob("*"):
                 if entry.is_symlink():
                     raise ManagerError("Mod data contains a symbolic link. Replace it with independent files before making changes or recovery points.")
-    return folder
 
 
 def running_in(root):
@@ -153,11 +160,11 @@ def profile_fingerprint(root):
     """Detect edits to files/registry between review and apply without reading GBs."""
     root = Path(root)
     digest = hashlib.sha256()
-    for name in ("GameData", "CKAN"):
+    for name in RECOVERY_ROOTS:
         tree = root / name
         if not tree.exists():
             continue
-        for entry in sorted(tree.rglob("*")):
+        for entry in [tree, *sorted(tree.rglob("*"))]:
             if entry.name in {"registry.locked", "GUIConfig.json", "playtime.json"}:
                 continue
             stat = entry.lstat()
@@ -185,7 +192,16 @@ def stage_restore(profile_root, snapshot_root):
     profile_root, snapshot_root = Path(profile_root), Path(snapshot_root)
     token = uuid.uuid4().hex
     staged, previous, swapped = {}, {}, []
-    names = ("GameData", "CKAN", "settings.cfg", "PartDatabase.cfg")
+    manifest = snapshot_root / RECOVERY_MANIFEST
+    names = LEGACY_RECOVERY_ROOTS
+    if manifest.exists() or manifest.is_symlink():
+        if manifest.is_symlink(): raise ManagerError("Invalid recovery coverage manifest.")
+        data = read_json(manifest)
+        if data != {"version": 1, "roots": list(RECOVERY_ROOTS)}:
+            raise ManagerError("Invalid or unsupported recovery coverage manifest.")
+        names = RECOVERY_ROOTS
+    check_independent_trees(profile_root, names)
+    check_independent_trees(snapshot_root, names)
     try:
         for name in names:
             if (snapshot_root / name).exists():

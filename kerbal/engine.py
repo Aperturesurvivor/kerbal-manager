@@ -13,7 +13,7 @@ import uuid
 
 from .catalog import Catalog, compatible
 from .ckan import CKAN, parse_changes, same_changes
-from .files import ManagerError, check_space, copy_profile, independent_copy, managed_root, operation_lock, profile_fingerprint, read_json, running_in, stage_restore, tree_bytes, validate_game
+from .files import ManagerError, check_space, copy_profile, independent_copy, managed_root, operation_lock, profile_fingerprint, read_json, running_in, stage_restore, tree_bytes, validate_game, RECOVERY_ROOTS, RECOVERY_MANIFEST
 from .store import Store
 from .media import MediaLibrary
 from .games import GameLibrary
@@ -338,6 +338,7 @@ class Engine:
             output = self.ckan.preview(root, action, modules)
             if cancelled(): raise ManagerError("Planning cancelled.")
             changes = parse_changes(output, action, self.catalog, self.installed_metadata(p))
+            self.check_recovery_coverage(p, changes)
             self.catalog.load()
             plan = {"id": uid(), "profile": identifier, "action": action, "requests": requests, "changes": changes, "catalog": self.catalog.fingerprint, "fingerprint": profile_fingerprint(root), "created": now(), "used": False, "output": output, "downloadBytes": sum(x["size"] for x in changes) if action == "install" else 0}
             self.store.put("plan", plan["id"], plan)
@@ -352,16 +353,42 @@ class Engine:
         plan["expired"] = (datetime.now(timezone.utc) - datetime.fromisoformat(plan["created"])).total_seconds() > 1800
         return plan
 
+    def check_recovery_coverage(self, p, changes):
+        """Fail before CKAN writes anywhere our recovery points cannot restore."""
+        registry = read_json(Path(p['path']) / 'CKAN/registry.json').get('installed_modules', {})
+        for change in changes:
+            entry = registry.get(change['id'], {})
+            mod = self.catalog.metadata(change['id'], change['version']) if change['type'] == 'install' else entry.get('source_module')
+            if not isinstance(mod, dict):
+                raise ManagerError('Cannot establish recovery coverage for ' + change['id'] + '. Resolve a fresh plan.')
+            directives = mod.get('install', [{'install_to': 'GameData'}])
+            if not isinstance(directives, list) or any(not isinstance(d, dict) for d in directives):
+                raise ManagerError('Invalid package recovery targets for ' + change['id'])
+            for directive in directives:
+                target = directive.get('install_to')
+                parts = target.split('/') if isinstance(target, str) else []
+                if not parts or parts[0] not in ('GameData', 'Ships', 'Missions', 'Tutorial', 'Scenarios') or any(part in ('', '.', '..') or '\\' in part for part in parts):
+                    raise ManagerError('This package writes outside supported recovery locations (' + change['id'] + '). Game-root changes are not supported yet.')
+            if change['type'] == 'remove':
+                paths = entry.get('installed_files', {})
+                if not isinstance(paths, (list, dict)):
+                    raise ManagerError('Cannot establish recovery coverage for registered files.')
+                for relative in paths:
+                    parts = relative.replace('\\', '/').split('/') if isinstance(relative, str) else []
+                    if not parts or parts[0] not in RECOVERY_ROOTS or any(part in ('', '.', '..') for part in parts) or (parts[0] in ('settings.cfg', 'PartDatabase.cfg') and len(parts) != 1):
+                        raise ManagerError('This removal affects files outside supported recovery locations (' + change['id'] + ').')
+
     def snapshot(self, p, report=lambda _: None, reason="Before changes"):
         root = managed_root(p, self.home)
-        check_space(self.home)
+        check_space(self.home, sum(tree_bytes(root / name) for name in RECOVERY_ROOTS))
         identifier = uid(); destination = self.home / "snapshots" / identifier
         destination.mkdir()
         try:
-            for name in ("GameData", "CKAN", "settings.cfg", "PartDatabase.cfg"):
+            for name in RECOVERY_ROOTS:
                 if (root / name).exists():
                     report("Saving recovery point: " + name)
                     independent_copy(root / name, destination / name)
+            (destination / RECOVERY_MANIFEST).write_text(json.dumps({'version': 1, 'roots': list(RECOVERY_ROOTS)}))
             snap = {"id": identifier, "profile": p["id"], "created": now(), "reason": reason, "mods": sum(m.get("kind") != "dlc" for m in self.installed_metadata(p).values()), "path": str(destination)}
             self.store.put("snapshot", identifier, snap)
             return snap
@@ -373,7 +400,8 @@ class Engine:
         plan = self.store.get("plan", plan_id)
         if not plan or plan.get("used"): raise ManagerError("That plan is missing or has already been applied. Resolve a fresh plan.")
         identifier = plan["profile"]
-        self.writable(identifier)
+        p, _ = self.writable(identifier)
+        self.check_recovery_coverage(p, plan.get('changes', []))
         def work(report, cancelled, job):
             p, root = self.writable(identifier)
             self.catalog.load()
@@ -381,9 +409,10 @@ class Engine:
                 raise ManagerError("The profile or catalog changed after review. Resolve a new plan before applying.")
             if self.queue(identifier) != plan["requests"]: raise ManagerError("The queue changed after review. Resolve a new plan.")
             if (datetime.now(timezone.utc) - datetime.fromisoformat(plan["created"])).total_seconds() > 1800: raise ManagerError("This plan is over 30 minutes old. Resolve it again.")
+            self.check_recovery_coverage(p, plan['changes'])
             # Downloads, expanded files, and rollback working space must fit.
             required = sum(max(x.get("installSize", 0), x.get("size", 0) * 4) + x.get("size", 0) for x in plan["changes"]) if plan["action"] == "install" else 0
-            check_space(self.home, required)
+            check_space(self.home, required + sum(tree_bytes(root / name) for name in RECOVERY_ROOTS))
             snap = self.snapshot(p, report, "Before " + plan["action"])
             report("Recovery point saved. Preparing CKAN.", snapshot=snap["id"])
             installed_before = self.installed_metadata(p)
@@ -391,6 +420,8 @@ class Engine:
             def approve(output):
                 actual = parse_changes(output, plan["action"], self.catalog, installed_before)
                 if not same_changes(plan["changes"], actual): raise ManagerError("CKAN's proposed changes no longer match the reviewed plan. Operation declined.")
+                self.check_recovery_coverage(p, actual)
+                managed_root(p, self.home)
                 if running_in(root): raise ManagerError("KSP started while the plan was resolving. Operation declined.")
             try:
                 self.ckan.execute(root, plan["action"], modules, approve=approve, report=lambda output: report("CKAN is applying your reviewed plan", log=output), cancelled=cancelled)
