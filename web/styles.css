@@ -269,8 +269,8 @@ input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-se
 .browse-filters .filter-field{align-items:stretch}
 
 /* Keep the Mods title and view picker together instead of stacking empty rows. */
-#main:has(.mods-picker){padding-top:24px}
-#page-content:has(.mods-picker)>.page-heading{align-items:center;margin-bottom:20px;gap:16px}
+#main:has(.mods-picker){padding-top:24px;scrollbar-gutter:stable}
+#page-content:has(.mods-picker)>.page-heading{max-width:1080px;align-items:flex-start;margin-bottom:20px;gap:16px}
 .page-heading .mods-picker{margin:0;width:fit-content;max-width:100%}
 .page-heading .heading-actions{flex:none}
 
