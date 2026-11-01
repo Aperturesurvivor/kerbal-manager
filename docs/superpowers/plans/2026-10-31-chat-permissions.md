@@ -46,3 +46,6 @@
 - [x] Verify fixture automatic apply/approval/decline/reload/duplicate/revocation; no real provider call or user game mutation.
 - [x] Check free disk, build/sign native update, deploy idle without changing user policies/settings/profile data, verify exact private routes and native UI.
 - [x] Record evidence/limits and project context, push, verify clean/unpushed state and preserve local artifacts before checkout cleanup.
+
+### Task 5: Installed game version storage management (user steering)
+Extend Settings → Installed game versions with cached version logical sizes, profile references, external-source labels and explicit deletion confirmation. Delete only validated Vector-owned bases under the cross-server operation lock; preserve independent profiles/saves/source games, reject unsafe paths, and make repeated deletion a no-op. Verify with owned fixtures, never delete user game data for QA.

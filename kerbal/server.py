@@ -163,6 +163,9 @@ def make_server(engine, port=8908, identity=None, assistant=None):
                 if route == "/api/game-profile": return self.json(engine.prepare_game_profile(data['profile'], data['version'], data.get('name'), data.get('requestId')), 202)
                 if route == "/api/steam-auth": return self.json(engine.games.submit_auth(data['job'], data))
                 if route == "/api/game-sources": return self.json(engine.add_game_source(data['path']))
+                if route == '/api/game-version-delete':
+                    if set(data) != {'version', 'requestId'}: raise ManagerError('Send only the cached game version and request identifier.')
+                    return self.json(engine.delete_game_version(data['version'], data['requestId']))
                 if route == "/api/profile-rename": return self.json(engine.edit_profile(data["profile"], data["name"]))
                 if route == "/api/profile-order": return self.json(engine.order_profiles(data["order"]))
                 if route == "/api/profile-archive": return self.json(engine.archive_profile(data["profile"]))

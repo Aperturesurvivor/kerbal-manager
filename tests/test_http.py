@@ -74,6 +74,18 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(json.loads(body)['gameVersion'],'1.12.5')
         headers['Origin']='https://attacker.test'
         self.assertEqual(self.request('/api/game-profile',payload,headers)[0],403)
+    def test_delete_game_version_requires_csrf_and_accepts_only_a_version(self):
+        self.fixture.delete_game_version=lambda version,request_id:{'version':version,'removed':True}
+        payload={'version':'1.12.5','requestId':'fixture-delete-123456'}
+        self.assertEqual(self.request('/api/game-version-delete',payload)[0],403)
+        token=json.loads(self.request('/api/bootstrap')[1])['csrf']
+        headers={'Content-Type':'application/json','X-Kerbal-CSRF':token,'Origin':self.url}
+        code,body,_=self.request('/api/game-version-delete',payload,headers)
+        self.assertEqual(code,200);self.assertTrue(json.loads(body)['removed'])
+        self.assertEqual(self.request('/api/game-version-delete',{'version':'1.12.5','path':'/other'},headers)[0],400)
+        headers['Origin']='https://attacker.test'
+        self.assertEqual(self.request('/api/game-version-delete',payload,headers)[0],403)
+
     def test_steam_connection_rejects_credentials_and_requires_csrf(self):
         import queue
         from kerbal.games import GameLibrary

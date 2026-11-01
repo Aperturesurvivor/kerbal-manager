@@ -200,7 +200,38 @@ class Engine:
         return self.bootstrap()
 
     def game_versions(self):
-        return self.games.status()
+        library = self.games.status()
+        for item in library['versions']:
+            item['profiles'] = [{'name': p['name'], 'archived': bool(p.get('archived'))} for p in self.store.all('profile') if not p.get('draft') and p.get('version') == item['version']]
+        return library
+
+    def delete_game_version(self, version, request_id=None):
+        with operation_lock(self.home):
+            self.idle()
+            if not isinstance(version, str) or not re.fullmatch(r'\d+\.\d+\.\d+', version):
+                raise ManagerError('Choose an installed KSP version.')
+            base = self.games.root / ('macos-' + version)
+            previous = None
+            if request_id is not None:
+                if not isinstance(request_id, str) or not re.fullmatch(r'[A-Za-z0-9-]{16,80}', request_id):
+                    raise ManagerError('Invalid deletion request identifier.')
+                previous = self.store.get('game-base-delete', request_id)
+                if previous:
+                    if previous['version'] != version: raise ManagerError('That request belongs to another game version.')
+                    if previous.get('result') is not None: return previous['result']
+                    if base.exists() and list((base.lstat().st_dev, base.lstat().st_ino)) != previous['identity']:
+                        raise ManagerError('The cached copy changed since this request. Reopen Settings before deleting.')
+            for profile in self.store.all('profile'):
+                if profile.get('path') and Path(profile['path']).resolve().is_relative_to(base.resolve()):
+                    raise ManagerError('A profile points directly into this cache. Move it to an independent profile before deleting.')
+            if request_id and not previous:
+                identity = list((base.lstat().st_dev, base.lstat().st_ino)) if base.exists() or base.is_symlink() else None
+                previous = {'version': version, 'identity': identity}
+                self.store.put('game-base-delete', request_id, previous)
+            result = self.games.delete_base(version)
+            if request_id:
+                self.store.put('game-base-delete', request_id, {**previous, 'result': result})
+            return result
 
     def add_game_source(self, path):
         root, version = validate_game(path)

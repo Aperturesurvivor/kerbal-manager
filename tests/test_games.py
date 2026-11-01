@@ -84,6 +84,65 @@ class GameTests(unittest.TestCase):
         self.assertNotEqual(first_file.stat().st_ino, second_file.stat().st_ino)
         self.assertEqual(len([d for d in self.engine.games.root.iterdir() if not d.name.startswith('.')]), 1)
 
+    def test_delete_cached_version_preserves_profiles_sources_and_is_idempotent(self):
+        source=game(self.root/'source');self.engine.add_game_source(str(source))
+        draft=self.engine.draft_profile('Keep me')
+        result=self.wait(self.engine.prepare_game_profile(draft['id'],'1.12.5'))
+        self.assertEqual(result['status'],'succeeded')
+        profile=Path(result['result']['path'])
+        state=self.engine.game_versions()
+        cached=next(v for v in state['versions'] if v['version']=='1.12.5')
+        self.assertEqual(cached['profiles'][0]['name'],'Keep me')
+        self.assertGreater(cached['logicalBytes'],0)
+        removed=self.engine.delete_game_version('1.12.5')
+        self.assertTrue(removed['removed'])
+        self.assertFalse((self.engine.games.root/'macos-1.12.5').exists())
+        self.assertTrue((profile/'GameData/Squad/stock.cfg').is_file())
+        self.assertTrue((source/'GameData/OriginalMod/value.cfg').is_file())
+        self.assertFalse(self.engine.delete_game_version('1.12.5')['removed'])
+        self.assertFalse(next(v for v in self.engine.game_versions()['versions'] if v['version']=='1.12.5')['ready'])
+
+    def test_delete_version_rejects_traversal_symlinks_and_unowned_folders(self):
+        source=game(self.root/'source')
+        for version in ('../source','1.12.5/../../source',None):
+            with self.assertRaises(ManagerError):self.engine.delete_game_version(version)
+        destination=self.engine.games.root/'macos-1.12.5'
+        destination.symlink_to(source,target_is_directory=True)
+        with self.assertRaises(ManagerError):self.engine.delete_game_version('1.12.5')
+        destination.unlink();game(destination)
+        with self.assertRaises(ManagerError):self.engine.delete_game_version('1.12.5')
+        self.assertTrue(source.exists());self.assertTrue(destination.exists())
+
+    def test_delete_version_requires_idle_cross_server_operation_lock(self):
+        from kerbal.files import operation_lock
+        with operation_lock(self.engine.home):
+            with self.assertRaises(ManagerError):self.engine.delete_game_version('1.12.5')
+        self.engine.store.put('job','active',{'status':'running'})
+        with self.assertRaises(ManagerError):self.engine.delete_game_version('1.12.5')
+
+    def test_delete_version_protects_direct_registered_profile_and_external_symlink(self):
+        base=game(self.engine.games.root/'macos-1.12.5')
+        (base/'.vector-base.json').write_text(json.dumps({'version':'1.12.5'}))
+        record=self.engine.register(str(base))
+        with self.assertRaises(ManagerError):self.engine.delete_game_version('1.12.5')
+        self.engine.store.put('profile',record['id'],{**record,'archived':True})
+        with self.assertRaises(ManagerError):self.engine.delete_game_version('1.12.5')
+        self.engine.store.put('profile',record['id'],{**record,'path':str(self.root/'elsewhere')})
+        outside=self.root/'keep.txt';outside.write_text('keep')
+        (base/'external').symlink_to(outside)
+        self.engine.delete_game_version('1.12.5')
+        self.assertEqual(outside.read_text(),'keep')
+
+    def test_replayed_version_deletion_does_not_remove_a_new_cached_copy(self):
+        base=game(self.engine.games.root/'macos-1.12.5')
+        marker=base/'.vector-base.json';marker.write_text(json.dumps({'version':'1.12.5'}))
+        result=self.engine.delete_game_version('1.12.5','fixture-delete-123456')
+        self.assertTrue(result['removed'])
+        game(base);marker.write_text(json.dumps({'version':'1.12.5'}))
+        self.assertEqual(self.engine.delete_game_version('1.12.5','fixture-delete-123456'),result)
+        self.assertTrue(base.exists())
+        with self.assertRaises(ManagerError):self.engine.delete_game_version('1.11.2','fixture-delete-123456')
+
     def fake_download(self, version='1.12.5'):
         def download(item, destination, report, cancelled, job_id):
             destination.rmdir()

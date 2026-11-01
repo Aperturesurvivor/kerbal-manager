@@ -351,3 +351,11 @@ test('a reload that first sees an already finished action clears stale global bu
  await vm.runInContext(`pollModActions('one')`,context);
  assert.equal(vm.runInContext('busy',context),false);assert.equal(vm.runInContext('B.activeJob',context),null);assert.equal(vm.runInContext('B.inventory.managed[0]?.id',context),'Waterfall');
 });
+
+test('installed game versions distinguish cached copies from detected sources and offer scoped deletion',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`api=async()=>({detectedCount:1,versions:[{version:'1.12.5',ready:true,logicalBytes:1234,profiles:[{name:'Exploration',archived:false}]},{version:'1.11.2',ready:false,detected:true,source:'Steam'}]});openDialog=(title,subtitle,body,footer,kind)=>{modalKind=kind;markup=title+body};`,context);
+ await vm.runInContext('gameSettings()',context);
+ const html=vm.runInContext('markup',context);
+ assert.match(html,/Installed game versions/);assert.match(html,/Exploration/);assert.match(html,/data-delete-version="1.12.5"/);assert.doesNotMatch(html,/data-delete-version="1.11.2"/);assert.match(html,/share storage/i);
+});
