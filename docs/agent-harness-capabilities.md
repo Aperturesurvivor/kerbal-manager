@@ -1,6 +1,14 @@
 # Vector agent harness: capability and validation sketch
 
-Status: **draft for discussion**, October 31, 2026. This inventories existing behavior and proposes a direction; it does not approve implementation or expand the agent's permissions. Source audit: `711d60f`. No product code or dependencies change with this document.
+Status: **capability sketch with approved recovery/chat increment**, October 31, 2026. The baseline inventory below audits `711d60f`; build 20 implements the recovery and durable-chat increments described in [README](../README.md#current-increment--october-31-2026). Other proposed capabilities remain future work. Agent Apply/restore/launch authority is unchanged.
+
+## Follow-up requirements and implemented boundary
+
+Josiah requested structured mod references that show real cards directly in Chat. The shared catalog card renderer now exists in Browse; Chat references still need a typed identifier/release result hydrated from actual catalog data, rather than model-supplied HTML or imagery. Context should separate full local history from bounded provider input, current tool-derived installation state, sourced summaries/retrieval and editable confirmed preferences. Build 20 saves history and uses the 16-message recent window; it does not automatically summarize or recall older discussion yet.
+
+Save/ship management is explicitly post-MVP: browse a profile's saves/craft and copy selected files into another profile with conflict/compatibility checks and protected originals. Do not expand the current implementation into save migration while stabilizing the MVP.
+
+The historical baseline recovery gap below is closed for known directory targets in build 20. New snapshots include Ships, Missions, Tutorial and Scenarios as well as the original four roots, and unsupported GameRoot targets/unsafe destination renames are blocked before execution. Legacy snapshot coverage remains limited rather than silently expanding. This does not qualify every CKAN package or gameplay combination.
 
 ## Intent and approach
 

@@ -64,10 +64,10 @@ HTTP: authorized GET `assistant/thread?profile=…`, GET `assistant/runs/<id>`; 
 
 **Files:** README, capability sketch, build number and retained runtime documentation.
 
-- [ ] Run Python/Node suites, JS syntax, diff hygiene and dependency/credential boundary review; perform one independent final code review using executing-plans review instructions.
-- [ ] Check free space, build and signature-verify the native app. Preserve current installed bundle and local state; deploy only while manager jobs and assistant runs are idle. Update retained beta runtime and installed app without altering other routes.
-- [ ] Exercise Chat history/reload, activity/Stop, profile isolation and ordinary Mods/Config in the rendered interface with disposable fixtures; avoid real mod changes and unrequested provider spending.
-- [ ] Update current docs and private project context, commit/push exact owned changes, verify clean/pushed branches and preserve generated/local-only artifacts before checkout cleanup.
+- [x] Run Python/Node suites, JS syntax, diff hygiene and dependency/credential boundary review; perform one independent final code review using executing-plans review instructions.
+- [x] Check free space, build and signature-verify the native app. Preserve current installed bundle and local state; deploy only while manager jobs and assistant runs are idle. Update retained beta runtime and installed app without altering other routes.
+- [x] Exercise Chat history/reload, activity/Stop, profile isolation and ordinary Mods/Config in the rendered interface with disposable fixtures; avoid real mod changes and unrequested provider spending.
+- [x] Update current docs and private project context, commit/push exact owned changes, verify clean/pushed branches and preserve generated/local-only artifacts before checkout cleanup.
 
 ## Execution ledger
 
@@ -78,3 +78,12 @@ Ruling: Reject GameRoot writes initially rather than backing up the entire game 
 Ruling: Use durable activity polling in this increment rather than provider token streaming — this proves reconnect/cancellation with the current Responses adapter and no new dependency. Cost: final answer text appears when the model turn completes; public tool activity is live.
 
 Ruling: Start with persisted history and a bounded recent provider window; sourced conversation summaries and shared mod-reference cards remain the next increment. Cost: older discussion is saved but is not automatically recalled by the model yet.
+
+
+## Final verification and follow-up
+
+- Build 20 installed and strict-signature verified. Native launch, card browser and custom menu observed. Both private routes serve source-matching HTML/JS/CSS and authorized chat endpoints after an idle backend restart; all five stored profile records (three active) and all other records matched, as did AI configuration metadata.
+- 92 Python and 49 Node tests pass. Independent review identified three Important findings: unsafe `as` destination components, missing second recovery staging reserve, and stale chat/cancel responses. Each was reproduced RED, fixed, and verified GREEN. No Critical or Minor findings remain from that review.
+- Desktop 1280×900 and mobile 390×844 fixtures verify history/draft persistence, reload followed by Stop, profile isolation, custom popup keyboard/focus behavior, light/dark cards and stationary filters/search. At the normal 721px browser width, a compact Filters control keeps cards 388px wide without horizontal overflow. Real beta browser warning/error log is empty.
+- No real provider request, CKAN package change, malicious archive install or KSP launch was submitted. Actual backend restart/native/deployed checks are complete; physical mobile, screen reader and gameplay qualification remain unperformed.
+- Follow-up requirements: hydrate shared cards from exact mod references in Chat; add sourced context summaries/retrieval and editable preferences. Save/craft transfer between profiles stays post-MVP, with copies, conflicts and compatibility checks protecting originals.
