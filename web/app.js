@@ -209,7 +209,7 @@ async function renderDiscover(){
  const p=profile(),owner=state.active;
  if(!filterOptions){try{filterOptions=await api('catalog-filters?'+new URLSearchParams({profile:owner}));}catch(error){if(owner===state.active)handleError(error);}}
  if(owner!==state.active||page!=='discover')return;
- $('#page-content').innerHTML=heading('Mods',p.draft?'Choose a game version to check compatibility.':'',modsPicker())+`<section class="browse-workspace">${browseFilters()}<div class="browse-results"><label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"></label><div id="catalog"><p class="info-note">Reading catalog…</p></div></div></section>`;
+ $('#page-content').innerHTML=heading('Mods',p.draft?'Choose a game version to check compatibility.':'',modsPicker())+`<section class="browse-workspace">${browseFilters()}<div class="browse-results"><div class="browse-search-sticky"><label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"></label></div><div id="catalog"><p class="info-note">Reading catalog…</p></div></div></section>`;
  syncBrowseFilters();positionSelections();await loadCatalog();
 }
 async function loadCatalog(){

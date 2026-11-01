@@ -202,8 +202,7 @@ main>.filter-bar{max-width:800px;margin-left:auto;margin-right:auto}
 /* Shared catalog cards: real publisher art and the ordinary review actions. */
 #page-content>.mods-picker{width:fit-content;max-width:100%;margin-left:max(0px,calc((100% - 800px)/2));margin-right:0}
 .catalog-grid{display:flex;flex-direction:column;gap:12px}
-.catalog-grid>.mod-entry{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--surface);transition:border-color .18s}
-.catalog-grid>.mod-entry:hover{border-color:var(--line-strong)}
+.catalog-grid>.mod-entry{border:0;border-radius:20px;overflow:hidden;background:var(--surface);transition:border-color .18s}
 .catalog-grid .catalog-card,.catalog-grid .catalog-card:hover{display:flex;flex-direction:row;align-items:center;gap:16px;padding:14px;border:0;border-radius:0;background:transparent;margin:0}
 .catalog-card-open{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:16px;flex:1;padding:0;text-align:left;min-width:0}
 .catalog-card-art{display:block;position:relative;isolation:isolate;aspect-ratio:1;flex-shrink:0;width:112px;overflow:hidden;background:var(--surface-2);border-radius:12px}
@@ -235,7 +234,7 @@ main>.filter-bar{max-width:800px;margin-left:auto;margin-right:auto}
 .compatibility-toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;cursor:pointer}
 .compatibility-toggle small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .browse-results{display:block;min-width:0;min-height:0;overflow:visible}
-.browse-results>.search-wrap{position:sticky;top:63px;z-index:3;isolation:isolate;margin-bottom:14px;outline:10px solid var(--bg)}
+.browse-results>.browse-search-sticky{position:sticky;top:63px;z-index:3;background:var(--bg);margin-bottom:14px;outline:12px solid var(--bg)}
 .browse-results>#catalog{min-height:0;overflow:visible;padding-right:0}
 .browse-results .section-header{margin-top:14px}.catalog-card-art:has(img) .catalog-art-fallback{visibility:hidden}
 .vector-select{display:inline-flex;min-width:0;max-width:100%;position:relative}.field .vector-select,.filter-field .vector-select{width:100%}
@@ -264,7 +263,7 @@ input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-se
  .browse-filters{position:sticky;top:63px;max-height:none;width:100%;overflow:visible;flex:none;padding:4px 0;z-index:5;background:var(--bg)}
  .browse-filter-toggle{display:flex;gap:8px;align-items:center;font-size:12px;min-height:36px}
  .browse-filter-body{display:none}.browse-filters.is-open .browse-filter-body{display:block;position:absolute;top:44px;left:0;width:min(290px,100%);max-height:55dvh;overflow:auto;padding:14px;background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;box-shadow:0 12px 36px #0003}
- .browse-results{width:100%}.browse-results>.search-wrap{top:111px}.browse-filters .catalog-options{margin-top:18px;gap:18px}.browse-results>#catalog{padding-right:0;scrollbar-gutter:auto}.vector-select-button{font-size:16px;min-height:42px}
+ .browse-results{width:100%}.browse-results>.browse-search-sticky{top:111px}.browse-filters .catalog-options{margin-top:18px;gap:18px}.browse-results>#catalog{padding-right:0;scrollbar-gutter:auto}.vector-select-button{font-size:16px;min-height:42px}
 }
 
 .browse-filters .filter-field{align-items:stretch}
@@ -292,4 +291,5 @@ input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-se
 .browse-filters .catalog-options{margin-top:18px}
 @media(max-width:900px){.browse-filters.is-open .browse-filter-body{width:min(290px,calc(100vw - 48px))}.filter-check{font-size:13px;min-height:36px}}
 
-#page-content:has(.browse-workspace)>.page-heading{position:sticky;top:0;z-index:6;background:var(--bg);outline:10px solid var(--bg)}
+#page-content:has(.browse-workspace)>.page-heading{position:sticky;top:0;z-index:6;isolation:isolate;background:var(--bg)}
+#page-content:has(.browse-workspace)>.page-heading:before{content:'';position:absolute;z-index:-1;inset:-24px -40px -20px;background:var(--bg);pointer-events:none}

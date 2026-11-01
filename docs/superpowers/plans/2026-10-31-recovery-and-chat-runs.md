@@ -103,3 +103,5 @@ Build 22 final UI: 97 Python and 50 Node checks pass. Desktop 1280px cards measu
 
 Ruling: Use CurseForge category labels with a disclosed local CKAN-tag/description mapping — CKAN has no authoritative CurseForge category assignments. Cost: category membership may differ from CurseForge; never claim exact imported classifications.
 Ruling: Final user steering replaces the interim square grid with horizontal cards and removes game-version search — retain square thumbnails, compatible-only switch, equal heights and outer scrolling. The temporary version-filter implementation was removed before shipping.
+
+Final polish: removed closed-card outlines and gave the sticky heading/search continuous opaque backing, including top-padding and rounded-corner gaps. Verified an expanded EVE card scrolling799px underneath with no content leak-through; closed-card border0px. This is a static-asset patch to build22, with signatures refreshed and no backend restart.
