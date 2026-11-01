@@ -38,10 +38,10 @@ test('a late version list cannot reopen a picker after changing profile',async()
  vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',draft:true}];openDialog=(title,subtitle,body,footer,kind)=>{modalKind=kind;dialogCount=(typeof dialogCount==='number'?dialogCount:0)+1};api=()=>new Promise(resolve=>{finishVersions=resolve});pending=configureProfile();state.active='two';profileGeneration++;finishVersions({versions:[]});`,context);
  await vm.runInContext('pending',context);assert.equal(vm.runInContext('dialogCount',context),1);
 });
-test('Steam connection offers password-free mobile and client routes',()=>{
+test('Steam connection directs users to the first-party client without credential fields',()=>{
  const {context}=renderer();
  const method=vm.runInContext("steamAuthMarkup({id:'job',steamAuth:{phase:'method',inputId:'prompt'}})",context);
- assert.match(method,/Approve with Steam mobile/);assert.match(method,/Use Steam client/);
+ assert.match(method,/Continue in Steam/);assert.doesNotMatch(method,/Approve with Steam mobile|data-steam-qr/);
  assert.doesNotMatch(method,/<input|<form/);
  const client=vm.runInContext("steamAuthMarkup({id:'job',steamAuth:{phase:'steam-client',version:'1.11.2',steamUrl:'steam:\/\/gameproperties\/220200\/betas'}})",context);
  assert.match(client,/Install in Steam/);assert.match(client,/1.11.2/);assert.doesNotMatch(client,/<input|<form/);

@@ -1,16 +1,11 @@
 """Discover owned game files and prepare isolated, version-pinned game bases."""
-import codecs
-import hashlib
 import json
 import os
 import queue
 from pathlib import Path
 import re
 import secrets
-import selectors
 import shutil
-import signal
-import subprocess
 import sys
 import threading
 import time
@@ -185,14 +180,14 @@ class GameLibrary:
     def submit_auth(self, job_id, payload):
         """Accept a sign-in route; Vector never accepts passwords or Guard codes."""
         if any(key in payload for key in ('password', 'username', 'code', 'token')):
-            raise ManagerError('Enter Steam credentials only in Steam itself. Use mobile approval or the Steam client.')
+            raise ManagerError('Vector never accepts Steam credentials. Continue in the Steam client.')
         with self.auth_lock:
             current = self.auth.get(job_id, {})
             channel = self.inputs.get(job_id)
             if channel is None or payload.get('inputId') != current.get('inputId') or current.get('phase') != 'method':
                 raise ManagerError('That Steam sign-in prompt expired. Use the current prompt.')
-            if payload.get('method') not in ('qr', 'steam'):
-                raise ManagerError('Choose Steam mobile approval or the Steam client.')
+            if payload.get('method') not in ('steam',):
+                raise ManagerError('Continue in the Steam client.')
             self.auth[job_id] = {'phase':'connecting', 'message':'Waiting for Steam…'}
             channel.put({'method':payload['method']})
         return {'submitted':True}
@@ -240,8 +235,9 @@ class GameLibrary:
         else:
             if sys.platform != 'darwin':
                 raise ManagerError('Automatic Steam downloads currently support macOS. Local game discovery is still available.')
-            # Include compressed download headroom; keep partials for a safe retry.
-            check_space(self.home, item['installedBytes'] + item['downloadBytes'])
+            # Steam chooses the download volume and manages its own allocation.
+            # Vector checks its copy headroom when importing the finished game.
+            check_space(self.home)
             staging.mkdir(exist_ok=True, mode=0o700)
             staging = self.download(item, staging, report, cancelled, job_id) or staging
         try:
@@ -305,114 +301,6 @@ class GameLibrary:
         raise ManagerError('Steam preparation timed out. Retry after Steam finishes installing the selected version.')
 
     def _download(self, item, destination, report, cancelled, job_id):
-        self.session_home.mkdir(exist_ok=True, mode=0o700)
-        self.session_home.chmod(0o700)
-        user = read_json(self.session_home / 'user.json').get('username')
-        if self.helper.is_file() and isinstance(user, str) and re.fullmatch(r'[A-Za-z0-9_]{1,64}', user):
-            auth_args = ['-username', user, '-remember-password']
-        else:
-            choice = self.wait_for_input(job_id, 'method', 'Connect Steam to download this game version.', report, cancelled)
-            if choice['method'] == 'steam':
-                choice.clear()
-                return self.wait_for_steam_client(item, report, cancelled, job_id)
-            auth_args = ['-qr', '-remember-password']
-            choice.clear()
-        if not self.helper.is_file():
-            raise ManagerError('Mobile approval needs the Steam download helper. You can use the Steam client instead.')
-        if hashlib.sha256(self.helper.read_bytes()).hexdigest() != HELPER_SHA256:
-            raise ManagerError('The Steam helper does not match the approved version. Reinstall the pinned helper.')
-        self.set_auth(job_id, {'phase':'connecting', 'message':'Connecting to Steam…'})
-        command = [str(self.helper), '-app', '220200', '-depot', item['depot'], '-manifest', item['manifest'],
-                   '-branch', item['branch'], '-dir', str(destination), '-os', 'macos', '-osarch', '64',
-                   '-loginid', str(secrets.randbelow(2**31-1)+1), '-max-downloads', '8', '-validate', *auth_args]
-        report('Connecting to Steam…')
-        process = subprocess.Popen(command, cwd=self.session_home, stdin=subprocess.DEVNULL,
-                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
-                                   env={**os.environ, 'DOTNET_EnableDiagnostics': '0'}, umask=0o077)
-        decoder = codecs.getincrementaldecoder('utf-8')(errors='replace')
-        pending, qr, collecting, last_report, last_progress = '', [], False, 0.0, time.monotonic()
-        selector = selectors.DefaultSelector()
-        selector.register(process.stdout, selectors.EVENT_READ)
-        started = time.monotonic()
-        failure = None
-
-        def consume(line):
-            nonlocal qr, collecting, last_report, failure, last_progress
-            line = re.sub(r'\x1b\[[0-9;]*[A-Za-z]', '', line).rstrip('\r')
-            if 'Use the Steam Mobile App to sign in with this QR code:' in line:
-                collecting = True; qr = []
-                report('Scan the QR code with the Steam mobile app to continue.')
-                return
-            if collecting and (not line.strip() or set(line) <= set(' █▀▄')):
-                qr.append(line)
-                if len(qr) > 120:
-                    raise ManagerError('The Steam helper returned an invalid QR code.')
-                image = qr_svg(qr)
-                if image:
-                    self.set_auth(job_id, {'qrSvg': image, 'message': 'Scan with the Steam mobile app and approve the sign-in.'})
-                return
-            collecting = False
-            match = re.search(r"Logging '([A-Za-z0-9_]{1,64})' into Steam3", line) or re.search(r'-username ([A-Za-z0-9_]{1,64}) -remember-password', line)
-            if match:
-                file = self.session_home / 'user.json'
-                file.write_text(json.dumps({'username': match[1]})); file.chmod(0o600)
-                self.set_auth(job_id)
-            if any(value in line for value in ('not available from this account', 'No manifest request code', 'Failed to authenticate', 'Unable to login', 'Insufficient privileges', 'InvalidPassword', 'Access token was rejected')):
-                failure = 'Steam could not authorize this version. Sign in with an account that owns KSP and retry.'
-                report(failure)
-            if 'Use the Steam Mobile App to confirm your sign in' in line:
-                self.set_auth(job_id, {'phase':'approval', 'message':'Approve the sign-in in your Steam mobile app.'})
-                report('Approve the sign-in in your Steam mobile app.')
-            percent = re.search(r'(\d+(?:\.\d+)?)%\s', line)
-            if percent or 'download complete' in line.lower():
-                last_progress = time.monotonic(); self.set_auth(job_id)
-                if time.monotonic() - last_report > .7:
-                    report('Downloading KSP ' + item['version'] + (f' · {percent[1]}%' if percent else '…'))
-                    last_report = time.monotonic()
-
-        try:
-            while True:
-                if cancelled():
-                    raise ManagerError('Game download cancelled. Select the version again to resume.')
-                if time.monotonic() - started > 1800:
-                    raise ManagerError('Steam preparation timed out. Select the version again to resume.')
-                if failure:
-                    raise ManagerError(failure)
-                if time.monotonic() - last_progress > 240 and self.auth_for(job_id):
-                    raise ManagerError('Steam sign-in expired. Retry to request a fresh QR code.')
-                check_space(self.home)
-                events = selector.select(.25)
-                if events:
-                    data = os.read(process.stdout.fileno(), 65536)
-                    if data:
-                        pending += decoder.decode(data)
-                        if len(pending) > 131072:
-                            raise ManagerError('Steam helper output exceeded its safe limit.')
-                        while '\n' in pending:
-                            line, pending = pending.split('\n', 1); consume(line)
-                        if 'Enter account password for' in pending or ('Please enter' in pending and ('auth code' in pending or 'authentication code' in pending)):
-                            failure = 'Steam needs a fresh sign-in. Retry setup and use mobile approval or the Steam client.'
-                    elif process.poll() is not None:
-                        if pending:
-                            consume(pending)
-                        break
-                elif process.poll() is not None:
-                    break
-            if process.wait() != 0 or failure:
-                (self.session_home / 'user.json').unlink(missing_ok=True)
-                raise ManagerError(failure or 'Steam download stopped before completion. Retry to resume.')
-        except BaseException:
-            if failure:
-                (self.session_home / 'user.json').unlink(missing_ok=True)
-            raise
-        finally:
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGTERM)
-                try:
-                    process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    os.killpg(process.pid, signal.SIGKILL); process.wait(timeout=5)
-            selector.close(); process.stdout.close(); self.set_auth(job_id)
-            for file in self.session_home.iterdir():
-                if file.is_file():
-                    file.chmod(0o600)
+        # Authentication stays in the actual Steam client. Vector receives only
+        # installed game files; it never imports Steam cookies or login tokens.
+        return self.wait_for_steam_client(item, report, cancelled, job_id)

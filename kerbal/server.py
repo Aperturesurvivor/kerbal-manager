@@ -133,7 +133,7 @@ def make_server(engine, port=8908, identity=None):
                 if route == "/api/active": return self.json({**engine.switch(data["profile"]), "assistant": assistant.status() if assistant else {"configured": False}})
                 if route == "/api/register": return self.json(engine.register(data["path"]))
                 if route == "/api/profile-drafts": return self.json(engine.draft_profile(data["name"]), 201)
-                if route == "/api/game-profile": return self.json(engine.prepare_game_profile(data['profile'], data['version'], data.get('name')), 202)
+                if route == "/api/game-profile": return self.json(engine.prepare_game_profile(data['profile'], data['version'], data.get('name'), data.get('requestId')), 202)
                 if route == "/api/steam-auth": return self.json(engine.games.submit_auth(data['job'], data))
                 if route == "/api/game-sources": return self.json(engine.add_game_source(data['path']))
                 if route == "/api/profile-rename": return self.json(engine.edit_profile(data["profile"], data["name"]))

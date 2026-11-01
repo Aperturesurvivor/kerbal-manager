@@ -150,48 +150,28 @@ class GameTests(unittest.TestCase):
         self.assertNotIn('<script', image)
         self.assertNotIn('https:', image)
 
-    def test_helper_streams_qr_without_persisting_raw_auth_output(self):
-        helper = self.engine.games.helper
-        helper.parent.mkdir(parents=True)
-        helper.write_text('#!'+sys.executable+'\n' + '''import sys,time
-print('Use the Steam Mobile App to sign in with this QR code:',flush=True)
-print('██  ██',flush=True)
-print('  ██  ',flush=True)
-print('opaque-refresh-token-fixture',flush=True)
-time.sleep(.15)
-print("Logging 'fixture_user' into Steam3...",flush=True)
-print('100.00% complete',flush=True)
-''')
-        helper.chmod(0o700)
-        item = self.engine.games.catalog['versions'][0]
-        destination = self.root/'download';destination.mkdir()
-        reports=[]
-        with patch('kerbal.games.HELPER_SHA256',hashlib.sha256(helper.read_bytes()).hexdigest()), patch.object(self.engine.games,'wait_for_input',return_value={'method':'qr'}):
-            self.engine.games.download(item,destination,reports.append,lambda:False,'fixture-job')
-        self.assertTrue(any('Scan the QR code' in value for value in reports))
-        self.assertFalse(self.engine.games.auth_for('fixture-job'))
-        self.assertFalse(any('opaque-refresh' in value for value in reports))
-        user=self.engine.games.session_home/'user.json'
-        self.assertEqual(user.stat().st_mode&0o777,0o600)
+    def test_cancel_waiting_for_steam_clears_auth_without_starting_a_helper(self):
+        library=self.engine.games
+        with self.assertRaisesRegex(ManagerError,'cancelled'):
+            library.download(library.catalog['versions'][0],self.root/'download',lambda _:None,lambda:True,'cancel-job')
+        self.assertFalse(library.auth_for('cancel-job'))
 
-    def test_cancel_stops_helper_and_clears_auth(self):
-        helper = self.engine.games.helper
-        helper.parent.mkdir(parents=True)
-        helper.write_text('#!'+sys.executable+'\nimport time\ntime.sleep(30)\n')
-        helper.chmod(0o700)
-        started=time.monotonic()
-        with patch('kerbal.games.HELPER_SHA256',hashlib.sha256(helper.read_bytes()).hexdigest()), patch.object(self.engine.games,'wait_for_input',return_value={'method':'qr'}):
-            with self.assertRaisesRegex(ManagerError,'cancelled'):
-                self.engine.games.download(self.engine.games.catalog['versions'][0],self.root/'download',lambda _:None,lambda:time.monotonic()-started>.1,'cancel-job')
-        self.assertLess(time.monotonic()-started,3)
-        self.assertFalse(self.engine.games.auth_for('cancel-job'))
+    def test_setup_retries_reuse_operation_and_reject_key_reuse_for_another_request(self):
+        source=game(self.root/'source');self.engine.add_game_source(str(source))
+        draft=self.engine.draft_profile('Retry')
+        first=self.engine.prepare_game_profile(draft['id'],'1.12.5','Retry',request_id='fixture-operation-123')
+        done=self.wait(first);self.assertEqual(done['status'],'succeeded')
+        duplicate=self.engine.prepare_game_profile(draft['id'],'1.12.5','Retry',request_id='fixture-operation-123')
+        self.assertEqual(duplicate['id'],first['id']);self.assertEqual(len(self.engine.store.all('profile')),1)
+        with self.assertRaisesRegex(ManagerError,'another request'):
+            self.engine.prepare_game_profile(draft['id'],'1.11.2','Retry',request_id='fixture-operation-123')
 
     def test_sign_in_route_rejects_credentials_and_stale_prompts(self):
         import queue
         library=self.engine.games
         library.inputs['job']=queue.Queue()
         library.set_auth('job',{'phase':'method','inputId':'current'})
-        with self.assertRaisesRegex(ManagerError,'only in Steam'):
+        with self.assertRaisesRegex(ManagerError,'never accepts'):
             library.submit_auth('job',{'inputId':'current','method':'account','username':'fixture','password':'fixture-only'})
         with self.assertRaises(ManagerError):
             library.submit_auth('job',{'inputId':'stale','method':'qr'})
@@ -209,6 +189,17 @@ print('100.00% complete',flush=True)
         self.assertFalse((result/'GameData/OriginalMod').exists())
         self.assertFalse(library.auth_for('steam-client'))
         self.assertFalse(library.helper.exists())
+
+    def test_preparing_a_missing_version_does_not_run_a_login_helper_or_read_saved_login(self):
+        library=self.engine.games
+        library.helper.parent.mkdir(parents=True)
+        library.helper.write_text('not an executable; this must never be launched')
+        library.session_home.mkdir()
+        saved=library.session_home/'user.json';saved.write_text('{"username":"fixture-account"}')
+        with patch.object(library,'wait_for_steam_client',return_value=self.root/'finished') as client:
+            result=library.download(library.catalog['versions'][0],self.root/'download',lambda _:None,lambda:False,'first-party')
+        self.assertEqual(result,self.root/'finished');client.assert_called_once()
+        self.assertEqual(saved.read_text(),'{"username":"fixture-account"}')
 
     def test_discovery_waits_for_steam_to_finish_installing(self):
         home=self.root/'user';steam=home/'Library/Application Support/Steam/steamapps'

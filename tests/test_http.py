@@ -20,7 +20,7 @@ class Fixture:
     def bootstrap(self): return {'active': None, 'profiles': []}
     def switch(self, identifier): return {'active': identifier}
     def game_versions(self): return {'versions':[{'version':'1.12.5','ready':False,'downloadable':True}]}
-    def prepare_game_profile(self, identifier, version, name=None):
+    def prepare_game_profile(self, identifier, version, name=None, request_id=None):
         return {'profile':identifier,'gameVersion':version,'status':'queued'}
 
 
@@ -67,7 +67,7 @@ class HTTPTests(unittest.TestCase):
         self.fixture.games=GameLibrary(self.fixture.home,discover=False)
         self.fixture.games.inputs['job']=queue.Queue()
         self.fixture.games.set_auth('job',{'phase':'method','inputId':'prompt'})
-        payload={'job':'job','inputId':'prompt','method':'qr'}
+        payload={'job':'job','inputId':'prompt','method':'steam'}
         self.assertEqual(self.request('/api/steam-auth',payload)[0],403)
         token=json.loads(self.request('/api/bootstrap')[1])['csrf']
         headers={'Content-Type':'application/json','X-Kerbal-CSRF':token,'Origin':self.url}

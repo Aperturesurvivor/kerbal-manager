@@ -208,7 +208,15 @@ class Engine:
         self.store.put('game-source', identifier, {'path': str(root), 'version': version})
         return self.games.status()
 
-    def prepare_game_profile(self, identifier, version, name=None):
+    def prepare_game_profile(self, identifier, version, name=None, request_id=None):
+        if request_id is not None:
+            if not isinstance(request_id, str) or not re.fullmatch(r'[A-Za-z0-9-]{16,80}', request_id):
+                raise ManagerError('Invalid setup request identifier.')
+            prior = next((job for job in self.store.all('job') if job.get('requestId') == request_id), None)
+            if prior:
+                if (prior['profile'],prior.get('gameVersion'),prior.get('requestName')) != (identifier,version,name):
+                    raise ManagerError('That setup request identifier belongs to another request.')
+                return self.get_job(prior['id'])
         self.idle()
         source_profile = self.profile_record(identifier)
         target_id = identifier if source_profile.get('draft') else uid()
@@ -228,7 +236,7 @@ class Engine:
             self.store.put('setting', 'active', target_id)
             return p
         return self.start('Configure profile' if source_profile.get('draft') else 'Create profile', identifier, work,
-                          {'gameVersion': version, 'targetName': target_name})
+                          {'gameVersion': version, 'targetName': target_name, 'requestId':request_id, 'requestName':name})
 
     def queue(self, identifier, items=None, expected=None):
         p = self.profile(identifier)
