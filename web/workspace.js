@@ -281,6 +281,7 @@ function renderChat(){
  const activityLabel=log.querySelector('.assistant-thinking>span');if(activityLabel)activityLabel.textContent=activity;
  renderedChatThread=messages;renderedChatCount=messages.length;renderedChatMode=mode;renderedChatThinking=thinking;renderedChangeCard=card;renderedChatEnabled=state.chatEnabled;
  renderedChatSignature=signature;
+ log.toggleAttribute('data-scrolled',log.scrollTop>0);
  if(card){const height=log.querySelector('.change-card').getBoundingClientRect().height+$('.drawer-header').offsetHeight+20+(state.chatEnabled&&messages.length?70:0);dock.style.setProperty('--review-height',Math.ceil(height)+'px');}
  updateDrawerBounds();
 }
@@ -343,7 +344,7 @@ observeSelectionLayout();
 
 // Conversation and page have separate, visibly bounded scroll areas.
 const drawerLog=$('#chat-messages');
-drawerLog.addEventListener('scroll',()=>{chatFollowLatest=drawerLog.scrollHeight-drawerLog.clientHeight-drawerLog.scrollTop<24;});
+drawerLog.addEventListener('scroll',()=>{drawerLog.toggleAttribute('data-scrolled',drawerLog.scrollTop>0);chatFollowLatest=drawerLog.scrollHeight-drawerLog.clientHeight-drawerLog.scrollTop<24;});
 new ResizeObserver(()=>{if(chatFollowLatest)drawerLog.scrollTop=drawerLog.scrollHeight;}).observe(drawerLog);
 
 for(const target of [$('#drawer-resize'),$('.drawer-header')])target.addEventListener('pointerdown',startDrawerResize);
