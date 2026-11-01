@@ -15,9 +15,10 @@ function thinkingInProfile(){return !!chatSubmitting[state.active]||activeChatRu
 function syncChatPending(){chatPendingProfile=Object.keys(chatRuns).find(id=>activeChatRun(chatRuns[id]))||Object.keys(chatSubmitting).find(id=>chatSubmitting[id])||null;chatPending=!!chatPendingProfile;}
 function saveChatDraft(owner,text){chatDrafts[owner]=text.slice(0,4000);try{localStorage.setItem('vector-chat-drafts-v1',JSON.stringify(chatDrafts));}catch{}}
 function saveChatRequests(){try{localStorage.setItem('vector-chat-requests-v1',JSON.stringify(chatRequests));}catch{}}
+function fenceConversation(owner){return chatLoadSequence[owner]=(chatLoadSequence[owner]||0)+1;}
 async function loadConversation(owner=state.active,schedule=true){
  if(!owner)return null;
- const sequence=chatLoadSequence[owner]=(chatLoadSequence[owner]||0)+1;
+ const sequence=fenceConversation(owner);
  const data=await api('assistant/thread?'+new URLSearchParams({profile:owner}));
  if(sequence!==chatLoadSequence[owner]||data.profile!==owner)return null;
  const incoming=data.messages||[];
@@ -39,6 +40,7 @@ async function pollChatRun(owner,id){
  try{
   const run=await api('assistant/runs/'+encodeURIComponent(id));
   if(chatRuns[owner]?.id!==id)return;
+  fenceConversation(owner);
   chatRuns[owner]=run;syncChatPending();if(owner===state.active)renderChrome();
   if(activeChatRun(run))scheduleChatPoll(owner,id);
   else await finishChatRun(owner,run,generation);
@@ -67,7 +69,9 @@ async function finishChatRun(owner,run,generation){
 }
 async function stopChat(){
  const owner=state.active,run=chatRuns[owner];if(!activeChatRun(run))return;
- chatRuns[owner]=await api('assistant/cancel',{run:run.id});syncChatPending();renderChrome();scheduleChatPoll(owner,run.id);
+ const stopped=await api('assistant/cancel',{run:run.id});
+ if(chatRuns[owner]?.id!==run.id||!activeChatRun(chatRuns[owner]))return;
+ fenceConversation(owner);chatRuns[owner]=stopped;syncChatPending();renderChrome();scheduleChatPoll(owner,run.id);
 }
 async function submitChat(){
  const owner=state.active,input=$('#chat-input'),text=input.value;
@@ -182,8 +186,17 @@ function modEntry(m,row){
 function detailAttributes(id){return `data-detail="${esc(id)}" aria-expanded="false" aria-controls="mod-detail-${esc(id)}"`;}
 function detailChevron(){return icon('chevronDown').replace('<svg','<svg class="mod-chevron" aria-hidden="true"');}
 function installedRows(items){return items.length?`<div class="data-list">${items.map(m=>modEntry(m,`<div class="data-row"><button class="row-name" ${detailAttributes(m.id)}><span class="row-icon">${icon('box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.author)}</small></span>${detailChevron()}</button><span class="row-version">${esc(displayVersion(m.installedVersion||m.version))}</span><button class="icon-button" data-remove="${esc(m.id)}" aria-label="Queue removal of ${esc(m.name)}" ${!profile().managed||busy?'disabled':''}>${icon('trash')}</button></div>`)).join('')}</div>`:`<div class="setup-empty"><p>${installedQuery?'No matching installed mods.':'No CKAN-managed mods installed yet.'}</p><button class="button button-outline" data-page="discover">Browse mods</button></div>`;}
+function catalogCard(m){
+ const installed=B.inventory.managed.some(x=>x.id===m.id),queued=queue().some(x=>x.id===m.id);
+ const art=m.media?.images?.find(image=>typeof image.path==='string'&&/^\.\/api\/media\/[a-f0-9]{64}$/.test(image.path));
+ const artwork=`<span class="catalog-card-art"><span class="catalog-art-fallback">${icon(m.category==='Visuals'?'cloud':'box')}<small>No preview available</small></span>${art?`<img src="${esc(art.path)}" alt="${esc(art.alt||m.name)}" loading="lazy" decoding="async">`:''}</span>`;
+ const credit=art&&typeof art.source==='string'&&art.source.startsWith('https://')?`<a class="catalog-image-credit" href="${esc(art.source)}" target="_blank" rel="noopener noreferrer" title="${esc(art.credit||'Publisher image')}">${esc(art.credit||'Publisher image')} ${icon('arrowUpRight')}</a>`:'';
+ return modEntry(m,`<article class="mod-card catalog-card"><button class="catalog-card-open" ${detailAttributes(m.id)} aria-label="View ${esc(m.name)}">${artwork}<span class="catalog-card-copy"><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span></button><div class="catalog-card-footer"><span class="catalog-card-meta"><span class="row-version">${esc(displayVersion(m.version))}</span>${credit}</span><button class="button button-outline" data-install="${esc(m.id)}" ${installed||queued||busy?'disabled':''}>${installed?'Installed':queued?'Queued':'Add'}</button></div></article>`);
+}
 async function renderDiscover(){
- $('#page-content').innerHTML=heading('Mods',profile().draft?'Choose a game version to check compatibility.':'Find your next addition.')+modsPicker()+`<label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"><kbd>⌘ K</kbd></label><div class="filter-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div></div><div class="catalog-options"><select id="catalog-collection" aria-label="Catalog collection"><option value="popular" ${collection==='popular'?'selected':''}>Popular 100</option><option value="all" ${collection==='all'?'selected':''}>All mods</option></select><label><input id="compatible-only" type="checkbox" ${onlyCompatible&&!profile().draft?'checked':''} ${profile().draft?'disabled':''}>${profile().draft?'Choose a game version for compatibility':'Compatible with KSP '+esc(profile().version)}</label></div><div id="catalog"><p class="info-note">Reading catalog…</p></div>`;
+ const p=profile();
+ const filters=`<aside class="browse-filters" aria-label="Mod filters"><button class="browse-filter-toggle button button-outline" data-action="toggle-filters" aria-expanded="false" aria-controls="browse-filter-body">${icon('filter')}Filters ${icon('chevronDown')}</button><div class="browse-filter-body" id="browse-filter-body"><div class="filter-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div></div><div class="catalog-options"><label class="filter-field"><span>Collection</span><select id="catalog-collection" aria-label="Catalog collection"><option value="popular" ${collection==='popular'?'selected':''}>Popular 100</option><option value="all" ${collection==='all'?'selected':''}>All mods</option></select></label><label class="compatibility-toggle"><span>Compatible only<small>${p.draft?'Choose a game version':'KSP '+esc(p.version)}</small></span><input id="compatible-only" type="checkbox" role="switch" aria-label="${p.draft?'Choose a game version for compatibility':'Compatible with KSP '+esc(p.version)}" ${onlyCompatible&&!p.draft?'checked':''} ${p.draft?'disabled':''}></label></div></div></aside>`;
+ $('#page-content').innerHTML=heading('Mods',p.draft?'Choose a game version to check compatibility.':'Find your next addition.')+modsPicker()+`<section class="browse-workspace">${filters}<div class="browse-results"><label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"></label><div id="catalog"><p class="info-note">Reading catalog…</p></div></div></section>`;
  positionSelections();await loadCatalog();
 }
 async function loadCatalog(){
@@ -196,10 +209,8 @@ async function loadCatalog(){
 }
 function renderCatalog(){
  if(!$('#catalog')||!catalog)return;
- $('#catalog').innerHTML=`<div class="section-header"><h2>${category==='All mods'?'Explore the catalog':esc(category)}</h2><span>${catalog.total.toLocaleString()} mods</span></div>`+catalog.items.map(m=>{
-  const installed=B.inventory.managed.some(x=>x.id===m.id),queued=queue().some(x=>x.id===m.id);
-  return modEntry(m,`<article class="mod-card"><button class="mod-list-name" ${detailAttributes(m.id)}><span class="mod-symbol">${icon(m.category==='Visuals'?'cloud':'box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span>${detailChevron()}</button><span class="row-version">${esc(displayVersion(m.version))}</span><button class="button button-outline" data-install="${esc(m.id)}" ${installed||queued||busy?'disabled':''}>${installed?'Installed':queued?'Queued':'Add'}</button></article>`);
- }).join('')+(!catalog.items.length?'<p class="info-note">No matching mods. Try another search or switch to All mods.</p>':'')+`<div class="pagination"><button class="button button-outline" data-action="previous" ${offset===0?'disabled':''}>Previous</button><span>${catalog.total?offset+1:0}–${Math.min(offset+catalog.limit,catalog.total)} of ${catalog.total}</span><button class="button button-outline" data-action="next" ${offset+catalog.limit>=catalog.total?'disabled':''}>Next</button></div>`;
+ $('#catalog').scrollTop=0;
+ $('#catalog').innerHTML=`<div class="section-header"><h2>${category==='All mods'?'Explore the catalog':esc(category)}</h2><span>${catalog.total.toLocaleString()} mods</span></div><div class="catalog-grid">${catalog.items.map(catalogCard).join('')}</div>`+(!catalog.items.length?'<p class="info-note">No matching mods. Try another search or switch to All mods.</p>':'')+`<div class="pagination"><button class="button button-outline" data-action="previous" ${offset===0?'disabled':''}>Previous</button><span>${catalog.total?offset+1:0}–${Math.min(offset+catalog.limit,catalog.total)} of ${catalog.total}</span><button class="button button-outline" data-action="next" ${offset+catalog.limit>=catalog.total?'disabled':''}>Next</button></div>`;
  restoreInlineDetail();
 }
 function renderConfiguration(){
@@ -458,6 +469,7 @@ async function ask(text){
  try{
   const run=await api('assistant/runs',{profile:owner,text,requestId:request.id});
   accepted=true;
+  fenceConversation(owner);
   chatRuns[owner]=run;delete chatRequests[owner];saveChatRequests();
   const thread=chatThreads[owner]||(chatThreads[owner]=[]);
   if(!thread.some(m=>m.id===run.id+'.user'))thread.push({id:run.id+'.user',role:'user',text});
@@ -503,6 +515,7 @@ async function dispatch(button){
  if(d.restore){watch(await api('restore',{profile:state.active,snapshot:d.restore}));return;}
  switch(d.action){
   case 'stop-chat':await stopChat();break;
+  case 'toggle-filters':{const panel=button.closest('.browse-filters'),open=panel.classList.toggle('is-open');button.setAttribute('aria-expanded',String(open));positionSelections();break;}
   case 'close':closeDialog();break;
   case 'dismiss-job':lastJob=null;delete changeCards[state.active];closeDialog();renderChrome();break;
   case 'hide-changes':delete changeCards[state.active];renderChat();break;
@@ -565,6 +578,7 @@ document.addEventListener('submit',async event=>{
  }catch(error){handleError(error);if(submit?.isConnected)submit.disabled=false;}
 });
 window.addEventListener('kerbal-installation-selected',async event=>{try{await api('game-sources',{path:event.detail});await boot(false);await go('configuration');}catch(error){handleError(error);}});
+document.addEventListener('error',event=>{if(event.target.matches?.('.catalog-card-art img'))event.target.remove();},true);
 window.addEventListener('focus',()=>refreshStatus());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshStatus();});
 

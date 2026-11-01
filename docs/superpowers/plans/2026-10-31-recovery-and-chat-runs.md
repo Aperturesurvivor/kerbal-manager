@@ -50,15 +50,15 @@ HTTP: authorized GET `assistant/thread?profile=…`, GET `assistant/runs/<id>`; 
 - [x] Write failing UI regressions for reconnect, late-profile effects and draft preservation; implement the polling/Stop flow.
 - [x] Run all Python and Node tests; commit the complete chat increment.
 
-### Task 3: Browse cards with publisher images
+### Task 3: Browse cards and consistent controls
 
-**Files:** `web/app.js`, `web/styles.css`, `tests/test_workspace.cjs`.
+**Files:** `web/app.js`, `web/controls.js`, `web/index.html`, `web/styles.css`, `kerbal/server.py`, `tests/test_workspace.cjs`, `tests/test_controls.cjs`, `tests/test_http.py`.
 
-**Interfaces:** `catalogCard(mod)` renders one reusable card using a same-origin manifest image, publisher credit, title, description, release and existing Add/Installed/Queued state. Cards retain inline expandable details in the catalog grid. Search keeps its keyboard shortcut but removes the visible ⌘K hint. Installed inventory remains compact, with removal controls aligned.
+**Interfaces:** `catalogCard(mod)` renders one reusable card using a same-origin manifest image, publisher credit, title, description, release and existing Add/Installed/Queued state. Cards retain inline expandable details in the catalog grid. Search keeps its keyboard shortcut but removes the visible ⌘K hint. Installed inventory remains compact, with removal controls aligned. Later user steering adds a stationary side filter rail/search, compatibility toggle switch, and custom in-app select popups/checkbox styling throughout forms. At narrow widths a Filters button opens the rail as a popover.
 
-- [ ] Add behavior checks for cards with/without artwork, installed/queued actions, expanded detail identity and search hint removal; observe the missing behavior.
-- [ ] Implement a responsive rounded grid with consistent image frames, credited real artwork and a restrained fallback; preserve existing catalog filters, paging and detail interactions.
-- [ ] Run all Node checks and validate desktop/mobile rendered interaction; commit the card change independently.
+- [x] Add behavior checks for cards with/without artwork, installed/queued actions, expanded detail identity and search hint removal; observe the missing behavior.
+- [x] Implement a responsive rounded grid with consistent image frames, credited real artwork and a restrained fallback; preserve existing catalog filters, paging and detail interactions.
+- [x] Run all Node checks and validate desktop/mobile rendered interaction; commit the card change independently.
 
 ### Task 4: Review, installed app verification and handoff
 

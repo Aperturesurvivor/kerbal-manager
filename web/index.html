@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
 <title>Vector</title>
-<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./markdown.js" defer></script><script src="./workspace.js" defer></script><script src="./app.js" defer></script>
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./markdown.js" defer></script><script src="./workspace.js" defer></script><script src="./controls.js" defer></script><script src="./app.js" defer></script>
 </head>
 <body>
 <div class="app" id="app" data-view="chat">
@@ -23,8 +23,6 @@
   <div id="profile-announcement" class="sr-only" role="status" aria-live="polite"></div>
   <div class="sidebar-bottom">
    <button class="sidebar-settings" data-action="settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span><span class="sidebar-label">Settings</span></button>
-   <button class="theme-toggle" data-action="theme" aria-label="Switch to light mode"><span data-icon="sun"></span><span id="theme-label">Light mode</span></button>
-   <span class="version-label">Local manager</span>
   </div>
  </aside>
  <button id="sidebar-scrim" class="sidebar-scrim" aria-label="Close profile sidebar" hidden></button>

@@ -42,7 +42,7 @@ class HTTPTests(unittest.TestCase):
             try: return error.code, error.read(), error.headers
             finally: error.close()
     def test_prefix_and_assets_serve_without_private_files(self):
-        for route in ['/kerbal/', '/kerbal/styles.css', '/kerbal/app.js', '/kerbal/workspace.js', '/kerbal/markdown.js', '/kerbal-next/markdown.js', '/kerbal/icon.svg', '/kerbal-prototype/', '/kerbal-next/']:
+        for route in ['/kerbal/', '/kerbal/styles.css', '/kerbal/app.js', '/kerbal/workspace.js', '/kerbal/controls.js', '/kerbal/markdown.js', '/kerbal-next/markdown.js', '/kerbal/icon.svg', '/kerbal-prototype/', '/kerbal-next/']:
             code, _, headers = self.request(route)
             self.assertEqual(code, 200)
             self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])

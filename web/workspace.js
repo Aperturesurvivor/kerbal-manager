@@ -3,6 +3,7 @@ const ICONS={
  sidebar:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
  orbit:'<ellipse cx="12" cy="12" rx="11" ry="4.5" transform="rotate(-42 12 12)"/><circle cx="12" cy="12" r="6.8"/><path d="m19 3 2-2"/>',
  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ filter:'<path d="M4 5h16l-6 7v6l-4 2v-8L4 5Z"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
  box:'<path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9M7.5 5.25l9 4.5"/>',
  layers:'<path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/>',
@@ -44,7 +45,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=s=>document.querySelector(s);
 function hydrate(root=document){root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));}
 function toast(text){clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
-function paintTheme(){document.documentElement.dataset.theme=state.theme;const light=state.theme==='light';$('.theme-toggle').setAttribute('aria-label',`Switch to ${light?'dark':'light'} mode`);$('.theme-toggle').title=`Switch to ${light?'dark':'light'} mode`;$('.theme-toggle [data-icon]').innerHTML=icon(light?'moon':'sun');$('#theme-label').textContent=light?'Dark mode':'Light mode';}
+function paintTheme(){document.documentElement.dataset.theme=state.theme;}
 function positionSelectionHighlight(track,animate=true){
  const highlight=track.querySelector('.selection-highlight'),selected=track.querySelector(track.dataset.current||'.active');
  if(!selected){highlight.hidden=true;return;}

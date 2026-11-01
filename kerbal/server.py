@@ -17,7 +17,7 @@ from .conversations import Conversations
 from .files import ManagerError
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icons.js": "icons.js", "/markdown.js": "markdown.js", "/workspace.js": "workspace.js", "/icon.svg": "icon.svg", "/assets/app-icon.png": "assets/app-icon.png"}
+STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icons.js": "icons.js", "/markdown.js": "markdown.js", "/workspace.js": "workspace.js", "/controls.js": "controls.js", "/icon.svg": "icon.svg", "/assets/app-icon.png": "assets/app-icon.png"}
 
 
 def tailnet_identity():

@@ -55,6 +55,49 @@ test('an accepted submission stays accepted when the following history refresh f
  assert.equal(accepted,true);
  assert.equal(vm.runInContext('messages[0].text',context),'Hello');
 });
+test('a stale history GET cannot discard a newly accepted run or its message',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];B={assistant:{configured:true}};messages=[];api=(path,data)=>path==='assistant/runs'?Promise.resolve({id:data.requestId,profile:'one',status:'running'}):new Promise(resolve=>{oldHistory=resolve});historyLoad=loadConversation()`,context);
+ await vm.runInContext(`ask('New request')`,context);
+ vm.runInContext(`oldHistory({profile:'one',messages:[],run:null})`,context);await vm.runInContext('historyLoad',context);
+ assert.equal(vm.runInContext('chatRuns.one.status',context),'running');
+ assert.equal(vm.runInContext('messages[0].text',context),'New request');
+});
+test('a delayed Stop response cannot replace a newer run',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';chatRuns.one={id:'old-run',profile:'one',status:'running'};api=()=>new Promise(resolve=>{finishStop=resolve});pending=stopChat();chatRuns.one={id:'new-run',profile:'one',status:'running'};finishStop({id:'old-run',profile:'one',status:'stopping'})`,context);
+ await vm.runInContext('pending',context);assert.equal(vm.runInContext('chatRuns.one.id',context),'new-run');
+});
+test('catalog cards use local publisher artwork, credit and existing queue actions',()=>{
+ const {context}=renderer();
+ vm.runInContext(`B={inventory:{managed:[]},queue:[]};cardMod={id:'Waterfall',name:'Waterfall',description:'Engine plumes',category:'Visuals',version:'0.11',media:{images:[{path:'./api/media/'+ 'a'.repeat(64),alt:'Engine plume preview',credit:'Publisher',source:'https://example.com/mod'}]}}`,context);
+ const card=vm.runInContext('catalogCard(cardMod)',context);
+ assert.match(card,/catalog-card-art/);assert.match(card,/<img[^>]*src="\.\/api\/media\/[a-f0-9]{64}"/);
+ assert.match(card,/Publisher/);assert.match(card,/data-install="Waterfall"/);assert.match(card,/data-detail="Waterfall"/);
+ vm.runInContext(`B.queue=[{id:'Waterfall',type:'install'}]`,context);
+ assert.match(vm.runInContext('catalogCard(cardMod)',context),/disabled>Queued/);
+ vm.runInContext(`B.queue=[];B.inventory.managed=[{id:'Waterfall'}]`,context);
+ assert.match(vm.runInContext('catalogCard(cardMod)',context),/disabled>Installed/);
+});
+test('catalog cards without artwork have a fallback and reject external image paths',()=>{
+ const {context}=renderer();
+ vm.runInContext(`B={inventory:{managed:[]},queue:[]};cardMod={id:'Unknown',name:'Unknown',description:'Mod description',category:'Parts',version:'1'}`,context);
+ let card=vm.runInContext('catalogCard(cardMod)',context);
+ assert.match(card,/No preview available/);assert.doesNotMatch(card,/<img/);
+ vm.runInContext(`cardMod.media={images:[{path:'https://example.com/tracker.png'}]}`,context);
+ assert.doesNotMatch(vm.runInContext('catalogCard(cardMod)',context),/<img/);
+});
+test('Browse renders cards and its search omits the shortcut hint',async()=>{
+ const {context,main}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',version:'1.12.5'}];loadCatalog=async()=>{};positionSelections=()=>{}`,context);
+ await vm.runInContext('renderDiscover()',context);
+ assert.match(main.innerHTML,/id="mod-search"/);assert.doesNotMatch(main.innerHTML,/<kbd>|⌘/);
+ assert.match(main.innerHTML,/<aside class="browse-filters"/);assert.match(main.innerHTML,/id="compatible-only"[^>]*role="switch"/);
+ main.scrollTop=100;
+ vm.runInContext(`B={inventory:{managed:[]},queue:[]};catalog={items:[{id:'One',name:'One',description:'First',version:'1'}],total:1,limit:36};restoreInlineDetail=()=>{};renderCatalog()`,context);
+ assert.match(main.innerHTML,/catalog-grid/);assert.match(main.innerHTML,/catalog-card-art/);
+ assert.equal(main.scrollTop,0);
+});
 test('unavailable setup offers Configuration without losing the selected record',async()=>{
  const {context,main}=renderer();
  vm.runInContext(`state.profiles=[{id:'missing',name:'Old installation',path:'/old/KSP',available:false}];state.active='missing';discover=()=>{throw Error('Unavailable catalog loaded')};`,context);
