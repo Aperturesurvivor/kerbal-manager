@@ -411,7 +411,8 @@ class Engine:
                     rename = directive['as']
                     if not isinstance(rename, str) or not rename.strip() or rename in ('.', '..') or any(c in rename for c in ('/', '\\', '\x00')):
                         raise ManagerError('Invalid package destination rename; recovery coverage cannot be guaranteed (' + change['id'] + ').')
-                target = directive.get('install_to')
+                # CKAN defaults an omitted destination to GameData (e.g. ModuleManager).
+                target = directive.get('install_to', 'GameData')
                 parts = target.split('/') if isinstance(target, str) else []
                 if not parts or parts[0] not in ('GameData', 'Ships', 'Missions', 'Tutorial', 'Scenarios') or any(part in ('', '.', '..') or '\\' in part for part in parts):
                     raise ManagerError('This package writes outside supported recovery locations (' + change['id'] + '). Game-root changes are not supported yet.')

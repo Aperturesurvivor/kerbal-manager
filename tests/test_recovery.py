@@ -76,7 +76,7 @@ class RecoveryTests(unittest.TestCase):
             with self.assertRaises(ManagerError):managed_root(profile,engine.home)
 
     def test_unprotected_install_destinations_are_rejected_before_apply_starts(self):
-        for target in ('GameRoot','Unknown','GameData/../saves','/GameData'):
+        for target in ('GameRoot','Unknown','GameData/../saves','/GameData',None,''):
             with self.subTest(target=target),tempfile.TemporaryDirectory() as temp:
                 engine,root,profile=self.fixture(temp)
                 catalog=engine.catalog.file
@@ -89,6 +89,17 @@ class RecoveryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ManagerError,'recovery'):
                     engine.apply('test')
                 self.assertEqual(engine.store.all('job'),[])
+
+    def test_omitted_install_to_defaults_to_gamedata_like_ckan_modulemanager(self):
+        with tempfile.TemporaryDirectory() as temp:
+            engine,root,profile=self.fixture(temp)
+            data=json.loads(engine.catalog.file.read_text())
+            data['available_modules']['Waterfall']['module_version']['0.11.0']['install']=[{'find_regexp':r'ModuleManager.*\.dll$', 'find_matches_files':True}]
+            engine.catalog.file.write_text(json.dumps(data))
+            engine.check_recovery_coverage(profile,[{'id':'Waterfall','version':'0.11.0','type':'install'}])
+            (root/'CKAN').mkdir()
+            (root/'CKAN/registry.json').write_text(json.dumps({'installed_modules':{'ModuleManager':{'source_module':{'identifier':'ModuleManager','version':'4.2.3','install':[{'find_regexp':r'ModuleManager.*\.dll$', 'find_matches_files':True}]},'installed_files':{'GameData/ModuleManager.4.2.3.dll':{}}}}}))
+            engine.check_recovery_coverage(profile,[{'id':'ModuleManager','version':'4.2.3','type':'remove'}])
 
     def test_removal_of_registered_paths_outside_coverage_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
