@@ -35,12 +35,22 @@ class Conversations:
 
     def thread(self, profile):
         self.validate_identifier(profile)
-        self.engine.profile_record(profile)
+        selected = self.engine.profile_record(profile)
         thread = self.store.get('conversation', profile, {'messages': []})
         run = self.get(thread['run']) if thread.get('run') else None
         thread = self.store.get('conversation', profile, {'messages': []})
         messages = thread.get('messages', [])
-        return {'profile': profile, 'messages': messages[-200:], 'olderCount': max(0, len(messages)-200), 'run': run, 'permission': self.actions.policy(profile), 'actions': self.actions.list(profile)}
+        visible = []
+        for message in messages[-200:]:
+            message = dict(message)
+            if message.get('role') == 'assistant':
+                try:
+                    references = message.get('modReferences')
+                    if references is None: references = self.engine.catalog.references(message.get('text', ''), game=selected.get('version'))
+                    message['mods'] = self.engine.catalog.reference_cards(references, selected.get('version'))
+                except (ManagerError, OSError):message['mods'] = []
+            visible.append(message)
+        return {'profile': profile, 'messages': visible, 'olderCount': max(0, len(messages)-200), 'run': run, 'permission': self.actions.policy(profile), 'actions': self.actions.list(profile)}
 
     def start(self, profile, text, request_id):
         self.validate_identifier(profile)
@@ -156,7 +166,7 @@ class Conversations:
             run['updated'] = now()
             self.write(db, 'assistant-run', identifier, run)
 
-    def finish(self, identifier, status, text, effects=None):
+    def finish(self, identifier, status, text, effects=None, references=None):
         with self.store.connection() as db:
             db.execute('BEGIN IMMEDIATE')
             run = self.read(db, 'assistant-run', identifier)
@@ -167,7 +177,9 @@ class Conversations:
             run.update(status=status, text=text, activity='', updated=now(), ended=now())
             if effects is not None:run['effects'] = list(effects)
             thread = self.read(db, 'conversation', run['profile'], {'messages': []})
-            thread['messages'].append({'id': identifier+'.assistant', 'role': 'assistant', 'text': text, 'status': status, 'created': now()})
+            message = {'id': identifier+'.assistant', 'role': 'assistant', 'text': text, 'status': status, 'created': now()}
+            if references is not None and status == 'succeeded':message['modReferences'] = references
+            thread['messages'].append(message)
             self.write(db, 'conversation', run['profile'], thread)
             self.write(db, 'assistant-run', identifier, run)
 
@@ -205,7 +217,7 @@ class Conversations:
                         action = self.actions.begin(run['profile'], current['requests'], identifier, captured)
                         result['effects'].append({'type':'action', 'id':action['id']})
                     status = 'cancelled' if result.get('cancelled') else 'partial' if result.get('partial') else 'succeeded'
-                    self.finish(identifier, status, result['text'], result['effects'])
+                    self.finish(identifier, status, result['text'], result['effects'], result.get('modReferences'))
                 finally:fcntl.flock(file, fcntl.LOCK_UN)
         except ManagerError as error:
             run = self.store.get('assistant-run', identifier)

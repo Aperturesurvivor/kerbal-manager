@@ -34,7 +34,7 @@ const chatRuns={},chatSubmitting={},chatPolls={},chatLoaded={},chatLoadSequence=
 const chatRequests={};
 try{const drafts=JSON.parse(localStorage.getItem('vector-chat-drafts-v1'));if(drafts&&typeof drafts==='object')for(const [id,text] of Object.entries(drafts))if(typeof text==='string')chatDrafts[id]=text.slice(0,4000);}catch{}
 try{const requests=JSON.parse(localStorage.getItem('vector-chat-requests-v1'));if(requests&&typeof requests==='object')for(const [id,request] of Object.entries(requests))if(request&&typeof request.id==='string'&&typeof request.text==='string')chatRequests[id]=request;}catch{}
-let profileGeneration=0,statusTimer=null,statusRefreshing=false,expandedMod=null,chatPendingProfile=null;
+let profileGeneration=0,statusTimer=null,statusRefreshing=false,expandedMod=null,expandedPanelId=null,chatPendingProfile=null;
 function activeChatRun(run){return !!run&&['queued','running','stopping'].includes(run.status);}
 function thinkingInProfile(){return !!chatSubmitting[state.active]||activeChatRun(chatRuns[state.active]);}
 function syncChatPending(){chatPendingProfile=Object.keys(chatRuns).find(id=>activeChatRun(chatRuns[id]))||Object.keys(chatSubmitting).find(id=>chatSubmitting[id])||null;chatPending=!!chatPendingProfile;}
@@ -204,18 +204,19 @@ function renderInstalled(){
  restoreInlineDetail();positionSelections();
 }
 function modsPicker(){return `<div class="mods-picker selection-track" data-motion-key="mods-view"><div class="selection-highlight" aria-hidden="true" hidden></div><nav aria-label="Mod views">${[['installed','Installed'],['discover','Browse']].map(([id,label])=>`<button class="mods-view ${page===id?'active':''}" data-page="${id}" aria-pressed="${page===id}">${label}</button>`).join('')}</nav></div>`;}
-function modEntry(m,row){
- return `<div class="mod-entry" data-mod-id="${esc(m.id)}">${row}<div class="mod-action-slot" data-mod-action-slot="${esc(m.id)}">${modActionMarkup(m.id)}</div><div class="mod-expansion" id="mod-detail-${esc(m.id)}" aria-hidden="true" inert></div></div>`;
+function modEntry(m,row,panelId='mod-detail-'+m.id){
+ return `<div class="mod-entry" data-mod-id="${esc(m.id)}" data-mod-version="${esc(m.version)}">${row}<div class="mod-action-slot" data-mod-action-slot="${esc(m.id)}">${modActionMarkup(m.id)}</div><div class="mod-expansion" id="${esc(panelId)}" aria-hidden="true" inert></div></div>`;
 }
-function detailAttributes(id){return `data-detail="${esc(id)}" aria-expanded="false" aria-controls="mod-detail-${esc(id)}"`;}
+function detailAttributes(id,panelId='mod-detail-'+id){return `data-detail="${esc(id)}" data-detail-panel="${esc(panelId)}" aria-expanded="false" aria-controls="${esc(panelId)}"`;}
 function detailChevron(){return icon('chevronDown').replace('<svg','<svg class="mod-chevron" aria-hidden="true"');}
 function installedRows(items){return items.length?`<div class="data-list">${items.map(m=>modEntry(m,`<div class="data-row"><button class="row-name" ${detailAttributes(m.id)}><span class="row-icon">${icon('box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.author)}</small></span>${detailChevron()}</button><span class="row-version">${esc(displayVersion(m.installedVersion||m.version))}</span><button class="icon-button" data-remove="${esc(m.id)}" aria-label="Remove ${esc(m.name)}" ${!profile().managed||busy?'disabled':''}>${icon('trash')}</button></div>`)).join('')}</div>`:`<div class="setup-empty"><p>${installedQuery?'No matching installed mods.':'No CKAN-managed mods installed yet.'}</p><button class="button button-outline" data-page="discover">Browse mods</button></div>`;}
-function catalogCard(m){
+function catalogCard(m,scope=''){
+ const panelId=scope?'chat-mod-detail-'+encodeURIComponent(scope)+'-'+encodeURIComponent(m.id):'mod-detail-'+m.id;
  const installed=B.inventory.managed.some(x=>x.id===m.id),action=latestManualAction(m.id),queued=action&&[...ACTION_ACTIVE,'awaiting_approval'].includes(action.status);
  const art=[m.media?.mainImage,...(m.media?.images||[])].find(image=>image&&typeof image.path==='string'&&/^\.\/api\/media\/[a-f0-9]{64}$/.test(image.path));
  const artwork=`<span class="catalog-card-art"><span class="catalog-art-fallback">${icon(m.category==='Visuals'?'cloud':'box')}<small>No preview available</small></span>${art?`<img src="${esc(art.path)}" alt="${esc(art.alt||m.name)}" loading="lazy" decoding="async">`:''}</span>`;
  const credit=art&&typeof art.source==='string'&&art.source.startsWith('https://')?`<a class="catalog-image-credit" href="${esc(art.source)}" target="_blank" rel="noopener noreferrer" title="${esc(art.credit||'Publisher image')}">${art.source.startsWith('https://www.curseforge.com/')?'CurseForge':'Image source'} ${icon('arrowUpRight')}</a>`:'';
- return modEntry(m,`<article class="mod-card catalog-card"><button class="catalog-card-open" ${detailAttributes(m.id)} aria-label="View ${esc(m.name)}">${artwork}<span class="catalog-card-copy"><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span></button><div class="catalog-card-footer"><span class="catalog-card-meta">${credit}</span><button class="button button-outline" data-install="${esc(m.id)}" data-release="${esc(m.version)}" data-incompatible="${m.compatible===false}" ${installed||queued||busy||(!profile()?.draft&&profile()?.managed&&m.compatible===false)?'disabled':''} title="${m.compatible===false?'Not compatible with this profile':'Install with required dependencies'}">${installed?'Installed':queued?(action.status==='awaiting_approval'?'Waiting':'Installing…'):'Install'}</button></div></article>`);
+ return modEntry(m,`<article class="mod-card catalog-card"><button class="catalog-card-open" ${detailAttributes(m.id,panelId)} aria-label="View ${esc(m.name)}">${artwork}<span class="catalog-card-copy"><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span></button><div class="catalog-card-footer"><span class="catalog-card-meta">${credit}</span><button class="button button-outline" data-install="${esc(m.id)}" data-release="${esc(m.version)}" data-incompatible="${m.compatible===false}" ${installed||queued||busy||(!profile()?.draft&&profile()?.managed&&m.compatible===false)?'disabled':''} title="${m.compatible===false?'Not compatible with this profile':'Install with required dependencies'}">${installed?'Installed':queued?(action.status==='awaiting_approval'?'Waiting':'Installing…'):'Install'}</button></div></article>`,panelId);
 }
 function browseFilterCount(){return selectedCategories.length+(onlyCompatible&&!profile()?.draft?1:0)+(collection==='popular'?1:0);}
 function browseFilters(){
@@ -246,7 +247,7 @@ async function loadCatalog(){
 function renderCatalog(){
  if(!$('#catalog')||!catalog)return;
  $('#main').scrollTop=0;
- $('#catalog').innerHTML=`<div class="section-header"><h2>${category==='All mods'?'Explore the catalog':esc(category)}</h2><span>${catalog.total.toLocaleString()} mods</span></div><div class="catalog-grid">${catalog.items.map(catalogCard).join('')}</div>`+(!catalog.items.length?'<p class="info-note">No matching mods. Try another search or switch to All mods.</p>':'')+`<div class="pagination"><button class="button button-outline" data-action="previous" ${offset===0?'disabled':''}>Previous</button><span>${catalog.total?offset+1:0}–${Math.min(offset+catalog.limit,catalog.total)} of ${catalog.total}</span><button class="button button-outline" data-action="next" ${offset+catalog.limit>=catalog.total?'disabled':''}>Next</button></div>`;
+ $('#catalog').innerHTML=`<div class="section-header"><h2>${category==='All mods'?'Explore the catalog':esc(category)}</h2><span>${catalog.total.toLocaleString()} mods</span></div><div class="catalog-grid">${catalog.items.map(m=>catalogCard(m)).join('')}</div>`+(!catalog.items.length?'<p class="info-note">No matching mods. Try another search or switch to All mods.</p>':'')+`<div class="pagination"><button class="button button-outline" data-action="previous" ${offset===0?'disabled':''}>Previous</button><span>${catalog.total?offset+1:0}–${Math.min(offset+catalog.limit,catalog.total)} of ${catalog.total}</span><button class="button button-outline" data-action="next" ${offset+catalog.limit>=catalog.total?'disabled':''}>Next</button></div>`;
  restoreInlineDetail();
 }
 function renderConfiguration(){
@@ -288,7 +289,7 @@ function renderDetail(animate=true){
  resizeDetail(panel,true,update,animate);positionSelectionHighlight(panel.querySelector('.detail-track'),!!existing);
  if(releaseFocused)$('#release-select')?.focus({preventScroll:true});
 }
-function detailPanel(id){return id?document.getElementById('mod-detail-'+id):null;}
+function detailPanel(id){return id?document.getElementById(expandedMod===id&&expandedPanelId?expandedPanelId:'mod-detail-'+id):null;}
 function resizeDetail(panel,open,update,animate=true){
  if(!panel)return;
  const before=panel.getBoundingClientRect().height;panel._detailAnimation?.cancel();panel.style.height=before+'px';
@@ -306,24 +307,24 @@ function resizeDetail(panel,open,update,animate=true){
 function collapseDetail(focus=false){
  if(!expandedMod)return;
  const panel=detailPanel(expandedMod);if(focus)panel?.closest('.mod-entry').querySelector('[data-detail]').focus({preventScroll:true});
- expandedMod=null;selected=null;++detailSequence;resizeDetail(panel,false);
+ expandedMod=null;expandedPanelId=null;selected=null;++detailSequence;resizeDetail(panel,false);
 }
-async function toggleDetail(id){if(expandedMod===id){collapseDetail();return;}await revealDetail(id);}
-async function revealDetail(id){
+async function toggleDetail(id,panelId){if(expandedMod===id&&(!panelId||expandedPanelId===panelId)){collapseDetail();return;}await revealDetail(id,panelId);}
+async function revealDetail(id,panelId){
  const owner=state.active,generation=profileGeneration;
- if(!detailPanel(id)){
+ if(!(panelId?document.getElementById(panelId):detailPanel(id))){
   query=id;category='All mods';selectedCategories=[];collection='all';onlyCompatible=false;offset=0;await go('discover');
   if(owner!==state.active||generation!==profileGeneration)return;
  }
- const panel=detailPanel(id);if(!panel)return;
- collapseDetail();expandedMod=id;selected=null;detailTab='Overview';
+ const panel=panelId?document.getElementById(panelId):detailPanel(id);if(!panel)return;
+ collapseDetail();expandedMod=id;expandedPanelId=panel.id;selected=null;detailTab='Overview';
  resizeDetail(panel,true,()=>{panel.innerHTML='<div class="inline-detail-loading" role="status">Reading mod details…</div>';});
  const seq=detailSequence+1;
- try{await showDetail(id,page==='discover'?catalog?.items?.find(m=>m.id===id)?.version:undefined);}catch(error){
+ try{await showDetail(id,panel.closest('.mod-entry')?.dataset.modVersion||undefined);}catch(error){
   if(owner===state.active&&expandedMod===id&&detailSequence===seq)resizeDetail(panel,true,()=>{panel.innerHTML=`<div class="inline-detail-loading"><p>${esc(error.message)}</p><button class="button button-outline" data-detail-retry="${esc(id)}">Retry</button></div>`;});
  }
 }
-function restoreInlineDetail(){if(expandedMod&&!detailPanel(expandedMod)){expandedMod=null;selected=null;++detailSequence;}else if(expandedMod&&selected?.id===expandedMod)renderDetail(false);}
+function restoreInlineDetail(){if(expandedMod&&!detailPanel(expandedMod)){expandedMod=null;expandedPanelId=null;selected=null;++detailSequence;}else if(expandedMod&&selected?.id===expandedMod)renderDetail(false);}
 
 function openGallery(index=0){
  const images=selected?.media?.images||[];if(!images.length)return;
@@ -528,8 +529,8 @@ async function dispatch(button){
  if(d.profileOptions){const rect=button.getBoundingClientRect();showProfileMenu(d.profileOptions,rect.right,rect.bottom,button);return;}
  if(d.profileCommand){editProfile(d.profileId,d.profileCommand);return;}
  if(d.category){category=d.category;selectedCategories=[];offset=0;await renderDiscover();return;}
- if(d.detail){await toggleDetail(d.detail);return;}
- if(d.detailRetry){await revealDetail(d.detailRetry);return;}
+ if(d.detail){await toggleDetail(d.detail,d.detailPanel);return;}
+ if(d.detailRetry){await revealDetail(d.detailRetry,expandedPanelId);return;}
  if(d.detailTab){detailTab=d.detailTab;renderDetail();return;}
  if(d.galleryIndex!==undefined){openGallery(Number(d.galleryIndex));return;}
  if(d.install){await addInstall(d.install,d.release);return;}

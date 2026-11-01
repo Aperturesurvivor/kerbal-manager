@@ -337,3 +337,13 @@ input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-se
 .settings-page-body .setting-row{font-size:14px;padding:22px 0}.settings-page-body .setting-row>div{min-width:0;overflow-wrap:anywhere}.settings-page-body .setting-row p{font-size:12px;line-height:1.6}.settings-page-body h3{font-size:14px;margin-top:28px}
 .settings-page-footer{padding-top:25px;display:flex;justify-content:space-between;align-items:center;gap:12px}.settings-page .info-note{padding:12px 0}.settings-page .field{font-size:13px}
 @media(max-width:700px){.settings-header{padding:16px 20px 8px}.settings-navigation{padding:0 20px 12px;gap:4px}.settings-navigation button{padding:9px 12px;font-size:12px}.settings-main{padding:18px 20px 30px}.settings-page-body .setting-row{gap:12px}.settings-page-footer{flex-wrap:wrap}}
+
+/* The same catalog cards fit inside the conversation, with inline details. */
+.chat-mods{margin-top:14px;gap:10px;text-align:left}
+.chat-mods .catalog-card-open{grid-template-columns:80px minmax(0,1fr);gap:14px}
+.chat-mods .catalog-card-art{width:80px}
+.chat-mods .catalog-card-copy strong{min-height:0;font-size:14px}
+.chat-mods .catalog-card-copy>small{min-height:0;font-size:12px}
+.chat-mods .catalog-art-fallback small{display:none}
+.chat-mods .inline-mod-detail{font-size:13px}
+@media(max-width:700px){.chat-mods .catalog-card-open{grid-template-columns:56px minmax(0,1fr);gap:10px}.chat-mods .catalog-card-art{width:56px}.chat-mods .catalog-card-copy strong{font-size:13px}.chat-mods .catalog-card-copy>small{display:none}}

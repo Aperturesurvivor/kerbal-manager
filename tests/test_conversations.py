@@ -59,6 +59,28 @@ class ConversationTests(unittest.TestCase):
             time.sleep(.01)
         self.fail('Assistant run did not finish')
 
+    def test_mod_cards_survive_reload_without_storing_images_or_enriching_user_text(self):
+        self.responses=[{'output':[{'type':'function_call','name':'search_mods','arguments':json.dumps({'query':'Waterfall','category':'All mods'}),'call_id':'ref-one'}]},self.text('Try **Waterfall Core**.')]
+        self.wait(self.service.start('one','Recommend a mod','request-reference-001'))
+        stored=self.engine.store.get('conversation','one')
+        self.assertEqual(stored['messages'][-1]['modReferences'],[{'id':'Waterfall','version':'0.11.0'}])
+        self.assertNotIn('mods',stored['messages'][-1])
+        again=self.Conversations(self.engine,Assistant(self.engine,transport=self.transport))
+        thread=again.thread('one')
+        self.assertEqual(thread['messages'][-1]['mods'][0]['id'],'Waterfall')
+        self.assertNotIn('mods',thread['messages'][0])
+        self.assertEqual(self.engine.store.get('conversation','one'),stored)
+        self.assertEqual(self.engine.store.all('chat-action'),[])
+
+    def test_legacy_bold_references_enrich_read_only_and_missing_catalog_keeps_chat_readable(self):
+        saved={'messages':[{'id':'old','role':'assistant','text':'Try **Waterfall Core** and **Made Up Mod**.'}]}
+        self.engine.store.put('conversation','one',saved)
+        self.assertEqual([m['id'] for m in self.service.thread('one')['messages'][0]['mods']],['Waterfall'])
+        self.assertEqual(self.engine.store.get('conversation','one'),saved)
+        self.engine.catalog.file.unlink()
+        self.assertEqual(self.service.thread('one')['messages'][0]['mods'],[])
+        self.assertEqual(self.service.thread('one')['messages'][0]['text'],saved['messages'][0]['text'])
+
     def test_history_and_result_survive_service_recreation_and_replay(self):
         run=self.wait(self.service.start('one','Hello','request-persist-001'))
         self.assertEqual(run['status'],'succeeded')

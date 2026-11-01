@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import threading
+import unicodedata
 
 from .files import ManagerError
 
@@ -78,6 +79,7 @@ class Catalog:
         self.modules = {}
         self.fingerprint = ""
         self.downloads = {}
+        self.reference_names = {}
 
     def load(self):
         with self.lock:
@@ -92,7 +94,71 @@ class Catalog:
                 self.downloads = data.get("download_counts", {})
                 self.fingerprint = hashlib.sha256(raw).hexdigest()
                 self.signature = signature
+                names = {}
+                for identifier, releases in self.modules.items():
+                    for value in [identifier, *[m.get('name', '') for m in releases]]:
+                        alias = self.reference_key(value)
+                        if alias: names.setdefault(alias, set()).add(identifier)
+                self.reference_names = names
         return self
+
+    @staticmethod
+    def reference_key(text):
+        text = unicodedata.normalize('NFKC', str(text)).casefold()
+        text = text.replace('’', '').replace("'", '')
+        return ' '.join(re.findall(r'\w+', text))
+
+    def references(self, text, candidates=(), game=None):
+        """Resolve mentioned tool results and exact bold catalog names to stable IDs.
+
+        Never fuzzy-match names, fetch a remote URL, or trust model-authored media.
+        Longest matches win so a dependency's longer title does not also attach
+        a different package whose name is only its prefix.
+        """
+        self.load()
+        normalized = self.reference_key(text[:12000])
+        matches, ambiguous = [], []
+        for item in list(candidates)[-100:]:
+            identifier = item.get('id') if isinstance(item, dict) else None
+            if identifier not in self.modules: continue
+            for value in (identifier, item.get('name', '')):
+                alias = self.reference_key(value)
+                if not alias: continue
+                if len(self.reference_names.get(alias, ())) > 1:
+                    ambiguous.extend((m.start(),m.end()) for m in re.finditer(r'(?<!\w)'+re.escape(alias)+r'(?!\w)', normalized))
+                    continue
+                for match in re.finditer(r'(?<!\w)'+re.escape(alias)+r'(?!\w)', normalized):
+                    matches.append((match.start(), match.end(), identifier, item.get('version')))
+        # This also enriches existing saved replies without rewriting their history.
+        for token in re.findall(r'\*\*([^*\n]{1,200})\*\*|__([^_\n]{1,200})__', text[:12000]):
+            alias = self.reference_key(token[0] or token[1])
+            identifiers = self.reference_names.get(alias, set())
+            if len(identifiers) != 1:
+                if len(identifiers) > 1:
+                    ambiguous.extend((m.start(),m.end()) for m in re.finditer(r'(?<!\w)'+re.escape(alias)+r'(?!\w)', normalized))
+                continue
+            match = re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)', normalized)
+            if match: matches.append((match.start(), match.end(), next(iter(identifiers)), None))
+        result, covered, seen = [], [], set()
+        for start, end, identifier, version in sorted(matches, key=lambda m: (m[0], -(m[1]-m[0]))):
+            if identifier in seen or any(start < b and end > a for a,b in covered+ambiguous): continue
+            mod = self.metadata(identifier, version=version) if version else self.metadata(identifier, game=game)
+            if not mod or mod.get('kind') == 'dlc': continue
+            result.append({'id':identifier, 'version':str(mod['version'])})
+            seen.add(identifier);covered.append((start,end))
+            if len(result) == 6: break
+        return result
+
+    def reference_cards(self, references, game):
+        cards, seen = [], set()
+        for item in references[:6]:
+            if not isinstance(item, dict) or not isinstance(item.get('id'), str) or item['id'] in seen: continue
+            mod = self.metadata(item['id'], version=item.get('version'), game=game)
+            if not mod or mod.get('kind') == 'dlc': continue
+            card = self.summary(mod, game)
+            cards.append({k:card[k] for k in ('id','name','version','author','description','category','compatible','media')})
+            seen.add(item['id'])
+        return cards
 
     def versions(self, identifier):
         self.load()

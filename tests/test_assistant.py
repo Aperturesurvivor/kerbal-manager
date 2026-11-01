@@ -35,6 +35,12 @@ class AssistantTests(unittest.TestCase):
         self.assertNotIn(str(self.root),json.dumps(self.payloads))
         self.assertFalse(self.payloads[0]['store'])
         self.assertEqual(self.engine.store.get('queue',self.profile['id'],[]),[])
+    def test_referenced_tool_results_are_returned_as_stable_mod_ids(self):
+        assistant=self.assistant([{'output':[self.call('search_mods',{'query':'Waterfall','category':'All mods'})]},self.text('Try Waterfall Core. It adds visual effects.')])
+        result=assistant.run(self.profile['id'],[{'role':'user','text':'Find visual mods'}])
+        self.assertEqual(result['modReferences'],[{'id':'Waterfall','version':'0.11.0'}])
+        self.assertEqual(result['effects'],[])
+
     def test_old_navigation_calls_are_rejected_without_effects(self):
         assistant=self.assistant([]);effects=[]
         result=assistant.execute('navigate',{'page':'installed'},self.profile,effects)

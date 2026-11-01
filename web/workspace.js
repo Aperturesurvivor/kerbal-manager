@@ -235,9 +235,13 @@ function startDrawerResize(event){
  drawerDrag={id:event.pointerId,target:event.currentTarget,y:event.clientY,height:$('#conversation-drawer').getBoundingClientRect().height,mode:chatModes[state.active]||'collapsed',size:chatSizes[state.active],moved:false};
  event.currentTarget.setPointerCapture(event.pointerId);
 }
-function chatMessage(message,extra=''){
+function chatMessage(message,extra='',index=0){
  const assistant=message.role==='assistant';
- return `<article class="chat-message from-${assistant?'assistant':'user'} ${extra}"><div${assistant?' class="markdown-body"':''}>${assistant?ChatMarkdown.render(message.text):esc(message.text).replace(/\n/g,'<br>')}</div></article>`;
+ return `<article class="chat-message from-${assistant?'assistant':'user'} ${extra}"><div${assistant?' class="markdown-body"':''}>${assistant?ChatMarkdown.render(message.text):esc(message.text).replace(/\n/g,'<br>')}</div>${assistant?chatModCards(message,index):''}</article>`;
+}
+function chatModCards(message,index){
+ const mods=Array.isArray(message.mods)?message.mods.filter(m=>m&&typeof m.id==='string'&&typeof m.name==='string').slice(0,6):[];
+ return mods.length?`<div class="chat-mods catalog-grid" aria-label="Referenced mods">${mods.map(m=>catalogCard(m,`${state.active}:${message.id||index}`)).join('')}</div>`:'';
 }
 function chatWelcome(){
  if(!profile())return '<div class="chat-start"><h1>Create a profile to get started</h1><button class="button button-primary" data-action="new-profile">New profile</button></div>';
@@ -270,12 +274,13 @@ function renderChat(){
  const activity=chatRuns[state.active]?.activity||'Thinking…';
  $('.chat-note').textContent=thinking?'Stop prevents further actions; an active provider request may take a moment to return.':B?.assistant?.configured?'AI uses recent messages and live profile tools · History is saved on this Mac':'AI connection is not set up · Open Settings';
  const first=expanded?0:Math.max(0,messages.length-(thinking?1:2)),sameThread=renderedChatThread===messages;
- const signature=JSON.stringify([messages[0]?.id,messages.at(-1)?.id,messages.at(-1)?.text,actionsFor().filter(a=>a.origin==='chat')]);
+ const signature=JSON.stringify([messages[0]?.id,messages.at(-1)?.id,messages.at(-1)?.text,messages.map(m=>m.mods),B?.inventory?.managed?.map(m=>[m.id,m.installedVersion||m.version]),busy,actionsFor()]);
  if(!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode||renderedChatThinking!==thinking||renderedChangeCard!==card||renderedChatEnabled!==state.chatEnabled||renderedChatSignature!==signature){
   const active=document.activeElement,inCard=!!active?.closest('.change-card,.permission-card'),focusAttributes=inCard?['data-action','data-cancel','data-unqueue','data-apply','data-review-plan','data-mod-decision','data-mod-action','data-owner','aria-label'].map(key=>[key,active.getAttribute(key)]):null;
   const follow=chatFollowLatest||!sameThread||renderedChatMode!==mode||(!renderedChangeCard&&!!card),scroll=log.scrollTop;
-  log.innerHTML=(!hasContent?chatWelcome():'')+(chatOlderCounts[state.active]?'<p class="info-note">Showing the 200 most recent messages. Earlier history is retained locally.</p>':'')+(state.chatEnabled?messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'')+conversationActionCards(m)).join(''):'')+orphaned+card+(thinking?`<div class="assistant-thinking" role="status" aria-live="polite"><span>${esc(activity)}</span><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`:'');
+  log.innerHTML=(!hasContent?chatWelcome():'')+(chatOlderCounts[state.active]?'<p class="info-note">Showing the 200 most recent messages. Earlier history is retained locally.</p>':'')+(state.chatEnabled?messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'',first+i)+conversationActionCards(m)).join(''):'')+orphaned+card+(thinking?`<div class="assistant-thinking" role="status" aria-live="polite"><span>${esc(activity)}</span><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`:'');
   if(follow){chatFollowLatest=true;log.scrollTop=log.scrollHeight;}else log.scrollTop=scroll;
+  if(typeof restoreInlineDetail==='function')restoreInlineDetail();
   if(inCard){const target=active.id==='change-card-title'?null:[...log.querySelectorAll('.change-card button,.permission-card button')].find(button=>focusAttributes.every(([key,value])=>button.getAttribute(key)===value));(target||log.querySelector('.permission-card h3,#change-card-title'))?.focus({preventScroll:true});}
  }
  const activityLabel=log.querySelector('.assistant-thinking>span');if(activityLabel)activityLabel.textContent=activity;

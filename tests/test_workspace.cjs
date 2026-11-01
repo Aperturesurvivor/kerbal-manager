@@ -225,7 +225,7 @@ test('collapsing a mod ignores its pending detail response',async()=>{
 });
 test('opening another mod closes the previous one and ignores its late response',async()=>{
  const {context}=renderer();
- vm.runInContext(`state.active='one';panels=new Set();detailPanel=id=>({id});resizeDetail=(panel,open)=>{if(open)panels.add(panel.id);else panels.delete(panel.id)};api=path=>new Promise(resolve=>{if(path.includes('first?'))finishFirst=resolve;else finishSecond=resolve});renderDetail=()=>{};first=revealDetail('first');second=revealDetail('second');finishSecond({id:'second',version:'1'});`,context);
+ vm.runInContext(`state.active='one';panels=new Set();detailPanel=id=>({id,closest:()=>({dataset:{}})});resizeDetail=(panel,open)=>{if(open)panels.add(panel.id);else panels.delete(panel.id)};api=path=>new Promise(resolve=>{if(path.includes('first?'))finishFirst=resolve;else finishSecond=resolve});renderDetail=()=>{};first=revealDetail('first');second=revealDetail('second');finishSecond({id:'second',version:'1'});`,context);
  await vm.runInContext('second',context);
  vm.runInContext(`finishFirst({id:'first',version:'1'})`,context);await vm.runInContext('first',context);
  assert.deepEqual(Array.from(vm.runInContext('panels',context)),['second']);assert.equal(vm.runInContext('selected.id',context),'second');
@@ -416,4 +416,15 @@ test('an older version-list response cannot replace a newly opened settings sect
  await vm.runInContext('oldVersionPage',context);
  const html=vm.runInContext(`nodes['#settings-content'].innerHTML`,context);
  assert.match(html,/1.12.5/);assert.doesNotMatch(html,/1.11.2/);
+});
+
+test('repeated chat mod cards use separate inline panels and the shared install action',()=>{
+ const {context}=renderer();
+ vm.runInContext(`B={inventory:{managed:[]},queue:[]};cardMod={id:'Waterfall',name:'Waterfall',description:'Plumes',version:'0.11',compatible:true};`,context);
+ const first=vm.runInContext(`catalogCard(cardMod,'one.message1')`,context),second=vm.runInContext(`catalogCard(cardMod,'one.message2')`,context);
+ const panel=html=>html.match(/aria-controls="([^"]+)"/)[1];
+ assert.notEqual(panel(first),panel(second));
+ assert.match(first,/data-install="Waterfall" data-release="0.11"/);
+ assert.match(first,/data-detail-panel="chat-mod-detail-one.message1-Waterfall"/);
+ assert.doesNotMatch(first,/data-page=/);
 });
