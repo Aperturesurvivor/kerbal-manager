@@ -290,6 +290,7 @@ function showConversation(){
 }
 $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeDialog()});
 document.addEventListener('keydown',e=>{
+ if(typeof settingsActive!=='undefined'&&settingsActive&&$('#overlay').hidden){if(e.key==='Escape'){e.preventDefault();closeSettings();}return;}
  if(e.key==='Escape'&&drawerDrag){e.preventDefault();finishDrawerResize(false);return;}
  if(e.key==='Escape'&&profileDrag){e.preventDefault();finishProfileDrag();return;}
  if(!$('#profile-context-menu').hidden){

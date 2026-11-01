@@ -5,6 +5,28 @@ let state={theme:preferences.theme||'dark',sidebarCollapsed:preferences.sidebarC
 let B=null,csrf='',page='chat',modsView='installed',category='All mods',collection='popular',query='',installedQuery='',offset=0,onlyCompatible=true,catalog=null;
 let selectedCategories=[],filterOptions=null;
 let messages=[],busy=false,focusReturn=null,toastTimer,searchTimer,searchSequence=0,detailSequence=0,selected=null,detailTab='Overview',modalKind='',lastDiagnosis=null,lastJob=null,pollTimer=null,chatPending=false;
+const settingsWindow=typeof location!=='undefined'&&new URLSearchParams(location.search).get('settings')==='1';
+let settingsActive=false,settingsReturnFocus=null;
+function openSettingsContent(title,subtitle,body,footer='',kind='settings'){
+ if(!settingsActive)settingsReturnFocus=document.activeElement;
+ settingsActive=true;modalKind=kind;
+ $('#overlay').hidden=true;$('#overlay').innerHTML='';
+ $('#app').hidden=true;$('#app').inert=true;$('#settings-page').hidden=false;
+ document.body.classList.toggle('settings-open',true);
+ const current=['game-settings','delete-version','locate-game'].includes(kind)?'game-settings':kind;
+ document.querySelectorAll('[data-settings-section]').forEach(button=>{
+  if(button.dataset.settingsSection===current)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+ });
+ $('#settings-content').innerHTML=`<header class="settings-page-heading"><h1 tabindex="-1">${esc(title)}</h1>${subtitle?`<p>${esc(subtitle)}</p>`:''}</header><div class="settings-page-body">${body}</div>${footer?`<footer class="settings-page-footer">${footer}</footer>`:''}`;
+ $('#settings-content').scrollTop=0;$('#settings-content h1').focus({preventScroll:true});
+ if(settingsWindow)$('#settings-page [data-action="settings-close"]').textContent='Close settings';
+}
+function closeSettings(){
+ if(settingsWindow&&window.webkit?.messageHandlers?.kerbal){window.webkit.messageHandlers.kerbal.postMessage({command:'closeSettings'});return;}
+ settingsActive=false;modalKind='';$('#settings-page').hidden=true;$('#settings-content').innerHTML='';$('#app').hidden=false;$('#app').inert=false;
+ document.body.classList.toggle('settings-open',false);
+ if(settingsReturnFocus?.isConnected)settingsReturnFocus.focus({preventScroll:true});
+}
 const profileViews={},chatThreads={},chatDrafts={},changeCards={};
 const chatRuns={},chatSubmitting={},chatPolls={},chatLoaded={},chatLoadSequence={},chatOlderCounts={};
 const chatRequests={};
@@ -409,13 +431,13 @@ async function configureProfile(){
  openDialog(p.draft?'Game version':'Try another game version',p.name,`<form id="configure-form">${!p.draft?`<label class="field">New profile name<input name="name" required maxlength="60" value="${esc((p.name+' alternate').slice(0,60))}"></label>`:''}<label class="field">KSP version<select name="version" required aria-label="KSP version">${library.versions.map(v=>`<option value="${esc(v.version)}" ${v===preferred?'selected':''} ${!v.ready&&!v.detected&&!v.downloadable?'disabled':''}>${esc(v.version)} · ${v.ready?'Ready':v.detected?'Found on this Mac':v.downloadable?'Available from Steam':'Unavailable'}</option>`).join('')}</select></label><p class="info-note">Vector reuses game files already on this Mac. For a missing version, Steam handles sign-in and installation; Vector imports it automatically when ready. Each prepared version is reused by your profiles.</p>${!p.draft?'<p class="info-note">Creates a separate clean profile. Your current mods and saves stay in this profile.</p>':''}</form>`,`<button class="button button-outline" data-action="close">Cancel</button><button class="button button-primary" type="submit" form="configure-form" ${!library.versions.length?'disabled':''}>Use this version</button>`,'configure');
 }
 async function gameSettings(){
- openDialog('Installed game versions','','<p class="info-note">Finding game files…</p>','','game-settings');
+ openSettingsContent('Installed game versions','','<p class="info-note">Finding game files…</p>','','game-settings');
  const library=await api('game-versions');if(modalKind!=='game-settings')return;
  const cached=library.versions.filter(v=>v.cached||v.ready),sources=library.versions.filter(v=>v.detected);
- openDialog('Installed game versions','',`<p class="info-note">Vector keeps one reusable game copy per version. Profiles have independent files and saves.</p>${cached.length?cached.map(v=>`<div class="setting-row"><div>KSP ${esc(v.version)}<p>${v.incomplete?'Incomplete cached copy · ':''}${bytes(v.logicalBytes)} of game files${v.dlc?' · Includes DLC':''}</p><p>${v.profiles?.length?'Profiles: '+v.profiles.map(p=>esc(p.name)+(p.archived?' (removed)':'')).join(', '):'No profiles use this version'}</p></div><button class="button button-outline" data-delete-version="${esc(v.version)}" ${busy?'disabled':''}>Delete</button></div>`).join(''):'<p class="empty-note">No game versions cached in Vector.</p>'}<p class="info-note">Files may share storage with profiles and recovery points, so deleting a cached copy can free less than its listed size. Existing profiles are kept. Choosing that version again prepares a new copy.</p>${sources.length?`<details class="game-advanced"><summary>Detected installations · ${sources.length}</summary>${sources.map(v=>`<div class="setting-row"><div>KSP ${esc(v.version)}<p>${esc(v.source||'Local game')} · Available locally</p></div></div>`).join('')}<p class="info-note">These sources are listed for detection only. Cached-copy deletion does not remove them.</p></details>`:''}<details class="game-advanced"><summary>Locate a game</summary><p class="info-note">Locate an existing game folder if Vector cannot find it automatically.</p><button class="button button-outline" data-action="add-installation">Locate game folder</button></details>`,`<button class="button button-outline" data-action="settings">Back</button>`,'game-settings');
+ openSettingsContent('Installed game versions','',`<p class="info-note">Vector keeps one reusable game copy per version. Profiles have independent files and saves.</p>${cached.length?cached.map(v=>`<div class="setting-row"><div>KSP ${esc(v.version)}<p>${v.incomplete?'Incomplete cached copy · ':''}${bytes(v.logicalBytes)} of game files${v.dlc?' · Includes DLC':''}</p><p>${v.profiles?.length?'Profiles: '+v.profiles.map(p=>esc(p.name)+(p.archived?' (removed)':'')).join(', '):'No profiles use this version'}</p></div><button class="button button-outline" data-delete-version="${esc(v.version)}" ${busy?'disabled':''}>Delete</button></div>`).join(''):'<p class="empty-note">No game versions cached in Vector.</p>'}<p class="info-note">Files may share storage with profiles and recovery points, so deleting a cached copy can free less than its listed size. Existing profiles are kept. Choosing that version again prepares a new copy.</p>${sources.length?`<details class="game-advanced"><summary>Detected installations · ${sources.length}</summary>${sources.map(v=>`<div class="setting-row"><div>KSP ${esc(v.version)}<p>${esc(v.source||'Local game')} · Available locally</p></div></div>`).join('')}<p class="info-note">These sources are listed for detection only. Cached-copy deletion does not remove them.</p></details>`:''}<details class="game-advanced"><summary>Locate a game</summary><p class="info-note">Locate an existing game folder if Vector cannot find it automatically.</p><button class="button button-outline" data-action="add-installation">Locate game folder</button></details>`,`<button class="button button-outline" data-action="settings">Back</button>`,'game-settings');
 }
 function confirmDeleteVersion(version){
- openDialog('Delete KSP '+version+'?', '', '<p class="detail-description">This deletes Vector’s cached game copy. Your profiles, mods, saves, recovery points and Steam installation are kept. Shared files may remain on disk. Vector will prepare this version again if you select it later.</p>',`<button class="button button-outline" data-action="game-settings">Cancel</button><button class="button button-primary" data-confirm-delete-version="${esc(version)}">Delete cached version</button>`,'delete-version');
+ openSettingsContent('Delete KSP '+version+'?', '', '<p class="detail-description">This deletes Vector’s cached game copy. Your profiles, mods, saves, recovery points and Steam installation are kept. Shared files may remain on disk. Vector will prepare this version again if you select it later.</p>',`<button class="button button-outline" data-action="game-settings">Cancel</button><button class="button button-primary" data-confirm-delete-version="${esc(version)}">Delete cached version</button>`,'delete-version');
 }
 async function deleteGameVersion(version,button){
  button.disabled=true;button.textContent='Deleting…';
@@ -424,7 +446,8 @@ async function deleteGameVersion(version,button){
 }
 function addInstallation(){
  if(window.webkit?.messageHandlers?.kerbal){window.webkit.messageHandlers.kerbal.postMessage({command:'chooseInstallation'});return;}
- openDialog('Add installation','Use the path on the Mac running Vector.',`<form id="register-form"><label class="field">KSP folder<input name="path" required placeholder="Full path to the folder containing GameData"></label><p class="info-note">The existing installation remains view-only. Game version is detected from its files.</p></form>`,`<button class="button button-primary" type="submit" form="register-form">Add installation</button>`);
+ const show=settingsActive?openSettingsContent:openDialog;
+ show('Locate a game','Use the path on the Mac running Vector.',`<form id="register-form"><label class="field">KSP folder<input name="path" required placeholder="Full path to the folder containing GameData"></label><p class="info-note">The existing installation remains view-only. Game version is detected from its files.</p></form>`,`<button class="button button-primary" type="submit" form="register-form">Add installation</button>`,'locate-game');
 }
 function editProfile(id,action){
  const p=state.profiles.find(q=>q.id===id);if(!p)return;closeProfileMenu(true);
@@ -448,11 +471,12 @@ function showActivity(){
  openDialog('Recent operations',profile()?.name||'Your workspace',jobs.length?jobs.map(job=>`<div class="history-item"><div><strong>${esc(job.label)}</strong><small>${esc(job.status)} · ${new Date(job.ended||job.created).toLocaleString()}</small></div><button class="button button-outline" data-job="${esc(job.id)}">View result</button></div>`).join(''):'<p class="info-note">No operations for this profile yet.</p>',`<button class="button button-outline" data-action="close">Close</button>`);
 }
 function settings(){
- openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>Installed game versions<p>Manage cached game copies and storage</p></div><button class="button button-outline" data-action="game-settings">Manage</button></div>${queue().length?`<div class="setting-row"><div>Previous pending requests<p>Retained from the earlier queue workflow.</p></div><button class="button button-outline" data-action="clear-legacy-queue">Clear requests</button></div>`:''}<div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
+ if(!settingsWindow&&typeof window!=='undefined'&&window.webkit?.messageHandlers?.kerbal){window.webkit.messageHandlers.kerbal.postMessage({command:'openSettings'});return;}
+ openSettingsContent('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>Installed game versions<p>Manage cached game copies and storage</p></div><button class="button button-outline" data-action="game-settings">Manage</button></div>${queue().length?`<div class="setting-row"><div>Previous pending requests<p>Retained from the earlier queue workflow.</p></div><button class="button button-outline" data-action="clear-legacy-queue">Clear requests</button></div>`:''}<div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
 }
 function connectionSettings(saved=false){
  const a=B.assistant||{},provider=a.configured?(a.providerId||'openai'):'openrouter',model=a.configured?a.model:'openai/gpt-6-luna';
- openDialog('AI connection','Applies to all profiles',`<form id="connection-form" method="post" autocomplete="off"><label class="field">Provider<select name="provider" id="ai-provider" aria-label="Provider"><option value="openrouter" ${provider==='openrouter'?'selected':''}>OpenRouter</option><option value="openai" ${provider==='openai'?'selected':''}>OpenAI</option></select></label><label class="field">Model<input name="model" id="ai-model" value="${esc(model)}" required maxlength="120" spellcheck="false" autocapitalize="none" autocomplete="off"></label><label class="field">API key<input type="password" name="key" id="ai-key" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="4096" aria-describedby="ai-key-note"></label><p id="ai-key-note" class="info-note">Stored privately on the serving Mac, outside the project. Saved keys are never sent back to the browser.</p><p id="ai-save-status" class="connection-status" role="status">${saved?'Saved. Send a chat message to try the connection.':a.configured?(a.keySource==='environment'?'A key is available from the server environment.':'A key is saved. Leave the key field blank to keep it.')+' Saving does not test provider access.':'Add your key and save to enable chat.'}</p><p class="info-note">Chat sends your messages, profile name, game version and mod summaries to the selected provider. Paths, saves and raw logs stay on this Mac. Chat changes follow the permission setting in the composer.</p></form>`,`${a.keySource==='saved'?'<button class="button button-plain" data-action="remove-ai-key">Remove saved key</button>':'<span></span>'}<div class="connection-actions"><button class="button button-outline" data-action="settings">Back</button><button class="button button-primary" type="submit" form="connection-form">Save connection</button></div>`,'ai-connection');
+ openSettingsContent('AI connection','Applies to all profiles',`<form id="connection-form" method="post" autocomplete="off"><label class="field">Provider<select name="provider" id="ai-provider" aria-label="Provider"><option value="openrouter" ${provider==='openrouter'?'selected':''}>OpenRouter</option><option value="openai" ${provider==='openai'?'selected':''}>OpenAI</option></select></label><label class="field">Model<input name="model" id="ai-model" value="${esc(model)}" required maxlength="120" spellcheck="false" autocapitalize="none" autocomplete="off"></label><label class="field">API key<input type="password" name="key" id="ai-key" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="4096" aria-describedby="ai-key-note"></label><p id="ai-key-note" class="info-note">Stored privately on the serving Mac, outside the project. Saved keys are never sent back to the browser.</p><p id="ai-save-status" class="connection-status" role="status">${saved?'Saved. Send a chat message to try the connection.':a.configured?(a.keySource==='environment'?'A key is available from the server environment.':'A key is saved. Leave the key field blank to keep it.')+' Saving does not test provider access.':'Add your key and save to enable chat.'}</p><p class="info-note">Chat sends your messages, profile name, game version and mod summaries to the selected provider. Paths, saves and raw logs stay on this Mac. Chat changes follow the permission setting in the composer.</p></form>`,`${a.keySource==='saved'?'<button class="button button-plain" data-action="remove-ai-key">Remove saved key</button>':'<span></span>'}<div class="connection-actions"><button class="button button-outline" data-action="settings">Back</button><button class="button button-primary" type="submit" form="connection-form">Save connection</button></div>`,'ai-connection');
  updateConnectionProvider(false);
 }
 function updateConnectionProvider(resetModel=true){
@@ -461,7 +485,7 @@ function updateConnectionProvider(resetModel=true){
  input.required=!keep;input.placeholder=keep?'Leave blank to keep the current key':'Paste your API key';
 }
 async function saveConnection(form){
- const data=new FormData(form),input=$('#ai-key'),submit=$('#overlay button[type="submit"]');
+ const data=new FormData(form),input=$('#ai-key'),submit=document.querySelector('button[form="connection-form"][type="submit"]');
  const payload={provider:data.get('provider'),model:String(data.get('model')).trim(),key:String(data.get('key')).trim()};
  input.value='';submit.disabled=true;$('#ai-save-status').textContent='Saving…';
  try{
@@ -538,6 +562,7 @@ async function dispatch(button){
   case 'sidebar':toggleSidebar();break;
   case 'theme':state.theme=state.theme==='dark'?'light':'dark';save();paintTheme();if(modalKind==='settings')settings();break;
   case 'settings':settings();break;
+  case 'settings-close':closeSettings();break;
   case 'ai-connection':connectionSettings();break;
   case 'remove-ai-key':B.assistant=await api('assistant/configuration',{remove:true});renderChat();connectionSettings();toast('Saved key removed.');break;
   case 'activity':showActivity();break;
@@ -583,10 +608,10 @@ document.addEventListener('submit',async event=>{
  const form=event.target;if(!['draft-form','configure-form','register-form','edit-profile-form','chat-form','connection-form'].includes(form.id))return;event.preventDefault();
  if(form.id==='connection-form'){await saveConnection(form);return;}
  if(form.id==='chat-form'){await submitChat();return;}
- const data=new FormData(form),submit=$('#overlay button[type="submit"]');if(submit)submit.disabled=true;
+ const data=new FormData(form),submit=document.querySelector('button[form="'+form.id+'"][type="submit"]');if(submit)submit.disabled=true;
  try{
   if(form.id==='draft-form'){const created=await api('profile-drafts',{name:String(data.get('name')).trim()});closeDialog();await switchProfile(created.id);}
-  if(form.id==='register-form'){await api('game-sources',{path:String(data.get('path')).trim()});closeDialog();await boot(false);await go('configuration');}
+  if(form.id==='register-form'){await api('game-sources',{path:String(data.get('path')).trim()});if(settingsActive){await boot(false);await gameSettings();}else{closeDialog();await boot(false);await go('configuration');}}
   if(form.id==='configure-form'){const job=await api('game-profile',{profile:state.active,name:String(data.get('name')||profile().name).trim(),version:data.get('version'),requestId:form.dataset.requestId||=(crypto.randomUUID())});watch(job);}
   if(form.id==='edit-profile-form'){
    const source=state.profiles.find(p=>p.id===form.dataset.id),name=String(data.get('name')).trim();
@@ -596,10 +621,11 @@ document.addEventListener('submit',async event=>{
   }
  }catch(error){handleError(error);if(submit?.isConnected)submit.disabled=false;}
 });
-window.addEventListener('kerbal-installation-selected',async event=>{try{await api('game-sources',{path:event.detail});await boot(false);await go('configuration');}catch(error){handleError(error);}});
+window.addEventListener('kerbal-installation-selected',async event=>{try{await api('game-sources',{path:event.detail});await boot(false);if(settingsActive)await gameSettings();else await go('configuration');}catch(error){handleError(error);}});
 document.addEventListener('error',event=>{if(event.target.matches?.('.catalog-card-art img'))event.target.remove();},true);
+window.addEventListener('storage',event=>{if(event.key==='kerbal-manager-ui-v2'){try{const saved=JSON.parse(event.newValue)||{};if(['dark','light'].includes(saved.theme)){state.theme=saved.theme;paintTheme();if(settingsActive&&modalKind==='settings')settings();}}catch{}}});
 window.addEventListener('focus',()=>refreshStatus());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshStatus();});
 
 window.matchMedia('(max-width:700px)').addEventListener('change',()=>closeSidebar());
-hydrate();syncSidebar();paintTheme();boot().catch(showConnectionError);
+hydrate();syncSidebar();paintTheme();boot().then(()=>{if(settingsWindow)settings();}).catch(showConnectionError);

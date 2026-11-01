@@ -354,8 +354,44 @@ test('a reload that first sees an already finished action clears stale global bu
 
 test('installed game versions distinguish cached copies from detected sources and offer scoped deletion',async()=>{
  const {context}=renderer();
- vm.runInContext(`api=async()=>({detectedCount:1,versions:[{version:'1.12.5',ready:false,cached:true,incomplete:true,logicalBytes:1234,profiles:[{name:'Exploration',archived:false}]},{version:'1.11.2',ready:false,detected:true,source:'Steam'}]});openDialog=(title,subtitle,body,footer,kind)=>{modalKind=kind;markup=title+body};`,context);
+ vm.runInContext(`api=async()=>({detectedCount:1,versions:[{version:'1.12.5',ready:false,cached:true,incomplete:true,logicalBytes:1234,profiles:[{name:'Exploration',archived:false}]},{version:'1.11.2',ready:false,detected:true,source:'Steam'}]});openSettingsContent=(title,subtitle,body,footer,kind)=>{modalKind=kind;markup=title+body};`,context);
  await vm.runInContext('gameSettings()',context);
  const html=vm.runInContext('markup',context);
  assert.match(html,/Installed game versions/);assert.match(html,/Incomplete cached copy/);assert.match(html,/Exploration/);assert.match(html,/data-delete-version="1.12.5"/);assert.doesNotMatch(html,/data-delete-version="1.11.2"/);assert.match(html,/share storage/i);
+});
+
+test('Settings uses a full page and preserves the mounted profile workspace on return',()=>{
+ const {context}=renderer();
+ vm.runInContext(`nodes={};$=selector=>nodes[selector]||(nodes[selector]={hidden:selector==='#settings-page',inert:false,innerHTML:'',dataset:{},focus(){this.focused=true;},setAttribute(){}});document.body={classList:{toggle(){}}};window={};B={assistant:{configured:false},ckan:{available:true},freeBytes:100,queue:[]};`,context);
+ vm.runInContext('settings()',context);
+ assert.equal(vm.runInContext(`nodes['#app'].hidden`,context),true);
+ assert.equal(vm.runInContext(`nodes['#app'].inert`,context),true);
+ assert.equal(vm.runInContext(`nodes['#settings-page'].hidden`,context),false);
+ assert.equal(vm.runInContext(`nodes['#overlay'].hidden`,context),true);
+ assert.match(vm.runInContext(`nodes['#settings-content'].innerHTML`,context),/Appearance/);
+ vm.runInContext('closeSettings()',context);
+ assert.equal(vm.runInContext(`nodes['#app'].hidden`,context),false);
+ assert.equal(vm.runInContext(`nodes['#settings-page'].hidden`,context),true);
+});
+test('native Settings delegates to its dedicated window without changing the profile page',()=>{
+ const {context}=renderer();
+ vm.runInContext(`window={webkit:{messageHandlers:{kerbal:{postMessage:message=>nativeRequest=message}}}};page='discover'`,context);
+ vm.runInContext('settings()',context);
+ assert.equal(vm.runInContext('nativeRequest.command',context),'openSettings');
+ assert.equal(vm.runInContext('page',context),'discover');
+});
+test('leaving Settings ignores a pending game-version response',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`nodes={};$=selector=>nodes[selector]||(nodes[selector]={hidden:selector==='#settings-page',inert:false,innerHTML:'',dataset:{},focus(){},setAttribute(){}});document.body={classList:{toggle(){}}};window={};api=()=>new Promise(resolve=>finishVersions=resolve);pendingSettings=gameSettings();closeSettings();finishVersions({versions:[],detectedCount:0})`,context);
+ await vm.runInContext('pendingSettings',context);
+ assert.equal(vm.runInContext(`nodes['#settings-page'].hidden`,context),true);
+});
+
+test('AI connection saves through its page footer instead of requiring an overlay button',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`input={value:'fixture-key'},submit={disabled:false,isConnected:true},status={textContent:''};FormData=class{get(key){return {provider:'openrouter',model:'fixture/model',key:'fixture-key'}[key]}};$=selector=>selector==='#ai-key'?input:selector==='#ai-save-status'?status:null;form={isConnected:false,id:'connection-form'};document.querySelector=selector=>selector==='button[form="connection-form"][type="submit"]'?submit:null;B={assistant:{}};api=async(route,data)=>{savedPayload=data;return {configured:true}};renderChat=()=>{};`,context);
+ await vm.runInContext('saveConnection(form)',context);
+ assert.equal(vm.runInContext('input.value',context),'');
+ assert.equal(vm.runInContext('savedPayload.model',context),'fixture/model');
+ assert.equal(vm.runInContext('submit.disabled',context),false);
 });

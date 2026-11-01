@@ -1,6 +1,17 @@
 import Cocoa
 import WebKit
 
+final class VectorWebView: WKWebView {
+    override func willOpenMenu(_ menu: NSMenu, with event: NSEvent) {
+        super.willOpenMenu(menu, with: event)
+        for item in menu.items where item.tag == WebMenuItemTagReload
+            || item.action == #selector(WKWebView.reload(_:))
+            || item.action == #selector(WKWebView.reloadFromOrigin(_:)) {
+            menu.removeItem(item)
+        }
+    }
+}
+
 final class WindowDragArea: NSView {
     var isDraggingEnabled = false
     var excludedRects: [NSRect] = []
@@ -21,6 +32,8 @@ final class WindowDragArea: NSView {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKUIDelegate {
     var window: NSWindow!
     var webView: WKWebView!
+    var settingsWindow: NSWindow?
+    var settingsWebView: WKWebView?
     var server: Process?
     var attempts = 0
     let dragArea = WindowDragArea()
@@ -68,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             });
             syncWindowTheme();
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-        webView = WKWebView(frame: .zero, configuration: configuration)
+        webView = VectorWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.setValue(false, forKey: "drawsBackground")
@@ -106,6 +119,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let appMenuItem = NSMenuItem(); mainMenu.addItem(appMenuItem)
         let appMenu = NSMenu(); appMenuItem.submenu = appMenu
         appMenu.addItem(withTitle: "About Vector", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let settingsItem = appMenu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        settingsItem.target = self
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Quit Vector", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let editItem = NSMenuItem(); mainMenu.addItem(editItem)
@@ -163,6 +178,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func showError(_ message: String) {
         let alert = NSAlert(); alert.messageText = "Vector needs attention"; alert.informativeText = message; alert.runModal()
     }
+
+    @objc func openSettings() {
+        if let settingsWindow {
+            settingsWindow.makeKeyAndOrderFront(nil)
+            return
+        }
+        let configuration = WKWebViewConfiguration()
+        configuration.userContentController.add(self, name: "kerbal")
+        configuration.userContentController.addUserScript(WKUserScript(source: """
+            document.documentElement.classList.add('native-settings');
+            const syncSettingsTheme = () => window.webkit.messageHandlers.kerbal.postMessage({
+                command: 'appearance', theme: document.documentElement.dataset.theme
+            });
+            new MutationObserver(syncSettingsTheme).observe(document.documentElement, {
+                attributes: true, attributeFilter: ['data-theme']
+            });
+            syncSettingsTheme();
+            """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        let view = VectorWebView(frame: .zero, configuration: configuration)
+        view.navigationDelegate = self
+        view.uiDelegate = self
+        view.setValue(false, forKey: "drawsBackground")
+        let panel = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 940, height: 720),
+                             styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
+        panel.title = "Vector Settings"
+        panel.titlebarAppearsTransparent = true
+        panel.titlebarSeparatorStyle = .none
+        panel.minSize = NSSize(width: 600, height: 500)
+        panel.isReleasedWhenClosed = false
+        panel.delegate = self
+        panel.contentView = view
+        panel.appearance = window.appearance
+        panel.backgroundColor = window.backgroundColor
+        settingsWindow = panel
+        settingsWebView = view
+        panel.center()
+        panel.makeKeyAndOrderFront(nil)
+        view.load(URLRequest(url: baseURL.appending(queryItems: [URLQueryItem(name: "settings", value: "1")])))
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard let closing = notification.object as? NSWindow, closing === settingsWindow else { return }
+        settingsWebView?.configuration.userContentController.removeScriptMessageHandler(forName: "kerbal")
+        settingsWebView = nil
+        settingsWindow = nil
+    }
     // Keep AppKit's own controls and native actions; expand their titlebar container
     // so their centers can follow the same 60-point header as the web controls.
     func centerWindowControls() {
@@ -200,14 +261,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == "127.0.0.1", message.frameInfo.securityOrigin.port == 8908,
               let body = message.body as? [String: Any] else { return }
+        let sourceView = message.webView
+        let sourceWindow = sourceView?.window ?? window!
+        if body["command"] as? String == "openSettings" { openSettings(); return }
+        if body["command"] as? String == "closeSettings", sourceView === settingsWebView { settingsWindow?.performClose(nil); return }
         if body["command"] as? String == "appearance", let theme = body["theme"] as? String, ["dark", "light"].contains(theme) {
-            window.backgroundColor = theme == "dark" ? NSColor(srgbRed: 36.0/255, green: 36.0/255, blue: 38.0/255, alpha: 1) : .white
-            window.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
+            sourceWindow.backgroundColor = theme == "dark" ? NSColor(srgbRed: 36.0/255, green: 36.0/255, blue: 38.0/255, alpha: 1) : .white
+            sourceWindow.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
             DispatchQueue.main.async { self.centerWindowControls() }
             return
         }
         if body["command"] as? String == "headerLayout", let height = body["height"] as? Double,
            height.isFinite, (40...160).contains(height), let rectangles = body["excluded"] as? [[String: Double]], rectangles.count <= 32 {
+            guard sourceView === webView else { return }
             dragArea.excludedRects = rectangles.compactMap { rect in
                 guard let x = rect["x"], let y = rect["y"], let width = rect["width"], let h = rect["height"],
                       [x, y, width, h].allSatisfy({ $0.isFinite }), width >= 0, h >= 0 else { return nil }
@@ -222,11 +288,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let panel = NSOpenPanel(); panel.canChooseFiles = false; panel.canChooseDirectories = true; panel.allowsMultipleSelection = false
         panel.message = "Choose the Kerbal Space Program folder containing GameData."
         panel.prompt = "Add installation"
-        panel.beginSheetModal(for: window) { result in
+        panel.beginSheetModal(for: sourceWindow) { result in
             guard result == .OK, let url = panel.url,
                   let json = try? JSONSerialization.data(withJSONObject: [url.path]),
                   let serialized = String(data: json, encoding: .utf8) else { return }
-            self.webView.evaluateJavaScript("window.dispatchEvent(new CustomEvent('kerbal-installation-selected',{detail:\(serialized)[0]}));")
+            sourceView?.evaluateJavaScript("window.dispatchEvent(new CustomEvent('kerbal-installation-selected',{detail:\(serialized)[0]}));")
         }
     }
 
