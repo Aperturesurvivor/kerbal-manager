@@ -91,6 +91,8 @@ Only the selected profile's name/version, your conversation and bounded mod/chec
 
 ## MCP foundation
 
+The [agent capability and validation sketch](docs/agent-harness-capabilities.md) inventories current tools, proposed workflows, CKAN coverage limits and validation stages. It is a discussion draft, not an implemented expansion of agent permissions.
+
 A read-only MCP stdio adapter exposes profiles, inventory, catalog search, release details, diagnostics, and recovery-point listings. It reads the same running local manager; no model integration or key is needed. Filesystem changes remain in the app's review flow for this alpha.
 
 ```sh
