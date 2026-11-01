@@ -165,6 +165,7 @@ function heading(title,subtitle,actions=''){return `<div class="page-heading"><d
 function setupNotice(){return `<section class="setup-empty"><h2>Choose a game version</h2><p>You can finish setting up this profile in Configuration.</p><button class="button button-primary" data-page="configuration">Configure profile</button></section>`;}
 function unavailable(){const p=profile();$('#page-content').innerHTML=heading('Installation unavailable','The saved folder could not be read.')+`<section class="configuration-row"><div><h2>${esc(p.name)}</h2><p class="break-path">${esc(p.path)}</p><p>Your profile and pending changes are retained.</p></div><button class="button button-outline" data-page="configuration">Open Configuration</button></section>`;}
 async function renderPage(){
+ rememberSelectionPositions($('#page-content'));
  if(page==='chat'){$('#page-content').innerHTML='';renderChat();return;}
  if(!profile()){$('#page-content').innerHTML=heading('Create a profile','Choose a game version whenever you’re ready.')+`<button class="button button-primary" data-action="new-profile">${icon('plus')}New profile</button>`;return;}
  if(!profile().available&&!profile().draft&&page!=='configuration'){unavailable();return;}
@@ -180,7 +181,7 @@ function renderInstalled(){
  $('#page-content').innerHTML=heading('Mods',`${profile().modCount} managed mod${profile().modCount===1?'':'s'} in this profile`,modsPicker())+(!profile().managed?'<p class="info-note">This installation is view-only. Duplicate it to make changes independently.</p>':'')+(profile().modCount?`<label class="search-wrap">${icon('search')}<input id="installed-search" type="search" aria-label="Search installed mods" value="${esc(installedQuery)}" placeholder="Find an installed mod"></label>`:'')+`<div id="installed-rows">${installedRows(managed)}</div>`+(B.inventory.unmanaged.length?`<details class="unmanaged-list"><summary>${B.inventory.unmanaged.length} unmanaged entries · preserved</summary>${B.inventory.unmanaged.map(m=>`<div class="dependency"><strong>${esc(m.name)}</strong><span>${esc(m.path)}</span></div>`).join('')}<p class="info-note">These files are outside CKAN management. The manager preserves them.</p></details>`:'');
  restoreInlineDetail();positionSelections();
 }
-function modsPicker(){return `<div class="mods-picker selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><nav aria-label="Mod views">${[['installed','Installed'],['discover','Browse']].map(([id,label])=>`<button class="mods-view ${page===id?'active':''}" data-page="${id}" aria-pressed="${page===id}">${label}</button>`).join('')}</nav></div>`;}
+function modsPicker(){return `<div class="mods-picker selection-track" data-motion-key="mods-view"><div class="selection-highlight" aria-hidden="true" hidden></div><nav aria-label="Mod views">${[['installed','Installed'],['discover','Browse']].map(([id,label])=>`<button class="mods-view ${page===id?'active':''}" data-page="${id}" aria-pressed="${page===id}">${label}</button>`).join('')}</nav></div>`;}
 function modEntry(m,row){
  return `<div class="mod-entry" data-mod-id="${esc(m.id)}">${row}<div class="mod-expansion" id="mod-detail-${esc(m.id)}" aria-hidden="true" inert></div></div>`;
 }

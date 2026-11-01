@@ -46,16 +46,37 @@ const $=s=>document.querySelector(s);
 function hydrate(root=document){root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));}
 function toast(text){clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
 function paintTheme(){document.documentElement.dataset.theme=state.theme;}
+const selectionMemory=new Map();
+function selectionIdentity(selected){return selected?.dataset.page||selected?.dataset.detailTab||selected?.dataset.index||selected?.textContent||'';}
+function rememberSelectionPositions(root){
+ root.querySelectorAll('[data-motion-key]').forEach(track=>{
+  const pill=track.querySelector('.selection-highlight'),selected=track.querySelector(track.dataset.current||'.active');
+  if(!pill||pill.hidden||!selected)return;
+  const frame=track.getBoundingClientRect(),rect=pill.getBoundingClientRect();
+  if(!frame.width||!rect.width)return;
+  selectionMemory.set(track.dataset.motionKey,{x:rect.left-frame.left-track.clientLeft+(track.scrollLeft||0),y:rect.top-frame.top-track.clientTop+(track.scrollTop||0),width:rect.width,height:rect.height,frameWidth:frame.width,selection:selectionIdentity(selected)});
+ });
+}
 function positionSelectionHighlight(track,animate=true){
  const highlight=track.querySelector('.selection-highlight'),selected=track.querySelector(track.dataset.current||'.active');
+ if(!highlight)return;
  if(!selected){highlight.hidden=true;return;}
  const frame=track.getBoundingClientRect(),row=selected.getBoundingClientRect();
  const px=value=>Math.round(value*1000)/1000;
  const width=`${px(row.width)}px`,height=`${px(row.height)}px`;
- const transform=`translate(${px(row.left-frame.left-track.clientLeft)}px, ${px(row.top-frame.top-track.clientTop)}px)`;
+ const transform=`translate(${px(row.left-frame.left-track.clientLeft+(track.scrollLeft||0))}px, ${px(row.top-frame.top-track.clientTop+(track.scrollTop||0))}px)`;
  // A layout notification for an unchanged target must not interrupt its animation.
  if(!highlight.hidden&&highlight.style.width===width&&highlight.style.height===height&&highlight.style.transform===transform)return;
- const immediate=!animate||highlight.dataset.ready!=='true';
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const previous=selectionMemory.get(track.dataset.motionKey);
+ if(animate&&!reduced&&highlight.dataset.ready!=='true'&&previous&&previous.selection!==selectionIdentity(selected)&&Math.abs(previous.frameWidth-frame.width)<1){
+  highlight.classList.add('positioning');highlight.hidden=false;
+  highlight.style.width=`${px(previous.width)}px`;highlight.style.height=`${px(previous.height)}px`;
+  highlight.style.transform=`translate(${px(previous.x)}px, ${px(previous.y)}px)`;
+  void highlight.offsetHeight;highlight.classList.remove('positioning');void highlight.offsetHeight;
+  highlight.dataset.ready='true';
+ }
+ const immediate=!animate||reduced||highlight.dataset.ready!=='true';
  if(immediate)highlight.classList.add('positioning');
  highlight.hidden=false;
  highlight.style.width=width;

@@ -19,8 +19,8 @@
  function optionsFor(select){return [...select.options].map(option=>({label:option.label,disabled:option.disabled||option.parentElement?.disabled===true}));}
  function highlight(index){
   if(!open||index<0)return;open.index=index;
-  for(const item of open.menu.children)item.classList.toggle('is-highlighted',Number(item.dataset.index)===index);
-  const item=open.menu.querySelector(`[data-index="${index}"]`);item?.focus({preventScroll:true});item?.scrollIntoView({block:'nearest'});
+  for(const item of open.menu.querySelectorAll('button[data-index]'))item.classList.toggle('is-highlighted',Number(item.dataset.index)===index);
+  const item=open.menu.querySelector(`[data-index="${index}"]`);item?.focus({preventScroll:true});item?.scrollIntoView({block:'nearest'});positionSelectionHighlight(open.menu);
  }
  function refresh(control){
   const {select,button,text,label}=control,value=select.selectedOptions[0]?.label||'Choose…';
@@ -31,13 +31,13 @@
  function show(control){
   if(open?.button===control.button){close(true);return;}
   close();const {select,button,label}=control;if(select.disabled)return;
-  const menu=document.createElement('div');menu.className='vector-options';menu.id='vector-options-'+(++serial);menu.setAttribute('role','listbox');menu.setAttribute('aria-label',label);
+  const menu=document.createElement('div');menu.className='vector-options selection-track';menu.dataset.current='.is-highlighted';const pill=document.createElement('div');pill.className='selection-highlight';pill.setAttribute('aria-hidden','true');pill.hidden=true;menu.append(pill);menu.id='vector-options-'+(++serial);menu.setAttribute('role','listbox');menu.setAttribute('aria-label',label);
   const options=optionsFor(select);
   options.forEach((option,index)=>{
    const item=document.createElement('button');item.type='button';item.setAttribute('role','option');item.tabIndex=-1;item.dataset.index=String(index);item.disabled=option.disabled;item.setAttribute('aria-selected',String(index===select.selectedIndex));
    const text=document.createElement('span');text.textContent=option.label;
    const check=document.createElement('span');check.className='option-check';check.setAttribute('aria-hidden','true');check.textContent=index===select.selectedIndex?'✓':'';
-   item.append(text,check);menu.append(item);
+   item.append(text,check);menu.append(item);item.addEventListener('pointerenter',()=>{if(!item.disabled)highlight(index);});
    item.addEventListener('click',()=>{select.selectedIndex=index;refresh(control);close(true);button.removeAttribute('aria-invalid');select.dispatchEvent(new Event('change',{bubbles:true}));});
   });
   document.body.append(menu);button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',menu.id);

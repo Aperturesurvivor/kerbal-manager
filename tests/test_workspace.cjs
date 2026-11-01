@@ -4,7 +4,7 @@ const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
 function renderer(preferences=null,storage={}){
  const main={innerHTML:'',dataset:{}};
- const context=vm.createContext({crypto:require('node:crypto').webcrypto,chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:key=>storage[key]??(key==='kerbal-manager-ui-v2'?JSON.stringify(preferences):null),setItem:(key,value)=>{storage[key]=value;}},document:{querySelector:()=>main,getElementById:()=>null},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{}});
+ const context=vm.createContext({crypto:require('node:crypto').webcrypto,chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:key=>storage[key]??(key==='kerbal-manager-ui-v2'?JSON.stringify(preferences):null),setItem:(key,value)=>{storage[key]=value;}},document:{querySelector:()=>main,getElementById:()=>null},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{},rememberSelectionPositions:()=>{}});
  const source=readFileSync(new URL('../web/app.js',`file://${__filename}`),'utf8');
  vm.runInContext(source.split("document.addEventListener('click'")[0],context);
  vm.runInContext('renderChrome=()=>{};closeSidebar=()=>{};toast=()=>{};',context);
