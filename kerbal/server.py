@@ -91,13 +91,16 @@ def make_server(engine, port=8908, identity=None, assistant=None):
                 if route == "/api/health": return self.json({"name": "Vector", "version": "0.1.0", "pid": os.getpid()})
                 if route == "/api/bootstrap": return self.json({**(engine.bootstrap(query["profile"]) if query.get("profile") else engine.bootstrap()), "csrf": token, "assistant": assistant.status() if assistant else {"configured": False}})
                 if route == "/api/game-versions": return self.json(engine.game_versions())
+                if route == "/api/catalog-filters":
+                    p = engine.profile_record(query.get("profile"))
+                    return self.json(engine.catalog.filter_options())
                 if route == '/api/assistant/thread' and conversations:
                     return self.json(conversations.thread(query.get('profile')))
                 if route.startswith('/api/assistant/runs/') and conversations:
                     return self.json(conversations.get(route.split('/')[-1]))
                 if route == "/api/catalog":
                     p = engine.profile_record(query.get("profile"))
-                    return self.json(engine.catalog.search(p["version"], query=query.get("q", "")[:200], selected=query.get("category", "All mods"), only_compatible=bool(p.get("version")) and query.get("compatible", "1") != "0", offset=max(0, int(query.get("offset", 0))), limit=min(60, max(1, int(query.get("limit", 36)))), collection=query.get("collection", "all")))
+                    return self.json(engine.catalog.search(p["version"], query=query.get("q", "")[:200], selected=query.get("category", "All mods"), only_compatible=bool(p.get("version")) and query.get("compatible", "1") != "0", offset=max(0, int(query.get("offset", 0))), limit=min(60, max(1, int(query.get("limit", 36)))), collection=query.get("collection", "all"), categories=query.get("categories", "").split("|") if query.get("categories") else ()))
                 if route.startswith("/api/media/"):
                     try:
                         data, mime = engine.media.fetch(route.split("/")[-1])

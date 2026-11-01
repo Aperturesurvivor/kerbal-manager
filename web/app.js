@@ -3,6 +3,7 @@
 let preferences={};try{preferences=JSON.parse(localStorage.getItem('kerbal-manager-ui-v2'))||{};}catch{}
 let state={theme:preferences.theme||'dark',sidebarCollapsed:preferences.sidebarCollapsed===true,chatEnabled:true,profiles:[],active:null};
 let B=null,csrf='',page='chat',modsView='installed',category='All mods',collection='popular',query='',installedQuery='',offset=0,onlyCompatible=true,catalog=null;
+let selectedCategories=[],filterOptions=null;
 let messages=[],busy=false,focusReturn=null,toastTimer,searchTimer,searchSequence=0,detailSequence=0,selected=null,detailTab='Overview',modalKind='',lastDiagnosis=null,lastJob=null,pollTimer=null,chatPending=false;
 const profileViews={},chatThreads={},chatDrafts={},changeCards={};
 const chatRuns={},chatSubmitting={},chatPolls={},chatLoaded={},chatLoadSequence={},chatOlderCounts={};
@@ -58,7 +59,7 @@ async function finishChatRun(owner,run,generation){
  syncState(data);
  for(const effect of run.effects||[]){
   if(!current())break;
-  if(effect.type==='browse'){query=effect.query||'';category=effect.category||'All mods';collection=effect.collection||collection;if(effect.compatible!==undefined)onlyCompatible=effect.compatible;offset=0;await go('discover');}
+  if(effect.type==='browse'){query=effect.query||'';category=effect.category||'All mods';selectedCategories=[];collection=effect.collection||collection;if(effect.compatible!==undefined)onlyCompatible=effect.compatible;offset=0;await go('discover');}
   if(effect.type==='configuration')await go('configuration');
   if(effect.type==='installed')await go('installed');
   if(effect.type==='diagnose'){lastDiagnosis=effect.result;await go('diagnose');}
@@ -152,11 +153,11 @@ function closeSidebar(){$('#app').classList.remove('sidebar-open');$('#sidebar-s
 async function switchProfile(id){
  if(busy)throw Error('Wait for the operation to finish before switching profiles.');
  finishDrawerResize(false);const generation=++profileGeneration;++detailSequence;
- if(state.active)profileViews[state.active]={page,modsView,category,collection,query,installedQuery,offset,onlyCompatible,scroll:$('#main').scrollTop};
+ if(state.active)profileViews[state.active]={page,modsView,category,collection,query,installedQuery,offset,onlyCompatible,selectedCategories:[...selectedCategories],scroll:$('#main').scrollTop};
  const data=await api('active',{profile:id});if(generation!==profileGeneration)return;
  syncState(data);selected=null;expandedMod=null;lastDiagnosis=null;lastJob=null;
  const view=profileViews[id]||{page:'chat',modsView:'installed',category:'All mods',collection:'popular',query:'',installedQuery:'',offset:0,onlyCompatible:true,scroll:0};
- ({page,modsView,category,collection,query,installedQuery,offset,onlyCompatible}=view);
+ ({page,modsView,category,collection,query,installedQuery,offset,onlyCompatible}=view);selectedCategories=[...(view.selectedCategories||[])];
  closeDialog();renderChrome();await renderPage();$('#main').scrollTop=view.scroll;closeSidebar();await loadConversation(id);
 }
 async function go(next){++detailSequence;page=next==='mods'?modsView:next;if(page==='installed'||page==='discover')modsView=page;selected=null;expandedMod=null;closeSidebar();renderChrome();await renderPage();$('#main').scrollTop=0;}
@@ -190,26 +191,38 @@ function catalogCard(m){
  const installed=B.inventory.managed.some(x=>x.id===m.id),queued=queue().some(x=>x.id===m.id);
  const art=[m.media?.mainImage,...(m.media?.images||[])].find(image=>image&&typeof image.path==='string'&&/^\.\/api\/media\/[a-f0-9]{64}$/.test(image.path));
  const artwork=`<span class="catalog-card-art"><span class="catalog-art-fallback">${icon(m.category==='Visuals'?'cloud':'box')}<small>No preview available</small></span>${art?`<img src="${esc(art.path)}" alt="${esc(art.alt||m.name)}" loading="lazy" decoding="async">`:''}</span>`;
- const credit=art&&typeof art.source==='string'&&art.source.startsWith('https://')?`<a class="catalog-image-credit" href="${esc(art.source)}" target="_blank" rel="noopener noreferrer" title="${esc(art.credit||'Publisher image')}">${esc(art.credit||'Publisher image')} ${icon('arrowUpRight')}</a>`:'';
- return modEntry(m,`<article class="mod-card catalog-card"><button class="catalog-card-open" ${detailAttributes(m.id)} aria-label="View ${esc(m.name)}">${artwork}<span class="catalog-card-copy"><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span></button><div class="catalog-card-footer"><span class="catalog-card-meta"><span class="row-version">${esc(displayVersion(m.version))}</span>${credit}</span><button class="button button-outline" data-install="${esc(m.id)}" ${installed||queued||busy?'disabled':''}>${installed?'Installed':queued?'Queued':'Add'}</button></div></article>`);
+ const credit=art&&typeof art.source==='string'&&art.source.startsWith('https://')?`<a class="catalog-image-credit" href="${esc(art.source)}" target="_blank" rel="noopener noreferrer" title="${esc(art.credit||'Publisher image')}">${art.source.startsWith('https://www.curseforge.com/')?'CurseForge':'Image source'} ${icon('arrowUpRight')}</a>`:'';
+ return modEntry(m,`<article class="mod-card catalog-card"><button class="catalog-card-open" ${detailAttributes(m.id)} aria-label="View ${esc(m.name)}">${artwork}<span class="catalog-card-copy"><strong>${esc(m.name)}</strong><small>${esc(m.description)}</small></span></button><div class="catalog-card-footer"><span class="catalog-card-meta">${credit}</span><button class="button button-outline" data-install="${esc(m.id)}" data-release="${esc(m.version)}" ${installed||queued||busy||(!profile()?.draft&&profile()?.managed&&m.compatible===false)?'disabled':''} title="${m.compatible===false?'Not compatible with this profile':'Queue installation'}">${installed?'Installed':queued?'Queued':'Add'}</button></div></article>`);
+}
+function browseFilterCount(){return selectedCategories.length+(onlyCompatible&&!profile()?.draft?1:0)+(collection==='popular'?1:0);}
+function browseFilters(){
+ const p=profile(),count=browseFilterCount();
+ return `<aside class="browse-filters" aria-label="Mod filters"><button class="browse-filter-toggle button button-outline" data-action="toggle-filters" aria-expanded="false" aria-controls="browse-filter-body">${icon('filter')}Filters <span data-filter-count>${count||''}</span>${icon('chevronDown')}</button><div class="browse-filter-body" id="browse-filter-body"><div class="browse-filter-heading"><h2>Filters <span data-filter-count>${count||''}</span></h2><button class="filter-clear" data-action="clear-filters">Clear all</button></div><div class="browse-kind">Mods</div><details class="filter-section" open><summary>Categories ${icon('chevronDown')}</summary><div class="category-options">${(filterOptions?.categories||[]).map((c,i)=>`<label class="filter-check" ${i>=5?`data-extra-category ${selectedCategories.includes(c)?'':'hidden'}`:''}><input type="checkbox" data-filter-category="${esc(c)}" ${selectedCategories.includes(c)?'checked':''}><span>${esc(c)}</span></label>`).join('')}</div><button class="filter-more" data-action="more-categories" aria-expanded="false">Show all</button><p class="filter-note">Matched from CKAN tags and descriptions.</p></details><div class="catalog-options"><label class="compatibility-toggle"><span>Compatible only<small>${p.draft?'Choose a game version':'KSP '+esc(p.version)}</small></span><input id="compatible-only" type="checkbox" role="switch" aria-label="${p.draft?'Choose a game version for compatibility':'Compatible with KSP '+esc(p.version)}" ${onlyCompatible&&!p.draft?'checked':''} ${p.draft?'disabled':''}></label><label class="filter-field"><span>Collection</span><select id="catalog-collection" aria-label="Catalog collection"><option value="popular" ${collection==='popular'?'selected':''}>Popular 100</option><option value="all" ${collection==='all'?'selected':''}>All mods</option></select></label></div></div></aside>`;
+}
+function syncBrowseFilters(){
+ const count=browseFilterCount();document.querySelectorAll('[data-filter-count]').forEach(el=>el.textContent=count||'');
+ document.querySelectorAll('[data-filter-category]').forEach(el=>el.checked=selectedCategories.includes(el.dataset.filterCategory));
+ const compatible=$('#compatible-only');if(compatible)compatible.checked=onlyCompatible&&!profile()?.draft;
+
 }
 async function renderDiscover(){
- const p=profile();
- const filters=`<aside class="browse-filters" aria-label="Mod filters"><button class="browse-filter-toggle button button-outline" data-action="toggle-filters" aria-expanded="false" aria-controls="browse-filter-body">${icon('filter')}Filters ${icon('chevronDown')}</button><div class="browse-filter-body" id="browse-filter-body"><div class="filter-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div></div><div class="catalog-options"><label class="filter-field"><span>Collection</span><select id="catalog-collection" aria-label="Catalog collection"><option value="popular" ${collection==='popular'?'selected':''}>Popular 100</option><option value="all" ${collection==='all'?'selected':''}>All mods</option></select></label><label class="compatibility-toggle"><span>Compatible only<small>${p.draft?'Choose a game version':'KSP '+esc(p.version)}</small></span><input id="compatible-only" type="checkbox" role="switch" aria-label="${p.draft?'Choose a game version for compatibility':'Compatible with KSP '+esc(p.version)}" ${onlyCompatible&&!p.draft?'checked':''} ${p.draft?'disabled':''}></label></div></div></aside>`;
- $('#page-content').innerHTML=heading('Mods',p.draft?'Choose a game version to check compatibility.':'',modsPicker())+`<section class="browse-workspace">${filters}<div class="browse-results"><label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"></label><div id="catalog"><p class="info-note">Reading catalog…</p></div></div></section>`;
- positionSelections();await loadCatalog();
+ const p=profile(),owner=state.active;
+ if(!filterOptions){try{filterOptions=await api('catalog-filters?'+new URLSearchParams({profile:owner}));}catch(error){if(owner===state.active)handleError(error);}}
+ if(owner!==state.active||page!=='discover')return;
+ $('#page-content').innerHTML=heading('Mods',p.draft?'Choose a game version to check compatibility.':'',modsPicker())+`<section class="browse-workspace">${browseFilters()}<div class="browse-results"><label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"></label><div id="catalog"><p class="info-note">Reading catalog…</p></div></div></section>`;
+ syncBrowseFilters();positionSelections();await loadCatalog();
 }
 async function loadCatalog(){
  collapseDetail();
  const seq=++searchSequence,id=state.active;
  try{
-  const data=await api('catalog?'+new URLSearchParams({profile:id,q:query,category,collection,compatible:onlyCompatible?'1':'0',offset:String(offset),limit:'36'}));
+  const data=await api('catalog?'+new URLSearchParams({profile:id,q:query,category,categories:selectedCategories.join('|'),collection,compatible:onlyCompatible?'1':'0',offset:String(offset),limit:'36'}));
   if(seq!==searchSequence||page!=='discover'||state.active!==id)return;catalog=data;renderCatalog();
  }catch(error){if(seq===searchSequence&&$('#catalog'))$('#catalog').innerHTML=`<div class="empty-state"><p>${esc(error.message)}</p><button class="button button-outline" data-action="reload-catalog">Retry</button></div>`;}
 }
 function renderCatalog(){
  if(!$('#catalog')||!catalog)return;
- $('#catalog').scrollTop=0;
+ $('#main').scrollTop=0;
  $('#catalog').innerHTML=`<div class="section-header"><h2>${category==='All mods'?'Explore the catalog':esc(category)}</h2><span>${catalog.total.toLocaleString()} mods</span></div><div class="catalog-grid">${catalog.items.map(catalogCard).join('')}</div>`+(!catalog.items.length?'<p class="info-note">No matching mods. Try another search or switch to All mods.</p>':'')+`<div class="pagination"><button class="button button-outline" data-action="previous" ${offset===0?'disabled':''}>Previous</button><span>${catalog.total?offset+1:0}–${Math.min(offset+catalog.limit,catalog.total)} of ${catalog.total}</span><button class="button button-outline" data-action="next" ${offset+catalog.limit>=catalog.total?'disabled':''}>Next</button></div>`;
  restoreInlineDetail();
 }
@@ -276,14 +289,14 @@ async function toggleDetail(id){if(expandedMod===id){collapseDetail();return;}aw
 async function revealDetail(id){
  const owner=state.active,generation=profileGeneration;
  if(!detailPanel(id)){
-  query=id;category='All mods';collection='all';onlyCompatible=false;offset=0;await go('discover');
+  query=id;category='All mods';selectedCategories=[];collection='all';onlyCompatible=false;offset=0;await go('discover');
   if(owner!==state.active||generation!==profileGeneration)return;
  }
  const panel=detailPanel(id);if(!panel)return;
  collapseDetail();expandedMod=id;selected=null;detailTab='Overview';
  resizeDetail(panel,true,()=>{panel.innerHTML='<div class="inline-detail-loading" role="status">Reading mod details…</div>';});
  const seq=detailSequence+1;
- try{await showDetail(id);}catch(error){
+ try{await showDetail(id,page==='discover'?catalog?.items?.find(m=>m.id===id)?.version:undefined);}catch(error){
   if(owner===state.active&&expandedMod===id&&detailSequence===seq)resizeDetail(panel,true,()=>{panel.innerHTML=`<div class="inline-detail-loading"><p>${esc(error.message)}</p><button class="button button-outline" data-detail-retry="${esc(id)}">Retry</button></div>`;});
  }
 }
@@ -494,12 +507,12 @@ async function dispatch(button){
  if(d.profile){await switchProfile(d.profile);return;}
  if(d.profileOptions){const rect=button.getBoundingClientRect();showProfileMenu(d.profileOptions,rect.right,rect.bottom,button);return;}
  if(d.profileCommand){editProfile(d.profileId,d.profileCommand);return;}
- if(d.category){category=d.category;offset=0;await renderDiscover();return;}
+ if(d.category){category=d.category;selectedCategories=[];offset=0;await renderDiscover();return;}
  if(d.detail){await toggleDetail(d.detail);return;}
  if(d.detailRetry){await revealDetail(d.detailRetry);return;}
  if(d.detailTab){detailTab=d.detailTab;renderDetail();return;}
  if(d.galleryIndex!==undefined){openGallery(Number(d.galleryIndex));return;}
- if(d.install){await addInstall(d.install);return;}
+ if(d.install){await addInstall(d.install,d.release);return;}
  if(d.remove){await addRemoval(d.remove);return;}
  if(d.unqueue!==undefined){const owner=state.active,updated=await api('queue',{profile:owner,expected:queue(),items:queue().filter((_,i)=>i!==Number(d.unqueue))});if(owner!==state.active)return;B.queue=updated;renderChrome();showQueue();return;}
  if(d.job){showJob(await api('jobs/'+d.job));return;}
@@ -515,6 +528,8 @@ async function dispatch(button){
  if(d.restore){watch(await api('restore',{profile:state.active,snapshot:d.restore}));return;}
  switch(d.action){
   case 'stop-chat':await stopChat();break;
+  case 'clear-filters':category='All mods';selectedCategories=[];onlyCompatible=false;collection='all';offset=0;$('#catalog-collection').value='all';$('#catalog-collection').dispatchEvent(new Event('change',{bubbles:true}));syncBrowseFilters();break;
+  case 'more-categories':{const open=button.getAttribute('aria-expanded')!=='true';button.setAttribute('aria-expanded',String(open));button.textContent=open?'Show less':'Show all';document.querySelectorAll('[data-extra-category]').forEach(el=>el.hidden=!open&&!selectedCategories.includes(el.querySelector('input').dataset.filterCategory));break;}
   case 'toggle-filters':{const panel=button.closest('.browse-filters'),open=panel.classList.toggle('is-open');button.setAttribute('aria-expanded',String(open));positionSelections();break;}
   case 'close':closeDialog();break;
   case 'dismiss-job':lastJob=null;delete changeCards[state.active];closeDialog();renderChrome();break;
@@ -556,8 +571,9 @@ document.addEventListener('input',event=>{
 });
 document.addEventListener('change',event=>{
  if(event.target.id==='ai-provider')updateConnectionProvider();
- if(event.target.id==='catalog-collection'){collection=event.target.value;offset=0;loadCatalog();}
- if(event.target.id==='compatible-only'){onlyCompatible=event.target.checked;offset=0;loadCatalog();}
+ if(event.target.id==='catalog-collection'){collection=event.target.value;offset=0;syncBrowseFilters();loadCatalog();}
+ if(event.target.dataset.filterCategory){const value=event.target.dataset.filterCategory;selectedCategories=event.target.checked?[...selectedCategories,value]:selectedCategories.filter(c=>c!==value);category='All mods';offset=0;syncBrowseFilters();loadCatalog();}
+ if(event.target.id==='compatible-only'){onlyCompatible=event.target.checked;offset=0;syncBrowseFilters();loadCatalog();}
  if(event.target.id==='release-select')showDetail(selected.id,event.target.value).catch(handleError);
 });
 document.addEventListener('submit',async event=>{

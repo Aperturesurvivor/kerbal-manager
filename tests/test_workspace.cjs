@@ -75,9 +75,9 @@ test('catalog cards use local publisher artwork, credit and existing queue actio
  assert.match(card,/catalog-card-art/);assert.match(card,/<img[^>]*src="\.\/api\/media\/[a-f0-9]{64}"/);
  assert.match(card,/Publisher/);assert.match(card,/data-install="Waterfall"/);assert.match(card,/data-detail="Waterfall"/);
  vm.runInContext(`B.queue=[{id:'Waterfall',type:'install'}]`,context);
- assert.match(vm.runInContext('catalogCard(cardMod)',context),/disabled>Queued/);
+ assert.match(vm.runInContext('catalogCard(cardMod)',context),/disabled[^>]*>Queued/);
  vm.runInContext(`B.queue=[];B.inventory.managed=[{id:'Waterfall'}]`,context);
- assert.match(vm.runInContext('catalogCard(cardMod)',context),/disabled>Installed/);
+ assert.match(vm.runInContext('catalogCard(cardMod)',context),/disabled[^>]*>Installed/);
 });
 test('catalog cards without artwork have a fallback and reject external image paths',()=>{
  const {context}=renderer();
@@ -96,10 +96,10 @@ test('catalog cards prefer a verified main image while retaining gallery metadat
 });
 test('Browse renders cards and its search omits the shortcut hint',async()=>{
  const {context,main}=renderer();
- vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',version:'1.12.5'}];loadCatalog=async()=>{};positionSelections=()=>{}`,context);
+ vm.runInContext(`page='discover';state.active='one';state.profiles=[{id:'one',name:'One',version:'1.12.5'}];filterOptions={categories:['Parts Pack','Science']};syncBrowseFilters=()=>{};loadCatalog=async()=>{};positionSelections=()=>{}`,context);
  await vm.runInContext('renderDiscover()',context);
  assert.match(main.innerHTML,/id="mod-search"/);assert.doesNotMatch(main.innerHTML,/<kbd>|⌘/);
- assert.match(main.innerHTML,/<aside class="browse-filters"/);assert.match(main.innerHTML,/id="compatible-only"[^>]*role="switch"/);
+ assert.match(main.innerHTML,/<aside class="browse-filters"/);assert.match(main.innerHTML,/data-filter-category="Science"/);assert.doesNotMatch(main.innerHTML,/version-search|data-filter-version/);assert.match(main.innerHTML,/clear-filters/);assert.match(main.innerHTML,/id="compatible-only"[^>]*role="switch"/);
  main.scrollTop=100;
  vm.runInContext(`B={inventory:{managed:[]},queue:[]};catalog={items:[{id:'One',name:'One',description:'First',version:'1'}],total:1,limit:36};restoreInlineDetail=()=>{};renderCatalog()`,context);
  assert.match(main.innerHTML,/catalog-grid/);assert.match(main.innerHTML,/catalog-card-art/);

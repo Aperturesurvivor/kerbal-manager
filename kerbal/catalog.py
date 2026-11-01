@@ -39,6 +39,36 @@ def category(mod):
     return "Utilities"
 
 
+# CurseForge's labels, mapped locally because CKAN does not publish CF categories.
+BROWSE_CATEGORIES = {
+    "Command and Control": {"control", "comms"},
+    "Gameplay": {"career", "tech-tree", "combat", "first-person", "stock-inventory"},
+    "Miscellaneous": {"graphics", "sound", "flags", "suits", "agency", "config", "library", "planet-pack"},
+    "Parts Pack": {"parts"},
+    "Physics": {"physics"},
+    "Propulsion": {"propulsion"},
+    "Resources": {"resources"},
+    "Science": {"science"},
+    "Ship Systems": {"crewed", "uncrewed", "control", "comms", "resources"},
+    "Structural and Aerodynamic": {"aero", "structural"},
+    "Sub-Assembly": {"subassembly"},
+    "Twitch Integration": {"twitch"},
+    "Utility and Navigation": {"information", "convenience", "editor", "app", "buildings"},
+}
+
+
+def browse_categories(mod):
+    tags = set(mod.get("tags", []))
+    # CKAN has no dedicated propulsion/aerodynamics/subassembly/Twitch tags.
+    text = (mod.get("name", "") + " " + mod.get("abstract", "")).casefold()
+    for tag, pattern in (("propulsion", r"\b(?:engine|engines|propulsion|thruster|thrusters)\b"),
+                         ("aero", r"\b(?:aerodynamic|aerodynamics|structural)\b"),
+                         ("subassembly", r"\bsub[ -]?assembl(?:y|ies)\b"), ("twitch", r"\btwitch\b")):
+        if re.search(pattern, text): tags.add(tag)
+    result = {name for name, members in BROWSE_CATEGORIES.items() if tags & members}
+    return result or {"Miscellaneous"}
+
+
 class Catalog:
     def __init__(self, file, media=None):
         self.file = Path(file)
@@ -82,8 +112,14 @@ class Catalog:
         resources = mod.get("resources", {})
         return {"media": self.media.summary(mod["identifier"]) if self.media else None, "id": mod["identifier"], "name": mod.get("name", mod["identifier"]), "author": ", ".join(author), "version": str(mod["version"]), "description": mod.get("abstract", ""), "detail": mod.get("description", mod.get("abstract", "")), "category": category(mod), "tags": mod.get("tags", []), "size": mod.get("download_size", 0), "installSize": mod.get("install_size", 0), "license": mod.get("license", "Unspecified"), "compatible": compatible(mod, game), "gameMin": mod.get("ksp_version_min", mod.get("ksp_version", "Any")), "gameMax": mod.get("ksp_version_max", mod.get("ksp_version", "Any")), "released": mod.get("release_date"), "depends": mod.get("depends", []), "conflicts": mod.get("conflicts", []), "recommends": mod.get("recommends", []), "resources": {k: v for k, v in resources.items() if isinstance(v, str) and v.startswith("https://")}, "kind": mod.get("kind", "package"), "downloads": self.downloads.get(mod["identifier"], 0)}
 
-    def search(self, game, query="", selected="All mods", only_compatible=True, offset=0, limit=36, collection="all"):
+    def filter_options(self, game=None):
+        self.load()
+        return {"categories": list(BROWSE_CATEGORIES), "categorySource": "CKAN tags and descriptions"}
+
+    def search(self, game, query="", selected="All mods", only_compatible=True, offset=0, limit=36, collection="all", categories=()):
         if collection not in ("all", "popular"): raise ManagerError("Unknown catalog collection.")
+        if len(categories) > len(BROWSE_CATEGORIES) or any(c not in BROWSE_CATEGORIES for c in categories):
+            raise ManagerError("Unknown mod category.")
         self.load()
         result = []
         query = query.casefold().strip()
@@ -95,6 +131,7 @@ class Catalog:
                 if not project or project["primary"] != identifier: continue
             if only_compatible and not compatible(mod, game): continue
             if selected != "All mods" and category(mod) != selected: continue
+            if categories and not browse_categories(mod).intersection(categories): continue
             author = mod.get("author", [])
             text = " ".join(str(x) for x in (identifier, mod.get("name", ""), mod.get("abstract", ""), author)).casefold()
             if query and query not in text: continue

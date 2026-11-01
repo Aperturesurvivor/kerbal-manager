@@ -48,6 +48,19 @@ class HTTPTests(unittest.TestCase):
             self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])
         for route in ['/kerbal/SPEC.md', '/kerbal/../kerbal/server.py', '/state.sqlite3']:
             self.assertEqual(self.request(route)[0], 404)
+    def test_catalog_filters_reach_ckan_release_selection(self):
+        from kerbal.catalog import Catalog
+        from test_manager import metadata
+        self.fixture.catalog = Catalog(metadata(self.fixture.home))
+        self.fixture.profile_record = lambda identifier: {'version':'1.12.5'}
+        code, body, _ = self.request('/kerbal-next/api/catalog-filters?profile=one')
+        self.assertEqual(code, 200)
+        self.assertIn('Parts Pack', json.loads(body)['categories'])
+        code, body, _ = self.request('/api/catalog?profile=one&categories=Science&compatible=0')
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(body)['total'], 0)
+        self.assertEqual(self.request('/api/catalog?profile=one&categories=invalid')[0], 400)
+
     def test_game_preparation_requires_authorized_same_origin_session(self):
         code,body,_=self.request('/api/game-versions')
         self.assertEqual(code,200)
