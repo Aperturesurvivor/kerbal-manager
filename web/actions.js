@@ -23,14 +23,13 @@ function acceptModAction(action){
 }
 function scheduleActionPoll(owner,delay=700){clearTimeout(actionPolls[owner]);actionPolls[owner]=setTimeout(()=>pollModActions(owner).catch(handleError),delay);}
 async function pollModActions(owner){
- const generation=profileGeneration,revision=actionRevision(owner),hadActive=hasActiveModActions(owner);
+ const revision=actionRevision(owner),hadActive=hasActiveModActions(owner);
  try{
   const data=await api('mod-actions?'+new URLSearchParams({profile:owner}));
   if(!acceptActionSnapshot(data,revision))return;
-  if(owner!==state.active)return;
-  busy=!!B?.activeJob||hasActiveModActions(owner);renderChrome();refreshModActionSlots();
-  if(hadActive&&!hasActiveModActions(owner)){
-   await refreshActionInventory(owner,generation);
+  if(owner===state.active){busy=!!B?.activeJob||hasActiveModActions(owner);renderChrome();refreshModActionSlots();}
+  if(!hasActiveModActions(owner)&&(hadActive||B?.activeJob)){
+   await refreshActionInventory(state.active,profileGeneration);
   }
  }catch(error){if(hasActiveModActions(owner))scheduleActionPoll(owner,2500);else throw error;}
 }

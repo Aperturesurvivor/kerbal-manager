@@ -291,7 +291,7 @@ class Engine:
                     result = work(report, lambda: cancel.is_set() or bool(self.store.get("job-cancel", identifier_job)), job)
                     report("Completed", status="succeeded", result=result, ended=now())
             except Exception as error:
-                report(str(error), status="cancelled" if cancel.is_set() else "failed", ended=now())
+                report(str(error), status="cancelled" if cancel.is_set() or self.store.get("job-cancel", identifier_job) else "failed", ended=now())
             finally:
                 self.active_job = None; self.cancel_events.pop(identifier_job, None); self.job_lock.release()
         threading.Thread(target=run, daemon=True, name="kerbal-operation").start()

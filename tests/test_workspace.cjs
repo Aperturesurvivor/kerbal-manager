@@ -344,3 +344,10 @@ test('retry after a lost install response reuses its request ID and refreshes an
  assert.equal(vm.runInContext('requests[0].requestId===requests[1].requestId',context),true);
  assert.equal(vm.runInContext('B.inventory.managed[0]?.id',context),'Waterfall');
 });
+
+test('a reload that first sees an already finished action clears stale global busy state',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];page='discover';doneAction={id:'done',profile:'one',origin:'manual',status:'completed',job:'finished-job',requests:[]};profileActions.one=[doneAction];B={activeJob:'finished-job',recentJobs:[{id:'finished-job',chatAction:'done'}],inventory:{managed:[]}};busy=true;refreshModActionSlots=()=>{};api=async route=>route.startsWith('mod-actions?')?{profile:'one',actions:[doneAction],permission:{mode:'ask',revision:0}}:{active:'one',profiles:state.profiles,activeJob:null,inventory:{managed:[{id:'Waterfall'}]}}`,context);
+ await vm.runInContext(`pollModActions('one')`,context);
+ assert.equal(vm.runInContext('busy',context),false);assert.equal(vm.runInContext('B.activeJob',context),null);assert.equal(vm.runInContext('B.inventory.managed[0]?.id',context),'Waterfall');
+});

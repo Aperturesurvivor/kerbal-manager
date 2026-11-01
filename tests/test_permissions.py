@@ -177,6 +177,40 @@ class PermissionTests(unittest.TestCase):
         self.engine.store.put('chat-action',action['id'],record)
         self.assertEqual(type(self.service)(self.engine).get(action['id'])['status'],'interrupted')
         self.assertEqual(self.ckan.executions,0)
+    def test_live_worker_handoff_uses_heartbeat_after_a_long_resolution(self):
+        from datetime import datetime,timedelta,timezone
+        entered=threading.Event();release=threading.Event();original=self.service.wait_job
+        def handoff(identifier,job):
+            result=original(identifier,job)
+            record=self.engine.store.get('chat-action',identifier)
+            record['updated']=(datetime.now(timezone.utc)-timedelta(seconds=90)).isoformat()
+            record['heartbeat']=datetime.now(timezone.utc).isoformat()
+            self.engine.store.put('chat-action',identifier,record)
+            entered.set();release.wait(3)
+            return result
+        with patch.object(self.service,'wait_job',side_effect=handoff):
+            action=self.begin(identifier='permission-long-plan')
+            try:
+                self.assertTrue(entered.wait(2))
+                self.assertEqual(self.service.get(action['id'])['status'],'resolving')
+            finally:release.set()
+            self.assertEqual(self.wait(action)['status'],'awaiting_approval')
+
+    def test_durable_cross_server_cancellation_has_cancelled_job_status(self):
+        entered=threading.Event()
+        def work(report,cancelled,job):
+            entered.set()
+            deadline=time.monotonic()+3
+            while not cancelled() and time.monotonic()<deadline:time.sleep(.01)
+            raise ManagerError('Stopped fixture')
+        job=self.engine.start('Cancellation fixture','one',work)
+        self.assertTrue(entered.wait(2))
+        other=Engine(home=self.engine.home,catalog_file=self.engine.catalog.file,ckan=self.ckan,discover=False)
+        other.cancel(job['id'])
+        deadline=time.monotonic()+3
+        while self.engine.get_job(job['id'])['status'] in ('queued','running') and time.monotonic()<deadline:time.sleep(.01)
+        self.assertEqual(self.engine.get_job(job['id'])['status'],'cancelled')
+
     def test_chat_plan_cannot_be_applied_through_uncoordinated_engine_entry(self):
         action=self.wait(self.begin())
         record=self.engine.store.get('chat-action',action['id'])
