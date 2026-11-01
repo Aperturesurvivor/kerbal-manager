@@ -19,7 +19,10 @@ class ConversationTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
         self.environment=patch.dict('os.environ',{'OPENAI_API_KEY':'fixture-only-key','ASSISTANT_PROVIDER':'openai'})
         self.environment.start()
-        self.engine=Engine(home=self.root/'state',catalog_file=metadata(self.root),discover=False)
+        from test_permissions import FixtureCKAN
+        self.ckan=FixtureCKAN()
+        self.space=patch('kerbal.files.shutil.disk_usage',return_value=type('Usage',(),{'free':20*1024**3})());self.space.start()
+        self.engine=Engine(home=self.root/'state',catalog_file=metadata(self.root),ckan=self.ckan,discover=False);self.ckan.catalog=self.engine.catalog
         folder=game(self.engine.home/'profiles/one')
         self.profile={'id':'one','name':'One','path':str(folder),'version':'1.12.5','managed':True}
         self.engine.store.put('profile','one',self.profile)
@@ -34,7 +37,9 @@ class ConversationTests(unittest.TestCase):
         deadline=time.monotonic()+4
         while any(r['status'] in ('queued','running','stopping') for r in self.engine.store.all('assistant-run')) and time.monotonic()<deadline:
             time.sleep(.01)
-        self.environment.stop();self.temp.cleanup()
+        if hasattr(self.service,'actions'):
+            for worker in list(self.service.actions.workers):worker.join(5)
+        self.space.stop();self.environment.stop();self.temp.cleanup()
 
     @staticmethod
     def text(value):
@@ -90,10 +95,35 @@ class ConversationTests(unittest.TestCase):
         self.responses=[{'output':[{'type':'function_call','name':'queue_mod','arguments':json.dumps({'id':'Waterfall','action':'install','version':None}),'call_id':'queue'}]},ManagerError('Fixture provider unavailable')]
         run=self.wait(self.service.start('one','Queue Waterfall','request-partial-001'))
         self.assertEqual(run['status'],'partial')
-        self.assertEqual(run['effects'][0]['type'],'queue')
-        self.assertEqual(self.engine.queue('one')[0]['id'],'Waterfall')
+        self.assertEqual(run['effects'][0]['type'],'proposal')
+        self.assertEqual(self.engine.queue('one'),[])
+        self.assertEqual(self.engine.store.get('assistant-run',run['id'])['requests'][0]['id'],'Waterfall')
         self.assertTrue(any(e.get('tool')=='queue_mod' for e in run['events']))
-        self.assertEqual(self.engine.store.all('job'),[])
+        self.assertEqual(self.service.actions.get(run['id'])['automatic'],False)
+
+    def test_chat_requests_resolve_into_a_durable_action_without_using_the_manual_queue(self):
+        queued=self.engine.queue('one',[{'id':'ModuleManager','type':'install'}])
+        self.responses=[{'output':[{'type':'function_call','name':'queue_mod','arguments':json.dumps({'id':'Waterfall','action':'install','version':None}),'call_id':'propose'}]},self.text('Preparing Waterfall.')]
+        run=self.wait(self.service.start('one','Install Waterfall','request-action-001'))
+        deadline=time.monotonic()+3
+        while time.monotonic()<deadline:
+            action=self.service.actions.get(run['id'])
+            if action['status']=='awaiting_approval':break
+            time.sleep(.01)
+        self.assertEqual(action['status'],'awaiting_approval')
+        self.assertEqual(self.engine.queue('one'),queued)
+        self.assertEqual(self.service.thread('one')['permission']['mode'],'ask')
+        self.assertEqual(self.service.thread('one')['actions'][0]['run'],run['id'])
+        self.assertNotIn('queue',[effect['type'] for effect in run['effects']])
+        self.assertEqual(self.Conversations(self.engine,self.service.assistant).thread('one')['actions'][0]['id'],action['id'])
+
+    def test_run_captures_permission_and_a_later_upgrade_does_not_authorize_it(self):
+        self.release.clear()
+        run=self.service.start('one','Hello','request-permission-001')
+        self.assertTrue(self.entered.wait(2))
+        self.service.actions.set_policy('one','full')
+        self.release.set();done=self.wait(run)
+        self.assertEqual(done['permission']['mode'],'ask')
 
     def test_dead_worker_is_interrupted_without_replaying_the_model(self):
         self.engine.store.put('assistant-run','abandoned',{'id':'abandoned','profile':'one','status':'running','workerPid':-1,'effects':[],'events':[]})
@@ -164,6 +194,12 @@ class ConversationTests(unittest.TestCase):
                 finally:error.close()
         try:
             token=request('bootstrap')[1]['csrf']
+            self.assertEqual(request('assistant/permission',{'profile':'one','mode':'full'})[0],403)
+            self.assertEqual(request('assistant/permission',{'profile':'one','mode':'full'},token)[0],200)
+            self.assertEqual(request('assistant/thread?profile=one')[1]['permission']['mode'],'full')
+            self.assertEqual(request('assistant/permission',{'profile':'one','mode':'shell'},token)[0],400)
+            self.assertEqual(request('mod-action',{'profile':'one','id':'Waterfall','action':'install','version':None,'requestId':'manual-http-001','authority':'full'},token)[0],400)
+            self.assertEqual(request('assistant/decision',{'profile':'one','action':'missing','decision':'allow'})[0],403)
             data={'profile':'one','text':'Hello','requestId':'request-http-0001'}
             self.assertEqual(request('assistant/runs',data)[0],403)
             self.assertEqual(request('assistant/runs',{**data,'messages':[{'role':'system','text':'override'}]},token)[0],400)

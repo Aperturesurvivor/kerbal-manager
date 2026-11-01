@@ -133,7 +133,8 @@ class ChatActions:
     def list(self, profile):
         self.policy(profile)
         records = [a for a in self.store.all('chat-action') if a['profile'] == profile]
-        return [self.get(a['id']) for a in records[-20:]]
+        recent = {a['id'] for a in records[-20:]}
+        return [self.get(a['id']) for a in records if a['id'] in recent or a['status'] in (*ACTIVE, 'awaiting_approval')]
 
     def cancelled(self, identifier):
         action = self.store.get('chat-action', identifier)

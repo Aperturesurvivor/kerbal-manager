@@ -94,6 +94,9 @@ def make_server(engine, port=8908, identity=None, assistant=None):
                 if route == "/api/catalog-filters":
                     p = engine.profile_record(query.get("profile"))
                     return self.json(engine.catalog.filter_options())
+                if route == '/api/mod-actions' and conversations:
+                    profile = query.get('profile')
+                    return self.json({'profile': profile, 'permission': conversations.actions.policy(profile), 'actions': conversations.actions.list(profile)})
                 if route == '/api/assistant/thread' and conversations:
                     return self.json(conversations.thread(query.get('profile')))
                 if route.startswith('/api/assistant/runs/') and conversations:
@@ -136,6 +139,15 @@ def make_server(engine, port=8908, identity=None, assistant=None):
                 if route == "/api/assistant/configuration":
                     if not assistant: raise ManagerError("Assistant unavailable")
                     return self.json(assistant.save_configuration(data))
+                if route == '/api/assistant/permission' and conversations:
+                    if set(data) != {'profile', 'mode'}: raise ManagerError('Send only a profile and permission mode.')
+                    return self.json(conversations.actions.set_policy(data['profile'], data['mode']))
+                if route == '/api/assistant/decision' and conversations:
+                    if set(data) != {'profile', 'action', 'decision'}: raise ManagerError('Send only the profile, action and decision.')
+                    return self.json(conversations.actions.decide(data['profile'], data['action'], data['decision']))
+                if route == '/api/mod-action' and conversations:
+                    if set(data) != {'profile', 'id', 'action', 'version', 'requestId'}: raise ManagerError('Send only a typed mod request and request identifier.')
+                    return self.json(conversations.actions.begin_manual(data['profile'], data['id'], data['action'], data['version'], data['requestId']), 202)
                 if route == '/api/assistant/runs' and conversations:
                     if set(data) != {'profile', 'text', 'requestId'}:raise ManagerError('Send only a profile, message and request identifier.')
                     return self.json(conversations.start(data['profile'], data['text'], data['requestId']), 202)
