@@ -238,29 +238,35 @@ class Engine:
         return self.start('Configure profile' if source_profile.get('draft') else 'Create profile', identifier, work,
                           {'gameVersion': version, 'targetName': target_name, 'requestId':request_id, 'requestName':name})
 
+    def validate_requests(self, identifier, items):
+        p, _ = self.writable(identifier)
+        if not isinstance(items, list) or len(items) > 40: raise ManagerError("A plan can contain up to 40 requested mods.")
+        normalized = []
+        installed = self.installed_metadata(p)
+        for item in items:
+            if not isinstance(item, dict): raise ManagerError("Invalid mod request.")
+            if item.get("type") not in ("install", "remove"): raise ManagerError("Choose install or remove.")
+            mod_id = item.get("id", "")
+            if not isinstance(mod_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,150}", mod_id): raise ManagerError("Invalid mod identifier.")
+            if item["type"] == "install":
+                version = item.get("version")
+                mod = self.catalog.metadata(mod_id, version=version, game=p["version"])
+                if not mod or not compatible(mod, p["version"]): raise ManagerError("This release does not declare compatibility with the profile's KSP version.")
+                if mod_id in installed: raise ManagerError("This mod is already installed. To change versions, remove it in a reviewed plan first, then install the desired release.")
+                normalized.append({"id": mod_id, "version": str(mod["version"]), "type": "install", "name": mod.get("name", mod_id)})
+            else:
+                if mod_id not in installed or installed[mod_id].get("kind") == "dlc": raise ManagerError("Only CKAN-managed mods can be removed. Official DLC and unmanaged files are protected.")
+                normalized.append({"id": mod_id, "type": "remove", "name": installed[mod_id].get("name", mod_id)})
+        if len({(x["type"], x["id"]) for x in normalized}) != len(normalized): raise ManagerError("Remove duplicate requests from the queue.")
+        return normalized
+
     def queue(self, identifier, items=None, expected=None):
         p = self.profile(identifier)
         if items is not None:
             if any(j["status"] in ("running", "queued") for j in self.store.all("job")):
                 raise ManagerError("Wait for the current operation to finish before changing the queue.")
             self.writable(identifier)
-            if not isinstance(items, list) or len(items) > 40: raise ManagerError("A plan can contain up to 40 requested mods.")
-            normalized = []
-            installed = self.installed_metadata(p)
-            for item in items:
-                if item.get("type") not in ("install", "remove"): raise ManagerError("Choose install or remove.")
-                mod_id = item.get("id", "")
-                if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,150}", mod_id): raise ManagerError("Invalid mod identifier.")
-                if item["type"] == "install":
-                    version = item.get("version")
-                    mod = self.catalog.metadata(mod_id, version=version, game=p["version"])
-                    if not mod or not compatible(mod, p["version"]): raise ManagerError("This release does not declare compatibility with the profile's KSP version.")
-                    if mod_id in installed: raise ManagerError("This mod is already installed. To change versions, remove it in a reviewed plan first, then install the desired release.")
-                    normalized.append({"id": mod_id, "version": str(mod["version"]), "type": "install", "name": mod.get("name", mod_id)})
-                else:
-                    if mod_id not in installed or installed[mod_id].get("kind") == "dlc": raise ManagerError("Only CKAN-managed mods can be removed. Official DLC and unmanaged files are protected.")
-                    normalized.append({"id": mod_id, "type": "remove", "name": installed[mod_id].get("name", mod_id)})
-            if len({(x["type"], x["id"]) for x in normalized}) != len(normalized): raise ManagerError("Remove duplicate requests from the queue.")
+            normalized = self.validate_requests(identifier, items)
             if expected is not None:
                 if not isinstance(expected, list) or not self.store.compare_put("queue", identifier, expected, normalized):
                     raise ManagerError("Pending requests changed in another action. Reopen the queue before trying again.")
@@ -282,7 +288,7 @@ class Engine:
             try:
                 with operation_lock(self.home):
                     report(label, status="running")
-                    result = work(report, cancel.is_set, job)
+                    result = work(report, lambda: cancel.is_set() or bool(self.store.get("job-cancel", identifier_job)), job)
                     report("Completed", status="succeeded", result=result, ended=now())
             except Exception as error:
                 report(str(error), status="cancelled" if cancel.is_set() else "failed", ended=now())
@@ -298,6 +304,8 @@ class Engine:
         return {**job, 'steamAuth': auth} if auth else job
 
     def cancel(self, identifier):
+        job = self.get_job(identifier)
+        if job["status"] in ("queued", "running"): self.store.put("job-cancel", identifier, True)
         event = self.cancel_events.get(identifier)
         if event: event.set()
         return self.get_job(identifier)
@@ -325,9 +333,9 @@ class Engine:
             return p
         return self.start("Configure profile" if target_id else "Create profile", target_id or source_id, work)
 
-    def plan(self, identifier):
+    def plan(self, identifier, requests=None, context=None):
         p, root = self.writable(identifier)
-        requests = self.queue(identifier)
+        requests = self.queue(identifier) if requests is None else self.validate_requests(identifier, requests)
         if not requests: raise ManagerError("Queue at least one mod first.")
         if len({x["type"] for x in requests}) != 1: raise ManagerError("Review installations and removals separately. Apply one type before queuing the other.")
         action = requests[0]["type"]
@@ -341,10 +349,11 @@ class Engine:
             self.check_recovery_coverage(p, changes)
             self.catalog.load()
             plan = {"id": uid(), "profile": identifier, "action": action, "requests": requests, "changes": changes, "catalog": self.catalog.fingerprint, "fingerprint": profile_fingerprint(root), "created": now(), "used": False, "output": output, "downloadBytes": sum(x["size"] for x in changes) if action == "install" else 0}
+            if context and context.get("chatAction"): plan["chatAction"] = context["chatAction"]
             self.store.put("plan", plan["id"], plan)
             report("Plan ready for review", log=output)
             return plan
-        return self.start("Resolve change plan", identifier, work)
+        return self.start("Resolve change plan", identifier, work, context=context)
 
     def review_plan(self, identifier):
         plan = self.store.get("plan", identifier)
@@ -400,18 +409,26 @@ class Engine:
             shutil.rmtree(destination)
             raise
 
-    def apply(self, plan_id):
+    def apply(self, plan_id, context=None, authorize=None):
         plan = self.store.get("plan", plan_id)
         if not plan or plan.get("used"): raise ManagerError("That plan is missing or has already been applied. Resolve a fresh plan.")
         identifier = plan["profile"]
+        chat_action = plan.get("chatAction")
+        if chat_action and (not context or context.get("chatAction") != chat_action or not callable(authorize)):
+            raise ManagerError("Use the conversation's permission request for this plan.")
+        def check_authorization():
+            if chat_action and authorize() is not True: raise ManagerError("This conversation action is no longer authorized.")
+        check_authorization()
         p, _ = self.writable(identifier)
         self.check_recovery_coverage(p, plan.get('changes', []))
         def work(report, cancelled, job):
             p, root = self.writable(identifier)
+            check_authorization()
+            if cancelled(): raise ManagerError("Operation cancelled before changes.")
             self.catalog.load()
             if plan["catalog"] != self.catalog.fingerprint or plan["fingerprint"] != profile_fingerprint(root):
                 raise ManagerError("The profile or catalog changed after review. Resolve a new plan before applying.")
-            if self.queue(identifier) != plan["requests"]: raise ManagerError("The queue changed after review. Resolve a new plan.")
+            if not chat_action and self.queue(identifier) != plan["requests"]: raise ManagerError("The queue changed after review. Resolve a new plan.")
             if (datetime.now(timezone.utc) - datetime.fromisoformat(plan["created"])).total_seconds() > 1800: raise ManagerError("This plan is over 30 minutes old. Resolve it again.")
             self.check_recovery_coverage(p, plan['changes'])
             # Downloads, expanded files, and rollback working space must fit.
@@ -422,6 +439,7 @@ class Engine:
             installed_before = self.installed_metadata(p)
             modules = [m["id"] + ("=" + m["version"] if plan["action"] == "install" else "") for m in plan["changes"]]
             def approve(output):
+                check_authorization()
                 actual = parse_changes(output, plan["action"], self.catalog, installed_before)
                 if not same_changes(plan["changes"], actual): raise ManagerError("CKAN's proposed changes no longer match the reviewed plan. Operation declined.")
                 self.check_recovery_coverage(p, actual)
@@ -455,9 +473,9 @@ class Engine:
                     raise ManagerError(str(error) + " Recovery needs attention: " + str(restore_error)) from error
                 raise ManagerError(str(error) + " The previous mod setup was restored.") from error
             plan["used"] = True; self.store.put("plan", plan_id, plan)
-            self.store.put("queue", identifier, [])
+            if not chat_action: self.store.put("queue", identifier, [])
             return {"plan": plan_id, "changes": plan["changes"], "snapshot": snap["id"], "verified": True}
-        return self.start("Apply reviewed changes", identifier, work)
+        return self.start("Apply reviewed changes", identifier, work, context=context)
 
     def snapshots(self, identifier):
         self.profile(identifier)

@@ -37,7 +37,7 @@
 
 ### Task 3: Composer picker and persistent transcript cards
 **Files:** web/index.html, web/app.js, web/workspace.js, web/controls.js, web/styles.css; tests/test_workspace.cjs and relevant UI tests.
-**Interfaces:** Composer profile-bound permissions; trusted action cards attached to their originating run. Poll active actions independently of provider runs; refresh inventory after terminal jobs. Existing custom menu gains option descriptions. Keep manual Mods flow.
+**Interfaces:** Composer profile-bound permissions; trusted action cards attached to their originating run. Poll active actions independently of provider runs; refresh inventory after terminal jobs. Existing custom menu gains option descriptions. Manual Install calls the same coordinator once; normal additions apply automatically, exceptional changes prompt beside the mod. Remove the top Review changes affordance while preserving old queued data.
 - [ ] Write failing renderer/interaction tests for permission defaults, card states/actions, no legacy Chat queue jumps and stale-profile responses.
 - [ ] Implement compact mode picker, details/Allow once/Decline cards and action polling; run Node checks, rendered keyboard/scroll/reload checks and commit.
 

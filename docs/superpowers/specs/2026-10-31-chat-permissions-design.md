@@ -9,7 +9,7 @@ Josiah requested a permission picker in the chat composer and small in-conversat
 - **Full profile access**: automatically apply validated mod installs/removals within this profile. Validation and recovery cannot be overridden by the mode.
 - Persist policy per profile, server-side. Mode selection is a trusted user control, never a model tool. New runs capture the mode; later upgrades cannot retroactively authorize old work. Downgrades prevent unstarted automatic mutations.
 - Requests/cards persist across reload and keep explicit resolving, awaiting approval, applying, completed, declined, failed/interrupted states. Duplicate clicks/reconnects never repeat an operation.
-- Keep the manual Mods queue UI initially. Chat uses its own validated request batch and never adopts that queue.
+- Later user steering: manual Install is one click for ordinary additions/dependencies, with exceptional changes asking inline beside the mod. Remove the top Review changes button. Both flows use separate validated batches and never adopt old queued requests; preserve the old queue for explicit cleanup/migration.
 
 ## Approach
 
@@ -28,3 +28,6 @@ Use a compact permission chip below the input, matching the existing custom menu
 ## Builder choices
 
 The middle mode's additions-only rule and separate manual queue are implementation choices to keep its scope understandable. A new chat action is one same-kind batch (installs or removals), matching CKAN's existing engine constraint. Mixed batches remain unsupported in this increment. Keep Ask as the deployed default; tests use isolated files/provider fixtures and never enable automatic access for an existing user profile.
+
+## Added storage finding
+Josiah asked about a reported51GB. Read-only APFS extended-attribute auditing confirmed shared clone families across bases/profiles/recovery points; clone-aware approximation is12.2GB including two game versions, about220MB private allocations, and2.4MB app. This is an estimate excluding metadata and possibly divergent shared extents, not guaranteed reclaimability. No user files were deleted. Keep profile/save/recovery preservation unchanged.
