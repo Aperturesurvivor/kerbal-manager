@@ -360,12 +360,12 @@ test('installed game versions distinguish cached copies from detected sources an
  assert.match(html,/Installed game versions/);assert.match(html,/Incomplete cached copy/);assert.match(html,/Exploration/);assert.match(html,/data-delete-version="1.12.5"/);assert.doesNotMatch(html,/data-delete-version="1.11.2"/);assert.match(html,/share storage/i);
 });
 
-test('Settings uses a full page and preserves the mounted profile workspace on return',()=>{
+test('Settings replaces only workspace content and keeps the profile sidebar available',()=>{
  const {context}=renderer();
  vm.runInContext(`nodes={};$=selector=>nodes[selector]||(nodes[selector]={hidden:selector==='#settings-page',inert:false,innerHTML:'',dataset:{},focus(){this.focused=true;},setAttribute(){}});document.body={classList:{toggle(){}}};window={};B={assistant:{configured:false},ckan:{available:true},freeBytes:100,queue:[]};`,context);
  vm.runInContext('settings()',context);
- assert.equal(vm.runInContext(`nodes['#app'].hidden`,context),true);
- assert.equal(vm.runInContext(`nodes['#app'].inert`,context),true);
+ assert.equal(vm.runInContext(`nodes['#app'].hidden`,context),false);
+ assert.equal(vm.runInContext(`nodes['#app'].inert`,context),false);
  assert.equal(vm.runInContext(`nodes['#settings-page'].hidden`,context),false);
  assert.equal(vm.runInContext(`nodes['#overlay'].hidden`,context),true);
  assert.match(vm.runInContext(`nodes['#settings-content'].innerHTML`,context),/Appearance/);
@@ -373,12 +373,14 @@ test('Settings uses a full page and preserves the mounted profile workspace on r
  assert.equal(vm.runInContext(`nodes['#app'].hidden`,context),false);
  assert.equal(vm.runInContext(`nodes['#settings-page'].hidden`,context),true);
 });
-test('native Settings delegates to its dedicated window without changing the profile page',()=>{
+test('native Settings stays in the existing workspace without posting a new-window request',()=>{
  const {context}=renderer();
- vm.runInContext(`window={webkit:{messageHandlers:{kerbal:{postMessage:message=>nativeRequest=message}}}};page='discover'`,context);
+ vm.runInContext(`nodes={};$=selector=>nodes[selector]||(nodes[selector]={hidden:selector==='#settings-page',inert:false,innerHTML:'',dataset:{},focus(){},setAttribute(){}});document.body={classList:{toggle(){}}};window={webkit:{messageHandlers:{kerbal:{postMessage:()=>{throw Error('Unexpected window request')}}}}};B={assistant:{configured:false},ckan:{available:true},freeBytes:100,queue:[]};page='discover'`,context);
  vm.runInContext('settings()',context);
- assert.equal(vm.runInContext('nativeRequest.command',context),'openSettings');
+ assert.equal(vm.runInContext('settingsActive',context),true);
  assert.equal(vm.runInContext('page',context),'discover');
+ vm.runInContext('closeSettings()',context);
+ assert.equal(vm.runInContext('navigationPage()',context),'mods');
 });
 test('leaving Settings ignores a pending game-version response',async()=>{
  const {context}=renderer();

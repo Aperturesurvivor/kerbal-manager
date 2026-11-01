@@ -5,13 +5,13 @@ let state={theme:preferences.theme||'dark',sidebarCollapsed:preferences.sidebarC
 let B=null,csrf='',page='chat',modsView='installed',category='All mods',collection='popular',query='',installedQuery='',offset=0,onlyCompatible=true,catalog=null;
 let selectedCategories=[],filterOptions=null;
 let messages=[],busy=false,focusReturn=null,toastTimer,searchTimer,searchSequence=0,detailSequence=0,selected=null,detailTab='Overview',modalKind='',lastDiagnosis=null,lastJob=null,pollTimer=null,chatPending=false;
-const settingsWindow=typeof location!=='undefined'&&new URLSearchParams(location.search).get('settings')==='1';
+const settingsEntry=typeof location!=='undefined'&&new URLSearchParams(location.search).get('settings')==='1';
 let settingsActive=false,settingsReturnFocus=null,settingsSequence=0;
 function openSettingsContent(title,subtitle,body,footer='',kind='settings'){
- if(!settingsActive)settingsReturnFocus=document.activeElement;
+ if(!settingsActive){settingsReturnFocus=document.activeElement;closeSidebar();}
  settingsActive=true;modalKind=kind;settingsSequence++;
  $('#overlay').hidden=true;$('#overlay').innerHTML='';
- $('#app').hidden=true;$('#app').inert=true;$('#settings-page').hidden=false;
+ $('#settings-page').hidden=false;$('#app').dataset.view='settings';$('#navigation').innerHTML=navigationMarkup();
  document.body.classList.toggle('settings-open',true);
  const current=['game-settings','delete-version','locate-game'].includes(kind)?'game-settings':kind;
  document.querySelectorAll('[data-settings-section]').forEach(button=>{
@@ -19,13 +19,15 @@ function openSettingsContent(title,subtitle,body,footer='',kind='settings'){
  });
  $('#settings-content').innerHTML=`<header class="settings-page-heading"><h1 tabindex="-1">${esc(title)}</h1>${subtitle?`<p>${esc(subtitle)}</p>`:''}</header><div class="settings-page-body">${body}</div>${footer?`<footer class="settings-page-footer">${footer}</footer>`:''}`;
  $('#settings-content').scrollTop=0;$('#settings-content h1').focus({preventScroll:true});
- if(settingsWindow)$('#settings-page [data-action="settings-close"]').textContent='Close settings';
+ if(typeof positionSelections==='function')positionSelections();
 }
-function closeSettings(){
- if(settingsWindow&&window.webkit?.messageHandlers?.kerbal){window.webkit.messageHandlers.kerbal.postMessage({command:'closeSettings'});return;}
- settingsActive=false;modalKind='';settingsSequence++;$('#settings-page').hidden=true;$('#settings-content').innerHTML='';$('#app').hidden=false;$('#app').inert=false;
+function closeSettings(restoreFocus=true){
+ if(!settingsActive)return;
+ settingsActive=false;modalKind='';settingsSequence++;$('#settings-page').hidden=true;$('#settings-content').innerHTML='';
+ $('#app').dataset.view=navigationPage();$('#navigation').innerHTML=navigationMarkup();
  document.body.classList.toggle('settings-open',false);
- if(settingsReturnFocus?.isConnected)settingsReturnFocus.focus({preventScroll:true});
+ if(typeof positionSelections==='function')positionSelections();
+ if(restoreFocus&&settingsReturnFocus?.isConnected)settingsReturnFocus.focus({preventScroll:true});
 }
 const profileViews={},chatThreads={},chatDrafts={},changeCards={};
 const chatRuns={},chatSubmitting={},chatPolls={},chatLoaded={},chatLoadSequence={},chatOlderCounts={};
@@ -140,7 +142,7 @@ async function boot(render=true){
 async function persistProfileOrder(){
  try{await api('profile-order',{order:state.profiles.map(p=>p.id)});}catch(error){await boot(false);throw error;}
 }
-function navigationPage(){return page==='installed'||page==='discover'?'mods':page==='diagnose'?'configuration':page;}
+function navigationPage(){if(settingsActive)return 'settings';return page==='installed'||page==='discover'?'mods':page==='diagnose'?'configuration':page;}
 function navigationMarkup(){return [['chat','Chat'],['mods','Mods'],['configuration','Config']].map(([id,label])=>`<button class="workspace-tab ${navigationPage()===id?'active':''}" data-page="${id}" ${navigationPage()===id?'aria-current="page"':''}>${label}</button>`).join('');}
 function renderChrome(){
  renderProfileList();$('#app').dataset.view=navigationPage();
@@ -176,6 +178,7 @@ function toggleSidebar(){
 function closeSidebar(){$('#app').classList.remove('sidebar-open');$('#sidebar-scrim').hidden=true;syncSidebar();}
 async function switchProfile(id){
  if(busy)throw Error('Wait for the operation to finish before switching profiles.');
+ closeSettings(false);
  finishDrawerResize(false);const generation=++profileGeneration;++detailSequence;
  if(state.active)profileViews[state.active]={page,modsView,category,collection,query,installedQuery,offset,onlyCompatible,selectedCategories:[...selectedCategories],scroll:$('#main').scrollTop};
  const data=await api('active',{profile:id});if(generation!==profileGeneration)return;
@@ -184,7 +187,7 @@ async function switchProfile(id){
  ({page,modsView,category,collection,query,installedQuery,offset,onlyCompatible}=view);selectedCategories=[...(view.selectedCategories||[])];
  closeDialog();renderChrome();await renderPage();$('#main').scrollTop=view.scroll;closeSidebar();await loadConversation(id);
 }
-async function go(next){++detailSequence;page=next==='mods'?modsView:next;if(page==='installed'||page==='discover')modsView=page;selected=null;expandedMod=null;closeSidebar();renderChrome();await renderPage();$('#main').scrollTop=0;}
+async function go(next){closeSettings(false);++detailSequence;page=next==='mods'?modsView:next;if(page==='installed'||page==='discover')modsView=page;selected=null;expandedMod=null;closeSidebar();renderChrome();await renderPage();$('#main').scrollTop=0;}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${esc(title)}</h1>${subtitle?`<p>${esc(subtitle)}</p>`:''}</div>${actions?`<div class="heading-actions">${actions}</div>`:''}</div>`;}
 function setupNotice(){return `<section class="setup-empty"><h2>Choose a game version</h2><p>You can finish setting up this profile in Configuration.</p><button class="button button-primary" data-page="configuration">Configure profile</button></section>`;}
 function unavailable(){const p=profile();$('#page-content').innerHTML=heading('Installation unavailable','The saved folder could not be read.')+`<section class="configuration-row"><div><h2>${esc(p.name)}</h2><p class="break-path">${esc(p.path)}</p><p>Your profile and pending changes are retained.</p></div><button class="button button-outline" data-page="configuration">Open Configuration</button></section>`;}
@@ -471,7 +474,6 @@ function showActivity(){
  openDialog('Recent operations',profile()?.name||'Your workspace',jobs.length?jobs.map(job=>`<div class="history-item"><div><strong>${esc(job.label)}</strong><small>${esc(job.status)} · ${new Date(job.ended||job.created).toLocaleString()}</small></div><button class="button button-outline" data-job="${esc(job.id)}">View result</button></div>`).join(''):'<p class="info-note">No operations for this profile yet.</p>',`<button class="button button-outline" data-action="close">Close</button>`);
 }
 function settings(){
- if(!settingsWindow&&typeof window!=='undefined'&&window.webkit?.messageHandlers?.kerbal){window.webkit.messageHandlers.kerbal.postMessage({command:'openSettings'});return;}
  openSettingsContent('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>Installed game versions<p>Manage cached game copies and storage</p></div><button class="button button-outline" data-action="game-settings">Manage</button></div>${queue().length?`<div class="setting-row"><div>Previous pending requests<p>Retained from the earlier queue workflow.</p></div><button class="button button-outline" data-action="clear-legacy-queue">Clear requests</button></div>`:''}<div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
 }
 function connectionSettings(saved=false){
@@ -628,4 +630,4 @@ window.addEventListener('focus',()=>refreshStatus());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshStatus();});
 
 window.matchMedia('(max-width:700px)').addEventListener('change',()=>closeSidebar());
-hydrate();syncSidebar();paintTheme();boot().then(()=>{if(settingsWindow)settings();}).catch(showConnectionError);
+hydrate();syncSidebar();paintTheme();boot().then(()=>{if(settingsEntry)settings();}).catch(showConnectionError);

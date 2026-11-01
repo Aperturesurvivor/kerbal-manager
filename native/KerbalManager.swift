@@ -32,8 +32,6 @@ final class WindowDragArea: NSView {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKUIDelegate {
     var window: NSWindow!
     var webView: WKWebView!
-    var settingsWindow: NSWindow?
-    var settingsWebView: WKWebView?
     var server: Process?
     var attempts = 0
     let dragArea = WindowDragArea()
@@ -180,50 +178,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     @objc func openSettings() {
-        if let settingsWindow {
-            settingsWindow.makeKeyAndOrderFront(nil)
-            return
-        }
-        let configuration = WKWebViewConfiguration()
-        configuration.userContentController.add(self, name: "kerbal")
-        configuration.userContentController.addUserScript(WKUserScript(source: """
-            document.documentElement.classList.add('native-settings');
-            const syncSettingsTheme = () => window.webkit.messageHandlers.kerbal.postMessage({
-                command: 'appearance', theme: document.documentElement.dataset.theme
-            });
-            new MutationObserver(syncSettingsTheme).observe(document.documentElement, {
-                attributes: true, attributeFilter: ['data-theme']
-            });
-            syncSettingsTheme();
-            """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-        let view = VectorWebView(frame: .zero, configuration: configuration)
-        view.navigationDelegate = self
-        view.uiDelegate = self
-        view.setValue(false, forKey: "drawsBackground")
-        let panel = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 940, height: 720),
-                             styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-        panel.title = "Vector Settings"
-        panel.titlebarAppearsTransparent = true
-        panel.titlebarSeparatorStyle = .none
-        panel.minSize = NSSize(width: 600, height: 500)
-        panel.isReleasedWhenClosed = false
-        panel.delegate = self
-        panel.contentView = view
-        panel.appearance = window.appearance
-        panel.backgroundColor = window.backgroundColor
-        settingsWindow = panel
-        settingsWebView = view
-        panel.center()
-        panel.makeKeyAndOrderFront(nil)
-        view.load(URLRequest(url: baseURL.appending(queryItems: [URLQueryItem(name: "settings", value: "1")])))
+        window.makeKeyAndOrderFront(nil)
+        webView.evaluateJavaScript("typeof settings === 'function' && settings()")
     }
 
-    func windowWillClose(_ notification: Notification) {
-        guard let closing = notification.object as? NSWindow, closing === settingsWindow else { return }
-        settingsWebView?.configuration.userContentController.removeScriptMessageHandler(forName: "kerbal")
-        settingsWebView = nil
-        settingsWindow = nil
-    }
     // Keep AppKit's own controls and native actions; expand their titlebar container
     // so their centers can follow the same 60-point header as the web controls.
     func centerWindowControls() {
@@ -264,7 +222,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let sourceView = message.webView
         let sourceWindow = sourceView?.window ?? window!
         if body["command"] as? String == "openSettings" { openSettings(); return }
-        if body["command"] as? String == "closeSettings", sourceView === settingsWebView { settingsWindow?.performClose(nil); return }
         if body["command"] as? String == "appearance", let theme = body["theme"] as? String, ["dark", "light"].contains(theme) {
             sourceWindow.backgroundColor = theme == "dark" ? NSColor(srgbRed: 36.0/255, green: 36.0/255, blue: 38.0/255, alpha: 1) : .white
             sourceWindow.appearance = NSAppearance(named: theme == "dark" ? .darkAqua : .aqua)
