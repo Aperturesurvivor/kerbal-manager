@@ -5,7 +5,7 @@ import time
 import unittest
 from unittest.mock import patch
 from kerbal.engine import Engine, now
-from kerbal.files import ManagerError, profile_fingerprint, stage_restore, managed_root
+from kerbal.files import ManagerError, profile_fingerprint, stage_restore, managed_root, tree_bytes, RESERVE
 from test_manager import game, metadata
 
 
@@ -104,6 +104,37 @@ class RecoveryTests(unittest.TestCase):
             (Path(snap['path'])/'.vector-recovery.json').write_text(json.dumps({'version':1,'roots':['saves']}))
             with self.assertRaises(ManagerError):stage_restore(root,snap['path'])
             self.assertEqual((root/'saves/career/persistent.sfs').read_text(),'career data')
+
+    def test_destination_rename_cannot_escape_recovery_roots(self):
+        for rename in ('', '.', '..', '../saves', 'nested/file', 'nested\\file', '\x00bad'):
+            with self.subTest(rename=rename),tempfile.TemporaryDirectory() as temp:
+                engine,root,profile=self.fixture(temp)
+                data=json.loads(engine.catalog.file.read_text())
+                data['available_modules']['Waterfall']['module_version']['0.11.0']['install']=[{'file':'payload','install_to':'GameData','as':rename}]
+                engine.catalog.file.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ManagerError,'recovery'):
+                    engine.check_recovery_coverage(profile,[{'id':'Waterfall','version':'0.11.0','type':'install'}])
+
+    def test_preflight_reserves_both_snapshot_and_restore_staging_before_ckan(self):
+        class TrackingCKAN(FailingCKAN):
+            called=False
+            def execute(self,*args,**kwargs):
+                self.called=True;return super().execute(*args,**kwargs)
+        with tempfile.TemporaryDirectory() as temp:
+            engine,root,profile=self.fixture(temp);engine.ckan=TrackingCKAN()
+            (root/'GameData/OriginalMod/bulk.bin').write_bytes(b'x'*1024**2)
+            requests=[{'id':'Waterfall','type':'install','version':'0.11.0'}]
+            engine.store.put('queue','test',requests);engine.catalog.load()
+            plan={'id':'space','profile':'test','action':'install','requests':requests,'changes':[{'id':'Waterfall','name':'Waterfall','version':'0.11.0','type':'install','size':0}],'used':False,'created':now(),'catalog':engine.catalog.fingerprint,'fingerprint':profile_fingerprint(root)}
+            engine.store.put('plan','space',plan)
+            covered=tree_bytes(root/'GameData')+tree_bytes(root/'settings.cfg')
+            with patch('kerbal.files.shutil.disk_usage',return_value=type('Usage',(),{'free':RESERVE+covered+10000})()):
+                job=engine.apply('space');deadline=time.monotonic()+4
+                while (job:=engine.get_job(job['id']))['status'] in ('queued','running') and time.monotonic()<deadline:time.sleep(.01)
+            self.assertEqual(job['status'],'failed')
+            self.assertFalse(engine.ckan.called)
+            self.assertEqual(engine.snapshots('test'),[])
+            self.assertEqual((root/'GameData/OriginalMod/value.cfg').read_text(),'original')
 
     def test_failed_apply_restores_actual_files_and_preserves_saves(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -365,6 +365,10 @@ class Engine:
             if not isinstance(directives, list) or any(not isinstance(d, dict) for d in directives):
                 raise ManagerError('Invalid package recovery targets for ' + change['id'])
             for directive in directives:
+                if 'as' in directive:
+                    rename = directive['as']
+                    if not isinstance(rename, str) or not rename.strip() or rename in ('.', '..') or any(c in rename for c in ('/', '\\', '\x00')):
+                        raise ManagerError('Invalid package destination rename; recovery coverage cannot be guaranteed (' + change['id'] + ').')
                 target = directive.get('install_to')
                 parts = target.split('/') if isinstance(target, str) else []
                 if not parts or parts[0] not in ('GameData', 'Ships', 'Missions', 'Tutorial', 'Scenarios') or any(part in ('', '.', '..') or '\\' in part for part in parts):
@@ -412,7 +416,7 @@ class Engine:
             self.check_recovery_coverage(p, plan['changes'])
             # Downloads, expanded files, and rollback working space must fit.
             required = sum(max(x.get("installSize", 0), x.get("size", 0) * 4) + x.get("size", 0) for x in plan["changes"]) if plan["action"] == "install" else 0
-            check_space(self.home, required + sum(tree_bytes(root / name) for name in RECOVERY_ROOTS))
+            check_space(self.home, required + 2 * sum(tree_bytes(root / name) for name in RECOVERY_ROOTS))
             snap = self.snapshot(p, report, "Before " + plan["action"])
             report("Recovery point saved. Preparing CKAN.", snapshot=snap["id"])
             installed_before = self.installed_metadata(p)
