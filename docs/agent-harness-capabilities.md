@@ -1,8 +1,10 @@
 # Vector agent harness: capability and validation sketch
 
-Status: **capability sketch with approved recovery/chat increment**, October 31, 2026. The baseline inventory below audits `711d60f`; build 20 implements the recovery and durable-chat increments described in [README](../README.md#current-increment--october-31-2026). Other proposed capabilities remain future work. Agent Apply/restore/launch authority is unchanged.
+Status: **capability sketch with approved recovery/chat increment**, October 31, 2026. The baseline inventory below audits `711d60f`; build 20 implements the recovery and durable-chat increments described in [README](../README.md#current-increment--october-31-2026). Other proposed capabilities remain future work. Build 23 adds host-owned Chat permission modes and inline approval, plus one-click manual additions. The model still has no direct Apply, restore or launch tool. Historical baseline sections below describe the earlier manual workflow.
 
 ## Follow-up requirements and implemented boundary
+
+Chat defaults to Ask for approval. Approve for me automatically applies only validated additions of previously absent mods; Full profile access covers validated profile mod installs/removals. The host resolves each run-owned batch, checks current policy revision and profile state, and either applies or presents a durable Allow once / Decline card. Manual additions use the same coordinator independently of Chat policy. Existing queues remain separate. Cancellation and request replay are durable across the two local servers; interrupted work is observed, never blindly resubmitted. This authority excludes saves, credentials, source installations and unrelated files.
 
 Josiah requested structured mod references that show real cards directly in Chat. The shared catalog card renderer now exists in Browse; Chat references still need a typed identifier/release result hydrated from actual catalog data, rather than model-supplied HTML or imagery. Context should separate full local history from bounded provider input, current tool-derived installation state, sourced summaries/retrieval and editable confirmed preferences. Build 20 saves history and uses the 16-message recent window; it does not automatically summarize or recall older discussion yet.
 
