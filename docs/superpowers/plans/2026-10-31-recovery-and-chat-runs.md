@@ -69,6 +69,15 @@ HTTP: authorized GET `assistant/thread?profile=…`, GET `assistant/runs/<id>`; 
 - [x] Exercise Chat history/reload, activity/Stop, profile isolation and ordinary Mods/Config in the rendered interface with disposable fixtures; avoid real mod changes and unrequested provider spending.
 - [x] Update current docs and private project context, commit/push exact owned changes, verify clean/pushed branches and preserve generated/local-only artifacts before checkout cleanup.
 
+### Task 5: Publisher main images and compact spacing (later user steering)
+
+**Files:** `media/catalog.json`, `media/curseforge-main-images.json`, `media/README.md`, `web/app.js`, `web/styles.css`, build number and README.
+
+- [x] Use the user-requested smaller research sub-agent to verify and download exact-project CurseForge main images, preserving credits/evidence and excluding mismatched legacy projects/placeholders.
+- [x] Validate 28 main-image raster assets, source keys and content hashes, store them separately from the unchanged 113-image gallery, and retain partial-coverage notes. No artwork is bundled into source.
+- [x] Put the Mods view picker in the title row, remove unnecessary subtitle/stacked-row space, tighten card text, and use contain framing so whole images remain visible. Browser geometry confirms roughly 90px less top space at 1280px without horizontal overflow.
+- [ ] Verify and install build 21 with idle operations, preserved records/settings and exact private-route asset parity; record final tests and handoff.
+
 ## Execution ledger
 
 Pre-flight: Task 1 and Task 2 share Engine/Store but use distinct record kinds; Task 2 does not call Apply or alter recovery state. Task 3 consumes both and must not restart active operations.

@@ -87,6 +87,13 @@ test('catalog cards without artwork have a fallback and reject external image pa
  vm.runInContext(`cardMod.media={images:[{path:'https://example.com/tracker.png'}]}`,context);
  assert.doesNotMatch(vm.runInContext('catalogCard(cardMod)',context),/<img/);
 });
+test('catalog cards prefer a verified main image while retaining gallery metadata',()=>{
+ const {context}=renderer();
+ vm.runInContext(`B={inventory:{managed:[]},queue:[]};cardMod={id:'One',name:'One',version:'1',media:{mainImage:{path:'./api/media/'+'b'.repeat(64),source:'https://www.curseforge.com/kerbal/ksp-mods/one',credit:'CF publisher'},images:[{path:'./api/media/'+'a'.repeat(64),source:'https://example.com/gallery',credit:'Gallery publisher'}]}}`,context);
+ const card=vm.runInContext('catalogCard(cardMod)',context);
+ assert.match(card,new RegExp('src="\\./api/media/'+'b'.repeat(64)+'"'));
+ assert.match(card,/CF publisher/);assert.doesNotMatch(card,/Gallery publisher/);
+});
 test('Browse renders cards and its search omits the shortcut hint',async()=>{
  const {context,main}=renderer();
  vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',version:'1.12.5'}];loadCatalog=async()=>{};positionSelections=()=>{}`,context);

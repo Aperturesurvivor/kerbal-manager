@@ -4,7 +4,13 @@ The Popular 100 collection is a frozen selection of 100 upstream projects for KS
 
 `catalog.json` contains the reviewed sources, credits, dimensions, content checksums, and exact package mapping. `projects.json` preserves the selection and upstream metadata used for discovery. Images are downloaded to the user’s private application-data cache, not checked into this source repository or bundled for redistribution. A model is never used to invent a mod screenshot.
 
-Current coverage: **64 projects with 113 distinct publisher images**. The other 36 projects retain useful metadata and a clearly labeled text card; no unrelated scenery or private author portraits are substituted. Some projects are libraries without published artwork; others have missing or inaccessible upstream media. Screenshots and promotional artwork are project-level examples and may show optional companion mods or older releases.
+Current coverage: **65 projects with 141 distinct publisher image assets**. The other 35 projects retain useful metadata and a clearly labeled text card; no unrelated scenery or private author portraits are substituted. Some projects are libraries without published artwork; others have missing or inaccessible upstream media. Screenshots and promotional artwork are project-level examples and may show optional companion mods or older releases.
+
+CurseForge main-image pass (October 31, 2026): **28 verified project-card images** are preferred as main covers, stored separately from the original **113 gallery images**. Source pages, CDN URLs, credits and evidence are retained in [curseforge-main-images.json](curseforge-main-images.json); [the project status ledger](curseforge-project-statuses.json) records the first pass over all 100 projects against five CurseForge listing pages and referenced project pages. Of those projects, 28 have a verified main image, two checked pages show placeholders, four matches were excluded for identity/lineage differences, and 66 have no exact main image verified in the checked sources. This does not establish that those images do not exist elsewhere. Existing publisher gallery art is retained as the card fallback.
+
+Original gallery imagery remains unchanged; a project-card main image may itself be a screenshot or render. The selection follows the site's actual project card, rather than assuming that every main asset is a graphic logo.
+
+Cards use `object-fit: contain` to display complete images, including square logos and text, rather than cropping them to the frame. Framing may leave neutral space around a different aspect ratio.
 
 Discovery and cache tools:
 
@@ -19,7 +25,7 @@ The runtime accepts only manifest keys, approved public HTTPS image hosts, bound
 
 Publisher artwork retains its original ownership. Attribution and a public source link are always available in the gallery; a mod’s code license is not treated as a blanket grant covering every image. A future public distribution should keep this fetch-on-demand model or obtain the needed redistribution rights.
 
-| Rank | Project | Images |
+| Rank | Project | Gallery images |
 | --- | --- | --- |
 | 1 | Environmental Visual Enhancements Redux | 1 |
 | 2 | EVE - Stock Planet Configs | 1 |

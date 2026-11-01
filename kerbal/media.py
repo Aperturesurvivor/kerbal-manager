@@ -58,7 +58,7 @@ class MediaLibrary:
         self.locks={};self.guard=threading.Lock();self.slots=threading.BoundedSemaphore(4)
         for project in self.projects:
             for identifier in project['members']:self.by_mod[identifier]=project
-            for asset in project.get('images',[]):
+            for asset in project.get('images',[])+([project['mainImage']] if project.get('mainImage') else []):
                 expected=hashlib.sha256(asset['url'].encode()).hexdigest()
                 if asset['key']!=expected:raise ValueError('Media manifest key mismatch')
                 self.assets[asset['key']]=asset
@@ -66,8 +66,10 @@ class MediaLibrary:
     def summary(self, identifier):
         p=self.by_mod.get(identifier)
         if not p:return None
-        images=[{'key':a['key'],'path':'./api/media/'+a['key'],'source':a['source'],'credit':a['credit'],'kind':a['kind'],'alt':a['alt'],'width':a.get('width'),'height':a.get('height')} for a in p.get('images',[])]
-        return {'rank':p['rank'],'primary':p['primary'],'name':p['name'],'images':images,'imageStatus':p.get('imageStatus','unavailable'),'note':p.get('note',''),'downloads':p['downloads'],'checked':p['checked'],'members':p['members']}
+        def describe(a):
+            return {'key':a['key'],'path':'./api/media/'+a['key'],'source':a['source'],'credit':a['credit'],'kind':a['kind'],'alt':a['alt'],'width':a.get('width'),'height':a.get('height')}
+        images=[describe(a) for a in p.get('images',[])]
+        return {'rank':p['rank'],'primary':p['primary'],'name':p['name'],'images':images,'mainImage':describe(p['mainImage']) if p.get('mainImage') else None,'imageStatus':p.get('imageStatus','unavailable'),'note':p.get('note',''),'downloads':p['downloads'],'checked':p['checked'],'members':p['members']}
 
     def fetch(self, key):
         if not re.fullmatch(r'[a-f0-9]{64}',key) or key not in self.assets:raise ManagerError('Unknown artwork.')

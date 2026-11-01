@@ -256,7 +256,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "3df0f487fbe40ec503166da7ea14bf1d8cd81db730e8cc733d16fcd4a5b1e83f",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/17/66/256/256/635657192020614217.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-engineer-redux",
+        "credit": "Forge_User_12915058",
+        "kind": "project-main-image",
+        "alt": "Kerbal Engineer Redux CurseForge project image",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "50a477e8579998ddc5d85a8010ef621e4a7a73d1ef31e17303a5b7bd3a022162"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "ReStock",
@@ -312,7 +324,19 @@
       "checked": "2026-10-16T04:48:24.875903+00:00",
       "images": [],
       "imageStatus": "unavailable",
-      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available."
+      "note": "No suitable publisher artwork was available in the checked sources. Project metadata remains available.",
+      "mainImage": {
+        "key": "5e8874418d01e1fad89d1f7c1ab31401bf5c96fc1a057e330822195796af0613",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/2/891/256/256/635350183667835148.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/firespitter",
+        "credit": "snjoo",
+        "kind": "project-main-image",
+        "alt": "Firespitter CurseForge project logo",
+        "width": 256,
+        "height": 199,
+        "contentSha256": "7e3579e7f9bf07b9d0e4ed6d076ab3a5e83c4d5756c3da4aa3072e2218ec7cf0"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "AstronomersVisualPack",
@@ -330,7 +354,7 @@
         {
           "url": "https://i.imgur.com/6je8EKX.png",
           "source": "https://forum.kerbalspaceprogram.com/topic/160878-112x-astronomers-visual-pack-beyond-v413-july-17th-2022/",
-          "alt": "Astronomer\u2019s Visual Pack publisher artwork",
+          "alt": "Astronomer’s Visual Pack publisher artwork",
           "kind": "publisher-art",
           "key": "49ab3d8980a3aa14ec9f9518c2f7d9c9b007019d06c02b0178e6117478c97320",
           "credit": "themaster402",
@@ -392,7 +416,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "605dab548fb2b96113f0347b469d2a9fc0a4c193b74446ff12a4c63071961283",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/1483/937/256/256/638964448654160352.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/tweakscale",
+        "credit": "lisiast",
+        "kind": "project-main-image",
+        "alt": "TweakScale - Rescale Everything! CurseForge project image",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "5460dcc05469291551fd652f67c086c85dee9eaf7a115d6e4f9a9250c2efd5c2"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "CommunityTechTree",
@@ -430,7 +466,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "6614d2c5201cd88161bea6c89678a2322604c7966f39f1cbd41698e15aaf0636",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/34/594/256/256/635912249132528296.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/community-tech-tree",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Community Tech Tree CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "18be5269823624c636cb9b20c8bf17e26db915299cb8a6a3dd9f2acc8282084f"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "ContractConfigurator",
@@ -482,7 +530,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "209653634a20a416b8074139640311afbff840ec8a9905de722ff95c341bda97",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/8/361/256/256/635402696946273502.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/near-future-solar",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Near Future Solar CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "d091305994d9f43d8f5897810787e2be8888662e67a41cd0cba6890863387bbb"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "SCANsat",
@@ -544,7 +604,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "0b87b1a05642298d47fa7743b6bcd7392aa7a46a03782513705ad7e4a5f872ac",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/17/576/256/256/635665963729141842.jpeg",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/scansat",
+        "credit": "dmagic_ksp",
+        "kind": "project-main-image",
+        "alt": "SCANsat CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "85d0f55ae2d3079cd7fcd8f56cf091306df92022fbc2e515310ab3156d077b3d"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "NearFutureElectrical",
@@ -584,7 +656,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "1968c46232b867f8b87f04b1761b821c3c531343dea6b0becd25860e1f4bc153",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/6/564/256/256/635362678471488062.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/near-future-electrical",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Near Future Electrical CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "f84e897ec086efd27bf7688bc4cf67c45a93e3c3179aeda044e1dc2cfdfc6aeb"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "NearFuturePropulsion",
@@ -623,7 +707,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "84f77f1b5fd1b7c0fdfba7d0e34c533d9270eddc2f487f8cfc1c93ccc255afaa",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/6/567/256/256/635362695991357366.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/near-future-propulsion",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Near Future Propulsion CurseForge project image",
+        "width": 255,
+        "height": 256,
+        "contentSha256": "85bcaee86f3a4ebacf2bcf3eca42e7c59763b62f0329239dd1dddd6b83797f46"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "KerbalJointReinforcementContinued",
@@ -705,7 +801,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "cd40d732e6e85ec0477bf797370ceef7c1c39429975dc702185ce668206a05d6",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/26/824/256/256/635799092774724163.jpeg",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/ksp-interstellar-extended",
+        "credit": "freethinker79",
+        "kind": "project-main-image",
+        "alt": "KSP Interstellar Extended CurseForge project image",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "e519577350fc253f284f5fe446e61e6ba8acf8fbde104abf7ba6cc998659924f"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "CommunityCategoryKit",
@@ -745,7 +853,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "59d86793fcbff4e0b3d50c44dde402d0952c840c9cc5acba52616f0ebe150ba7",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/6/569/256/256/635362741183744941.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/near-future-spacecraft-parts",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Near Future Spacecraft Parts CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "ca12440ce56513d31a280d136735f159b18944b6449264b90c235a0852013a31"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "KerbalAlarmClock",
@@ -903,7 +1023,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "4bebc1275aae139b60c009fce97e4d6361c0e1168f2d9293d331b22ff73498aa",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/6/568/256/256/635362735546550192.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/near-future-construction",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Near Future Construction CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "0c7f477a2d15cf1c7d7a4d08069f11dfe11f4925a86b274e5246343fd0d0b4e1"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "ProceduralFairings",
@@ -1240,7 +1372,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "607daeae6712e740719802dd2276c26a20f4dbe26e29c415507f54e546246dc7",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/144/473/256/256/636556254143799307.jpeg",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/stockalike-station-parts-expansion-redux",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Stockalike Station Parts Expansion Redux CurseForge project image",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "4352896ffc6b924ef5fd03457e3061ee27b10e518accc368166c169ff64f6df8"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "RealChute",
@@ -1357,7 +1501,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "450268fe2d07cc53c1680c2dbb61a969027754d45e19fbebbad8893104c22a3d",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/27/59/256/256/635803100598024227.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-planetary-base-systems",
+        "credit": "nils2778",
+        "kind": "project-main-image",
+        "alt": "Kerbal Planetary Base Systems CurseForge project image",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "7492a170c6b59b775a7e78a60c12e08e61aa632d9fb31a4505e137d7f9e7ba2a"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "KerbalAtomics",
@@ -1385,7 +1541,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "51f1985b54e4fc303459eaacb5c79071dcaf7a105345bdeb7e487eff1f508685",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/33/89/256/256/635890789291365569.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-atomics",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Kerbal Atomics CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "b1151072428a8418fc635bb7d1487e2a520e92ae40a73e83e1bf1986a64fb8ec"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "TexturesUnlimited",
@@ -1487,7 +1655,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "ae74e0bf974e541017eeedc42b3df8d2013253523d79c9810f7ea2394576bffc",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/10/170/256/256/635449173135506252.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/chatterer",
+        "credit": "Athlonic",
+        "kind": "project-main-image",
+        "alt": "Chatterer CurseForge project logo",
+        "width": 256,
+        "height": 154,
+        "contentSha256": "e03ae515fc0ec2d2fa0b85026eec7bf7824f62813c51c5f566afe9dcb6fcfee2"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "NearFutureLaunchVehicles",
@@ -1513,7 +1693,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "74521d344ae4f66bf4185c0708ca512a15c5582420fdfeb1084d1aa33ba55e57",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/104/987/256/256/636349798801460223.jpeg",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/near-future-launch-vehicles",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Near Future Launch Vehicles CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "f4401e71664cfea92cf56bd9053647d6741a7143b178c7058d436e15af597a63"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "DistantObject",
@@ -1564,7 +1756,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "77f5e138ae070db162c5cae487a70f50eef67bd9326925a005ea0e056149c29e",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/439/322/256/256/637686319405866909.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/distant-object-enhancement-l",
+        "credit": "lisiast",
+        "kind": "project-main-image",
+        "alt": "Distant Object Enhancement /L CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "c882260c2a9f5c7a70ec5c5b1e6598e255bc5dcf624dd6c85eb3258d91e61208"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "DockingPortAlignmentIndicator",
@@ -1590,7 +1794,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "6f74be47204ef58f1c750be1844aa8b56a85aa7d0fd15602a71fd89e0a3335ee",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/8/74/256/256/635396543356478759.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/docking-port-alignment-indicator",
+        "credit": "usnavyfish",
+        "kind": "project-main-image",
+        "alt": "Docking Port Alignment Indicator CurseForge project logo",
+        "width": 224,
+        "height": 256,
+        "contentSha256": "cd8dbda6b4d8f9a19c5f8f5832f784be7bf3828f849db3f3d9214c267e18dbcb"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "SVE-LowResolution",
@@ -1644,7 +1860,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "79c032392be5d1cfc2989ae4be873ede9c28d2cc7bb305599df2a6ecc9079965",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/49/454/256/256/636078172524709159.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/tac-life-support",
+        "credit": "JPLRepo",
+        "kind": "project-main-image",
+        "alt": "TAC Life Support CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "3e800af1dc293d6ab466b86abca55ee2b74d929f9ba51bdabf70ea830e8b7e78"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "CryoEngines",
@@ -1684,7 +1912,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "52973b54fb0821d315941a9c333939d27701ffed34d5448fce85390fea48bdf3",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/17/379/256/256/635662489945089119.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/cryogenic-engine-pack",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Cryogenic Engine Pack CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "ad7716bb977c1eb63a74f539bf16697b008f0ad1f03ad464a33c1f08d3456cb2"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "BetterTimeWarpCont",
@@ -1878,7 +2118,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "d0199a63ffc3b1d03f154d9a906b397579625036a70a1b5fe6921113e416d778",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/273/946/256/256/637256789614088657.jpeg",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/ksp-recall",
+        "credit": "lisiast",
+        "kind": "project-main-image",
+        "alt": "KSP Recall CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "6d37f392cf5470872f64cc86e045e03948d8247f8e28f5354f4387eb8bd87c06"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "SpaceXLegs",
@@ -1904,7 +2156,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "5f4927c472bc579c3b826ea7a1080d746abc7a5b0bfdf30ea4fb503dd6f00db1",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/30/878/256/256/635871466196002897.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-reusability-expansion",
+        "credit": "EmbersArc",
+        "kind": "project-main-image",
+        "alt": "Kerbal Reusability Expansion CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "2ca388dfecd3051e072a971e503ed35f43980c749edc14d8af415891021a916c"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "USI-Core",
@@ -2075,7 +2339,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "02a7a0c62a621f2f82eb5bebd36525571e2a36d898061818fd22a9934f22bf5a",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/189/546/256/256/636850938187511828.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/free-iva",
+        "credit": "pizzaeoverhead",
+        "kind": "project-main-image",
+        "alt": "FreeIva CurseForge project image",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "5b40b3fe05eb22efd762133aecec024aa6e7ae7372f60130cf7bf6d5e095db1e"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "AlternateResourcePanel",
@@ -2102,7 +2378,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "86752ca9e0a0ac478f9f1a014278f85eb4786438e0d9a10918c2f13f718c1852",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/6/534/256/256/635361686120044333.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/alternate-resource-panel",
+        "credit": "triggerau_",
+        "kind": "project-main-image",
+        "alt": "Alternate Resource Panel CurseForge project-card image",
+        "width": 256,
+        "height": 91,
+        "contentSha256": "5dc943b20bc8bef45dac62c25b2442e52396441826ae1139a240dfffa204e2b7"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "ContractConfigurator-KerbinSpaceStation",
@@ -2154,7 +2442,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "2257dcde1a10320191a4243cbe786021e0c8361031f0667b6d3edd25f46c7339",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/19/715/256/256/635700175529803357.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/heat-control",
+        "credit": "Nertea_01",
+        "kind": "project-main-image",
+        "alt": "Heat Control CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "1d60f450e3cce665bf6d1e5b7d5c578ae5fdc7387f330293ee8e95891dc96982"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "SystemHeat",
@@ -2439,7 +2739,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "91729c7ef93f6293adb3779286e13c5be82f7aa8c7668d865d753d33256e3ee2",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/17/968/256/256/635672058281519835.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-attachment-system-kas",
+        "credit": "ihsoft",
+        "kind": "project-main-image",
+        "alt": "Kerbal Attachment System (KAS) CurseForge project logo",
+        "width": 256,
+        "height": 171,
+        "contentSha256": "dd89f43361bca2a8c468512a9d2180f65b7741a290c1246c00d6fe73f1d5f838"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "RP-0",
@@ -2605,7 +2917,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "ec40d63734f418435f45da4d3fdf5e65e6d10e393fadb61350aaede2c5513754",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/15/210/256/256/635619081870286480.jpeg",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-inventory-system-kis",
+        "credit": "ihsoft",
+        "kind": "project-main-image",
+        "alt": "Kerbal Inventory System (KIS) CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "3d3d54cb13df71a17c74c0dccb0dcdc9828d719f81a1defab679787e5a546188"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "HideEmptyTechNodes",
@@ -2719,7 +3043,19 @@
         }
       ],
       "imageStatus": "publisher",
-      "note": "Publisher imagery for this project; not specific to the selected release."
+      "note": "Publisher imagery for this project; not specific to the selected release.",
+      "mainImage": {
+        "key": "bdc47c10e804ad4eb4b4dfe3cf268e9693fa097874c838db7833251528568fc0",
+        "url": "https://media.forgecdn.net/avatars/thumbnails/30/770/256/256/635869090713170855.png",
+        "source": "https://www.curseforge.com/kerbal/ksp-mods/outer-planets-mod",
+        "credit": "_ForgeUser8650219",
+        "kind": "project-main-image",
+        "alt": "Outer Planets Mod CurseForge project logo",
+        "width": 256,
+        "height": 256,
+        "contentSha256": "8092040104a422a98a73ab00cab39261c273bf2a9a5c9ab2d052932e2afaeea2"
+      },
+      "mainImageSource": "curseforge"
     },
     {
       "primary": "SASS-OPM",

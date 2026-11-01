@@ -1,0 +1,306 @@
+{
+  "checked": "2026-10-31",
+  "policy": "Only verified same-project CurseForge main images are promoted. Existing galleries are preserved. Missing or mismatched images retain publisher art or metadata fallback.",
+  "projects": [
+    {
+      "primary": "NearFuturePropulsion",
+      "name": "Near Future Propulsion",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-propulsion",
+      "evidence": "CurseForge KSP category page labels its project card \"Near Future Propulsion\" and links this image as the project image; the matching project page is the same title.",
+      "confidence": "high",
+      "imageKey": "84f77f1b5fd1b7c0fdfba7d0e34c533d9270eddc2f487f8cfc1c93ccc255afaa",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/6/567/256/256/635362695991357366.png"
+    },
+    {
+      "primary": "KSPInterstellarExtended",
+      "name": "KSP Interstellar Extended",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/ksp-interstellar-extended",
+      "evidence": "CurseForge KSP category page labels its project card \"KSP Interstellar Extended\" and links this image as the project image; the matching project page is the same title.",
+      "confidence": "high",
+      "imageKey": "cd40d732e6e85ec0477bf797370ceef7c1c39429975dc702185ce668206a05d6",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/26/824/256/256/635799092774724163.jpeg"
+    },
+    {
+      "primary": "TweakScale",
+      "name": "TweakScale - Rescale Everything!",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/tweakscale",
+      "evidence": "CurseForge KSP category page labels its project card \"TweakScale\" and links this image as the project image; the matching project page is the same title.",
+      "confidence": "high",
+      "imageKey": "605dab548fb2b96113f0347b469d2a9fc0a4c193b74446ff12a4c63071961283",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/1483/937/256/256/638964448654160352.png"
+    },
+    {
+      "primary": "KerbalPlanetaryBaseSystems",
+      "name": "Kerbal Planetary Base Systems",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-planetary-base-systems",
+      "evidence": "CurseForge KSP category page labels its project card \"Kerbal Planetary Base Systems\" and links this image as the project image; the matching project page is the same title.",
+      "confidence": "high",
+      "imageKey": "450268fe2d07cc53c1680c2dbb61a969027754d45e19fbebbad8893104c22a3d",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/27/59/256/256/635803100598024227.png"
+    },
+    {
+      "primary": "StationPartsExpansionRedux",
+      "name": "Stockalike Station Parts Expansion Redux",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/stockalike-station-parts-expansion-redux",
+      "evidence": "CurseForge KSP category page labels its project card \"Stockalike Station Parts Expansion Redux\" and links this image as the project image; the matching project page is the same title.",
+      "confidence": "high",
+      "imageKey": "607daeae6712e740719802dd2276c26a20f4dbe26e29c415507f54e546246dc7",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/144/473/256/256/636556254143799307.jpeg"
+    },
+    {
+      "primary": "KerbalEngineerRedux",
+      "name": "Kerbal Engineer Redux",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-engineer-redux",
+      "evidence": "CurseForge KSP category page labels its project card \"Kerbal Engineer Redux\" and links this image as the project image; the matching project page is the same title.",
+      "confidence": "high",
+      "imageKey": "3df0f487fbe40ec503166da7ea14bf1d8cd81db730e8cc733d16fcd4a5b1e83f",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/17/66/256/256/635657192020614217.png"
+    },
+    {
+      "primary": "FreeIva",
+      "name": "FreeIva",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/free-iva",
+      "evidence": "CurseForge KSP category page labels its project card \"Free IVA\" and links this image as the project image; the matching project page is the same title.",
+      "confidence": "high",
+      "imageKey": "02a7a0c62a621f2f82eb5bebd36525571e2a36d898061818fd22a9934f22bf5a",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/189/546/256/256/636850938187511828.png"
+    },
+    {
+      "primary": "NearFutureElectrical",
+      "name": "Near Future Electrical",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-electrical",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Electrical logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "1968c46232b867f8b87f04b1761b821c3c531343dea6b0becd25860e1f4bc153",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/6/564/256/256/635362678471488062.png"
+    },
+    {
+      "primary": "NearFutureSolar",
+      "name": "Near Future Solar",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-solar",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Solar logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "209653634a20a416b8074139640311afbff840ec8a9905de722ff95c341bda97",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/8/361/256/256/635402696946273502.png"
+    },
+    {
+      "primary": "NearFutureSpacecraft",
+      "name": "Near Future Spacecraft",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-spacecraft-parts",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Spacecraft Parts logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "59d86793fcbff4e0b3d50c44dde402d0952c840c9cc5acba52616f0ebe150ba7",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/6/569/256/256/635362741183744941.png"
+    },
+    {
+      "primary": "NearFutureConstruction",
+      "name": "Near Future Construction",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-construction",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Construction logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "4bebc1275aae139b60c009fce97e4d6361c0e1168f2d9293d331b22ff73498aa",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/6/568/256/256/635362735546550192.png"
+    },
+    {
+      "primary": "KerbalAtomics",
+      "name": "Kerbal Atomics",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-atomics",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Kerbal Atomics logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "51f1985b54e4fc303459eaacb5c79071dcaf7a105345bdeb7e487eff1f508685",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/33/89/256/256/635890789291365569.png"
+    },
+    {
+      "primary": "NearFutureLaunchVehicles",
+      "name": "Near Future Launch Vehicles",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-launch-vehicles",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Launch Vehicles logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "74521d344ae4f66bf4185c0708ca512a15c5582420fdfeb1084d1aa33ba55e57",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/104/987/256/256/636349798801460223.jpeg"
+    },
+    {
+      "primary": "SpaceXLegs",
+      "name": "Kerbal Reusability Expansion",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-reusability-expansion",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Kerbal Reusability Expansion logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "5f4927c472bc579c3b826ea7a1080d746abc7a5b0bfdf30ea4fb503dd6f00db1",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/30/878/256/256/635871466196002897.png"
+    },
+    {
+      "primary": "KIS",
+      "name": "Kerbal Inventory System",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-inventory-system-kis",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Kerbal Inventory System (KIS) logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "ec40d63734f418435f45da4d3fdf5e65e6d10e393fadb61350aaede2c5513754",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/15/210/256/256/635619081870286480.jpeg"
+    },
+    {
+      "primary": "KAS",
+      "name": "Kerbal Attachment System",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-attachment-system-kas",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Kerbal Attachment System (KAS) logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "91729c7ef93f6293adb3779286e13c5be82f7aa8c7668d865d753d33256e3ee2",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/17/968/256/256/635672058281519835.png"
+    },
+    {
+      "primary": "OuterPlanetsMod",
+      "name": "Outer Planets Mod",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/outer-planets-mod",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Outer Planets Mod logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "bdc47c10e804ad4eb4b4dfe3cf268e9693fa097874c838db7833251528568fc0",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/30/770/256/256/635869090713170855.png"
+    },
+    {
+      "primary": "Chatterer",
+      "name": "Chatterer",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/chatterer",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Chatterer logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "ae74e0bf974e541017eeedc42b3df8d2013253523d79c9810f7ea2394576bffc",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/10/170/256/256/635449173135506252.png"
+    },
+    {
+      "primary": "DockingPortAlignmentIndicator",
+      "name": "Docking Port Alignment Indicator",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/docking-port-alignment-indicator",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Docking Port Alignment Indicator logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "6f74be47204ef58f1c750be1844aa8b56a85aa7d0fd15602a71fd89e0a3335ee",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/8/74/256/256/635396543356478759.png"
+    },
+    {
+      "primary": "SCANsat",
+      "name": "SCANsat",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/scansat",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"SCANsat logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "0b87b1a05642298d47fa7743b6bcd7392aa7a46a03782513705ad7e4a5f872ac",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/17/576/256/256/635665963729141842.jpeg"
+    },
+    {
+      "primary": "HeatControl",
+      "name": "Heat Control",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/heat-control",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Heat Control logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "2257dcde1a10320191a4243cbe786021e0c8361031f0667b6d3edd25f46c7339",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/19/715/256/256/635700175529803357.png"
+    },
+    {
+      "primary": "KSP-Recall",
+      "name": "KSP Recall",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/ksp-recall",
+      "evidence": "CurseForge KSP Popularity page 3 labels this exact project listing image \"KSP Recall logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "d0199a63ffc3b1d03f154d9a906b397579625036a70a1b5fe6921113e416d778",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/273/946/256/256/637256789614088657.jpeg"
+    },
+    {
+      "primary": "CommunityTechTree",
+      "name": "Community Tech Tree",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/community-tech-tree",
+      "evidence": "CurseForge KSP Popularity page 3 labels this exact project listing image \"Community Tech Tree logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "6614d2c5201cd88161bea6c89678a2322604c7966f39f1cbd41698e15aaf0636",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/34/594/256/256/635912249132528296.png"
+    },
+    {
+      "primary": "TACLS",
+      "name": "TAC Life Support (TACLS)",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/tac-life-support",
+      "evidence": "CurseForge KSP Popularity page 3 labels this exact project listing image \"TAC Life Support logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "79c032392be5d1cfc2989ae4be873ede9c28d2cc7bb305599df2a6ecc9079965",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/49/454/256/256/636078172524709159.png"
+    },
+    {
+      "primary": "DistantObject",
+      "name": "Distant Object Enhancement /L",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/distant-object-enhancement-l",
+      "evidence": "CurseForge KSP Popularity page 4 labels this exact project listing image \"Distant Object Enhancement /L logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "77f5e138ae070db162c5cae487a70f50eef67bd9326925a005ea0e056149c29e",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/439/322/256/256/637686319405866909.png"
+    },
+    {
+      "primary": "Firespitter",
+      "name": "Firespitter",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/firespitter",
+      "evidence": "CurseForge KSP Popularity page 5 labels this exact project listing image \"Firespitter logo\" and links to this CDN raster; the linked project page title matches.",
+      "confidence": "high",
+      "imageKey": "5e8874418d01e1fad89d1f7c1ab31401bf5c96fc1a057e330822195796af0613",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/2/891/256/256/635350183667835148.png"
+    },
+    {
+      "primary": "CryoEngines",
+      "name": "Cryogenic Engines",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/cryogenic-engine-pack",
+      "evidence": "CurseForge KSP Popularity page 3 labels the main card image \"Cryogenic Engine Pack logo\". The same project page names its current file CryoEngines_2_0_7.zip, matching the CKAN Cryogenic Engines package; the card raster is an engine render, not a gallery screenshot.",
+      "confidence": "high",
+      "imageKey": "52973b54fb0821d315941a9c333939d27701ffed34d5448fce85390fea48bdf3",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/17/379/256/256/635662489945089119.png"
+    },
+    {
+      "primary": "AlternateResourcePanel",
+      "name": "Alternate Resource Panel",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/alternate-resource-panel",
+      "evidence": "CurseForge KSP Popularity page 4 labels this exact listing image \"Alternate Resource Panel logo\" and links it to this CDN raster. The exact project page is Alternate Resource Panel by TriggerAu. The raster is an in-game screenshot, but is the official project-card image, not a description or gallery image.",
+      "confidence": "high",
+      "imageKey": "86752ca9e0a0ac478f9f1a014278f85eb4786438e0d9a10918c2f13f718c1852",
+      "imageUrl": "https://media.forgecdn.net/avatars/thumbnails/6/534/256/256/635361686120044333.png"
+    }
+  ],
+  "unresolved": [
+    {
+      "primary": "CommunityResourcePack",
+      "name": "Community Resource Pack",
+      "reason": "Exact CurseForge project page was found, but its image slot is the generic informative placeholder; no project-logo candidate."
+    },
+    {
+      "primary": "EnvironmentalVisualEnhancements",
+      "name": "Environmental Visual Enhancements Redux",
+      "reason": "CurseForge EVE page resolves to the legacy Environmental Visual Enhancements plugin (WarwickAllison), not the exact EVE Redux package; do not reuse that art."
+    },
+    {
+      "primary": "Scatterer",
+      "name": "Scatterer",
+      "reason": "No verified exact-project CurseForge main image located; search surfaced unrelated/third-party pages only."
+    },
+    {
+      "primary": "RasterPropMonitor",
+      "name": "RasterPropMonitor",
+      "reason": "No verified exact-project CurseForge main image located; search results referenced it as a dependency or found its official source elsewhere."
+    },
+    {
+      "primary": "ReStock",
+      "name": "ReStock",
+      "reason": "No verified exact-project CurseForge main image located."
+    },
+    {
+      "primary": "PlanetShine",
+      "name": "PlanetShine",
+      "reason": "Exact CurseForge page shows the generic informative placeholder; gallery images are not project-logo artwork."
+    },
+    {
+      "primary": "BDArmoryForRunwayProject",
+      "name": "BDArmory Plus",
+      "reason": "CurseForge listing found BDArmoryContinued by papa_joe, but CKAN maps this catalog entry to BDArmory for Runway Project and a different repo; do not transfer the continued fork logo."
+    },
+    {
+      "primary": "TransferWindowPlannerFork",
+      "name": "Transfer Window Planner - Fork",
+      "reason": "CurseForge pages expose the original Transfer Window Planner by TriggerAu; this catalog entry is explicitly a fork, so no image mapping without fork-specific evidence."
+    }
+  ],
+  "statusLedger": "curseforge-project-statuses.json",
+  "coverage": {
+    "verifiedMainImages": 28,
+    "projectPass": 100,
+    "scope": "Existing Popular100 selection, checked against five CurseForge popularity pages and referenced project pages. No match means unverified, not nonexistent."
+  }
+}

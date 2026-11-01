@@ -1,0 +1,820 @@
+{
+  "schema": 1,
+  "scope": "First-pass verification of all Popular100 entries against the five CurseForge Kerbal Space Program Mods search pages ordered by popularity (pages 1–5, 20 results each) and accessible project/resource URLs in the local CKAN metadata cache. Not an exhaustive web search.",
+  "checkedPages": [
+    "https://www.curseforge.com/kerbal/search?class=ksp-mods&page=1&pageSize=20&sortBy=popularity",
+    "https://www.curseforge.com/kerbal/search?class=ksp-mods&page=2&pageSize=20&sortBy=popularity",
+    "https://www.curseforge.com/kerbal/search?class=ksp-mods&page=3&pageSize=20&sortBy=popularity",
+    "https://www.curseforge.com/kerbal/search?class=ksp-mods&page=4&pageSize=20&sortBy=popularity",
+    "https://www.curseforge.com/kerbal/search?class=ksp-mods&page=5&pageSize=20&sortBy=popularity"
+  ],
+  "statusCounts": {
+    "legacy_mismatch": 4,
+    "no_verified_cf_match": 66,
+    "placeholder": 2,
+    "verified_main_image": 28
+  },
+  "projects": [
+    {
+      "rank": 1,
+      "primary": "EnvironmentalVisualEnhancements",
+      "name": "Environmental Visual Enhancements Redux",
+      "status": "legacy_mismatch",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/eve-environmental-visual-enhancements",
+      "evidence": "The CurseForge page is the legacy EVE plugin by WarwickAllison, not the catalog EVE Redux package."
+    },
+    {
+      "rank": 2,
+      "primary": "EnvironmentalVisualEnhancements-HR",
+      "name": "EVE - Stock Planet Configs",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 3,
+      "primary": "Scatterer",
+      "name": "Scatterer",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 4,
+      "primary": "CommunityResourcePack",
+      "name": "Community Resource Pack",
+      "status": "placeholder",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/community-resource-pack",
+      "evidence": "Exact CurseForge project page shows the generic informative placeholder in the main image slot."
+    },
+    {
+      "rank": 5,
+      "primary": "Parallax",
+      "name": "Parallax (OLD)",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 6,
+      "primary": "RasterPropMonitor",
+      "name": "RasterPropMonitor",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 7,
+      "primary": "B9PartSwitch",
+      "name": "B9 Part Switch",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 8,
+      "primary": "ClickThroughBlocker",
+      "name": "ClickThrough Blocker",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 9,
+      "primary": "ParallaxContinued",
+      "name": "Parallax Continued",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 10,
+      "primary": "KerbalEngineerRedux",
+      "name": "Kerbal Engineer Redux",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-engineer-redux",
+      "evidence": "CurseForge KSP category page labels its project card \"Kerbal Engineer Redux\" and links this image as the project image; the matching project page is the same title."
+    },
+    {
+      "rank": 11,
+      "primary": "ReStock",
+      "name": "ReStock",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 12,
+      "primary": "ToolbarController",
+      "name": "Toolbar Controller",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 13,
+      "primary": "Firespitter",
+      "name": "Firespitter",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/firespitter",
+      "evidence": "CurseForge KSP Popularity page 5 labels this exact project listing image \"Firespitter logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 14,
+      "primary": "AstronomersVisualPack",
+      "name": "Astronomer's Visual Pack",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 15,
+      "primary": "TweakScale",
+      "name": "TweakScale - Rescale Everything!",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/tweakscale",
+      "evidence": "CurseForge KSP category page labels its project card \"TweakScale\" and links this image as the project image; the matching project page is the same title."
+    },
+    {
+      "rank": 16,
+      "primary": "CommunityTechTree",
+      "name": "Community Tech Tree",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/community-tech-tree",
+      "evidence": "CurseForge KSP Popularity page 3 labels this exact project listing image \"Community Tech Tree logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 17,
+      "primary": "ContractConfigurator",
+      "name": "Contract Configurator",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 18,
+      "primary": "NearFutureSolar",
+      "name": "Near Future Solar",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-solar",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Solar logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 19,
+      "primary": "SCANsat",
+      "name": "SCANsat",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/scansat",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"SCANsat logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 20,
+      "primary": "NearFutureElectrical",
+      "name": "Near Future Electrical",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-electrical",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Electrical logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 21,
+      "primary": "NearFuturePropulsion",
+      "name": "Near Future Propulsion",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-propulsion",
+      "evidence": "CurseForge KSP category page labels its project card \"Near Future Propulsion\" and links this image as the project image; the matching project page is the same title."
+    },
+    {
+      "rank": 22,
+      "primary": "KerbalJointReinforcementContinued",
+      "name": "Kerbal Joint Reinforcement Continued",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 23,
+      "primary": "Kopernicus",
+      "name": "Kopernicus Planetary System Modifier",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 24,
+      "primary": "AdvancedPQSTools",
+      "name": "Advanced PQS Tools",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 25,
+      "primary": "KSPInterstellarExtended",
+      "name": "KSP Interstellar Extended",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/ksp-interstellar-extended",
+      "evidence": "CurseForge KSP category page labels its project card \"KSP Interstellar Extended\" and links this image as the project image; the matching project page is the same title."
+    },
+    {
+      "rank": 26,
+      "primary": "CommunityCategoryKit",
+      "name": "Community Category Kit",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 27,
+      "primary": "NearFutureSpacecraft",
+      "name": "Near Future Spacecraft",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-spacecraft-parts",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Spacecraft Parts logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 28,
+      "primary": "KerbalAlarmClock",
+      "name": "Kerbal Alarm Clock Updated",
+      "status": "legacy_mismatch",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-alarm-clock",
+      "evidence": "Coordinator check: current CKAN project is Kerbal Alarm Clock Updated from linuxgurugamer/KerbalAlarmClock and SpaceDock 4287. The matched CurseForge card is the original Kerbal Alarm Clock; retain current publisher gallery until an exact updated-project main image is verified."
+    },
+    {
+      "rank": 29,
+      "primary": "RealSolarSystem",
+      "name": "Real Solar System",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 30,
+      "primary": "Waterfall",
+      "name": "Waterfall Core",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 31,
+      "primary": "KSPBurst",
+      "name": "KSPBurst Compiler",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 32,
+      "primary": "NearFutureConstruction",
+      "name": "Near Future Construction",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-construction",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Construction logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 33,
+      "primary": "ProceduralFairings",
+      "name": "Procedural Fairings",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 34,
+      "primary": "FilterExtensions",
+      "name": "Filter Extensions - Plugin",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 35,
+      "primary": "Trajectories",
+      "name": "Trajectories",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 36,
+      "primary": "RealPlume",
+      "name": "Real Plume",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 37,
+      "primary": "KSPCommunityFixes",
+      "name": "KSP Community Fixes",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 38,
+      "primary": "ProceduralParts",
+      "name": "Procedural Parts",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 39,
+      "primary": "TweakScaleRescaled",
+      "name": "TweakScale Rescaled",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 40,
+      "primary": "Toolbar",
+      "name": "Toolbar",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 41,
+      "primary": "FerramAerospaceResearchContinued",
+      "name": "Ferram Aerospace Research Continued",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 42,
+      "primary": "WaypointManager",
+      "name": "WaypointManager",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 43,
+      "primary": "Harmony2",
+      "name": "Harmony 2",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 44,
+      "primary": "RealismOverhaul",
+      "name": "Realism Overhaul",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 45,
+      "primary": "StationPartsExpansionRedux",
+      "name": "Stockalike Station Parts Expansion Redux",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/stockalike-station-parts-expansion-redux",
+      "evidence": "CurseForge KSP category page labels its project card \"Stockalike Station Parts Expansion Redux\" and links this image as the project image; the matching project page is the same title."
+    },
+    {
+      "rank": 46,
+      "primary": "RealChute",
+      "name": "RealChute Parachute Systems",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 47,
+      "primary": "BDArmoryForRunwayProject",
+      "name": "BDArmory Plus",
+      "status": "legacy_mismatch",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/bdarmorycontinued",
+      "evidence": "Only BDArmoryContinued by papa_joe surfaced among checked listings; CKAN maps this catalog row to BDArmory for Runway Project with a different repository, so the continued fork art is not reused."
+    },
+    {
+      "rank": 48,
+      "primary": "NearFutureProps",
+      "name": "Near Future IVA Props",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 49,
+      "primary": "HangerExtenderExtended",
+      "name": "Hangar Extender",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 50,
+      "primary": "KerbalPlanetaryBaseSystems",
+      "name": "Kerbal Planetary Base Systems",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-planetary-base-systems",
+      "evidence": "CurseForge KSP category page labels its project card \"Kerbal Planetary Base Systems\" and links this image as the project image; the matching project page is the same title."
+    },
+    {
+      "rank": 51,
+      "primary": "KerbalAtomics",
+      "name": "Kerbal Atomics",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-atomics",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Kerbal Atomics logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 52,
+      "primary": "TexturesUnlimited",
+      "name": "Textures Unlimited",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 53,
+      "primary": "SpaceTuxLibrary",
+      "name": "SpaceTux Library",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 54,
+      "primary": "SolverEngines",
+      "name": "Solver Engines plugin",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 55,
+      "primary": "DynamicBatteryStorage",
+      "name": "Dynamic Battery Storage",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 56,
+      "primary": "Chatterer",
+      "name": "Chatterer",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/chatterer",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Chatterer logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 57,
+      "primary": "NearFutureLaunchVehicles",
+      "name": "Near Future Launch Vehicles",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/near-future-launch-vehicles",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Near Future Launch Vehicles logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 58,
+      "primary": "DistantObject",
+      "name": "Distant Object Enhancement /L",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/distant-object-enhancement-l",
+      "evidence": "CurseForge KSP Popularity page 4 labels this exact project listing image \"Distant Object Enhancement /L logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 59,
+      "primary": "DockingPortAlignmentIndicator",
+      "name": "Docking Port Alignment Indicator",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/docking-port-alignment-indicator",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Docking Port Alignment Indicator logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 60,
+      "primary": "SVE-LowResolution",
+      "name": "Stock Visual Enhancements-Low Resolution Textures",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 61,
+      "primary": "TACLS",
+      "name": "TAC Life Support (TACLS)",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/tac-life-support",
+      "evidence": "CurseForge KSP Popularity page 3 labels this exact project listing image \"TAC Life Support logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 62,
+      "primary": "CryoEngines",
+      "name": "Cryogenic Engines",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/cryogenic-engine-pack",
+      "evidence": "CurseForge KSP Popularity page 3 labels the main card image \"Cryogenic Engine Pack logo\". The same project page names its current file CryoEngines_2_0_7.zip, matching the CKAN Cryogenic Engines package; the card raster is an engine render, not a gallery screenshot."
+    },
+    {
+      "rank": 63,
+      "primary": "BetterTimeWarpCont",
+      "name": "BetterTimeWarpContinued",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 64,
+      "primary": "RealFuels",
+      "name": "Real Fuels",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 65,
+      "primary": "USITools",
+      "name": "USI Tools",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 66,
+      "primary": "KerbalJointReinforcementNext",
+      "name": "Kerbal Joint Reinforcement - Next",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 67,
+      "primary": "PlanetShine",
+      "name": "PlanetShine",
+      "status": "placeholder",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/planetshine",
+      "evidence": "Exact CurseForge project page shows the generic informative placeholder; gallery images are not logos."
+    },
+    {
+      "rank": 68,
+      "primary": "CryoTanks",
+      "name": "Cryo Tanks",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 69,
+      "primary": "DeployableEngines",
+      "name": "Deployable Engines Plugin",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 70,
+      "primary": "KSP-Recall",
+      "name": "KSP Recall",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/ksp-recall",
+      "evidence": "CurseForge KSP Popularity page 3 labels this exact project listing image \"KSP Recall logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 71,
+      "primary": "SpaceXLegs",
+      "name": "Kerbal Reusability Expansion",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-reusability-expansion",
+      "evidence": "CurseForge KSP Popularity page 1 labels this exact project listing image \"Kerbal Reusability Expansion logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 72,
+      "primary": "USI-Core",
+      "name": "USI Core",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 73,
+      "primary": "Kerbalism",
+      "name": "Kerbalism",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 74,
+      "primary": "RealPlume-StockConfigs",
+      "name": "Real Plume - Stock Configs",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 75,
+      "primary": "KerbalKonstructs",
+      "name": "Kerbal Konstructs",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 76,
+      "primary": "JanitorsCloset",
+      "name": "The Janitor's Closet",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 77,
+      "primary": "FreeIva",
+      "name": "FreeIva",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/free-iva",
+      "evidence": "CurseForge KSP category page labels its project card \"Free IVA\" and links this image as the project image; the matching project page is the same title."
+    },
+    {
+      "rank": 78,
+      "primary": "AlternateResourcePanel",
+      "name": "Alternate Resource Panel",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/alternate-resource-panel",
+      "evidence": "CurseForge KSP Popularity page 4 labels this exact listing image \"Alternate Resource Panel logo\" and links it to this CDN raster. The exact project page is Alternate Resource Panel by TriggerAu. The raster is an in-game screenshot, but is the official project-card image, not a description or gallery image."
+    },
+    {
+      "rank": 79,
+      "primary": "ContractConfigurator-KerbinSpaceStation",
+      "name": "Contract Pack: Bases and Stations Reborn",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 80,
+      "primary": "HeatControl",
+      "name": "Heat Control",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/heat-control",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Heat Control logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 81,
+      "primary": "SystemHeat",
+      "name": "System Heat",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 82,
+      "primary": "RealHeat",
+      "name": "RealHeat",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 83,
+      "primary": "KSPTextureLoader",
+      "name": "KSP Texture Loader",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 84,
+      "primary": "TUFX",
+      "name": "TUFX",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 85,
+      "primary": "TransferWindowPlannerFork",
+      "name": "Transfer Window Planner - Fork",
+      "status": "legacy_mismatch",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/transfer-window-planner",
+      "evidence": "The checked CurseForge listing is the original Transfer Window Planner by TriggerAu; the catalog entry is explicitly a fork, so no image is mapped across the fork boundary."
+    },
+    {
+      "rank": 86,
+      "primary": "VenStockRevamp",
+      "name": "Ven's Stock Part Revamp",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 87,
+      "primary": "PatchManager",
+      "name": "Patch Manager",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 88,
+      "primary": "KAS",
+      "name": "Kerbal Attachment System",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-attachment-system-kas",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Kerbal Attachment System (KAS) logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 89,
+      "primary": "RP-0",
+      "name": "RP-1 Legacy Version",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 90,
+      "primary": "Shabby",
+      "name": "Shabby",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 91,
+      "primary": "KSP-AVC",
+      "name": "KSP AVC",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 92,
+      "primary": "USI-LS",
+      "name": "USI Life Support",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 93,
+      "primary": "KIS",
+      "name": "Kerbal Inventory System",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/kerbal-inventory-system-kis",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Kerbal Inventory System (KIS) logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 94,
+      "primary": "HideEmptyTechNodes",
+      "name": "Hide Empty Tech Tree Nodes",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 95,
+      "primary": "BDAnimationModules",
+      "name": "BahamutoD Animation Modules",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 96,
+      "primary": "BDArmoryContinued",
+      "name": "BD Armory Continued",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 97,
+      "primary": "OuterPlanetsMod",
+      "name": "Outer Planets Mod",
+      "status": "verified_main_image",
+      "projectUrl": "https://www.curseforge.com/kerbal/ksp-mods/outer-planets-mod",
+      "evidence": "CurseForge KSP Popularity page 2 labels this exact project listing image \"Outer Planets Mod logo\" and links to this CDN raster; the linked project page title matches."
+    },
+    {
+      "rank": 98,
+      "primary": "SASS-OPM",
+      "name": "SASS-OPM",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 99,
+      "primary": "KSCSwitcher",
+      "name": "KSC Switcher",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    },
+    {
+      "rank": 100,
+      "primary": "Deferred",
+      "name": "Deferred",
+      "status": "no_verified_cf_match",
+      "projectUrl": null,
+      "evidence": "No exact project logo was verified on the five checked CurseForge KSP Popularity result pages. This first-pass scope does not establish that no CurseForge project exists."
+    }
+  ],
+  "checked": "2026-10-31"
+}

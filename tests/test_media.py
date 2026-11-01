@@ -27,6 +27,20 @@ class MediaTests(unittest.TestCase):
                 data,mime=library.fetch(key)
             self.assertEqual(data,PNG);self.assertEqual(mime,'image/png')
             self.assertEqual(library.summary('ModuleManager')['images'][0]['credit'],'Mod author')
+    def test_main_project_image_is_cached_separately_from_publisher_gallery(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);library,gallery_key=self.fixture(root)
+            data=json.loads(library.manifest.read_text())
+            cover_url='https://media.forgecdn.net/avatars/example.png'
+            cover_key=hashlib.sha256(cover_url.encode()).hexdigest()
+            data['projects'][0]['mainImage']={'url':cover_url,'key':cover_key,'source':'https://www.curseforge.com/kerbal/ksp-mods/example','credit':'Publisher','kind':'project-logo','alt':'Project logo','contentSha256':hashlib.sha256(PNG).hexdigest()}
+            library.manifest.write_text(json.dumps(data))
+            library=MediaLibrary(root,library.manifest)
+            (library.root/(cover_key+'.img')).write_bytes(PNG)
+            self.assertEqual(library.fetch(cover_key),(PNG,'image/png'))
+            summary=library.summary('Waterfall')
+            self.assertEqual(summary['mainImage']['key'],cover_key)
+            self.assertEqual(summary['images'][0]['key'],gallery_key)
     def test_unknown_keys_and_symlinks_do_not_read_or_fetch(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);library,key=self.fixture(root)
