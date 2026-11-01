@@ -64,6 +64,23 @@ class MediaTests(unittest.TestCase):
             self.assertEqual([m['id'] for m in result['items']],['Waterfall'])
             self.assertEqual(result['items'][0]['media']['rank'],1)
             self.assertEqual(catalog.search('1.12.5')['total'],2)
+    def test_additional_reviewed_art_is_shared_without_changing_popular_selection(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);library,key=self.fixture(root)
+            original=json.loads(library.manifest.read_text())
+            original['projects'][0]['members']=['Waterfall']
+            library.manifest.write_text(json.dumps(original))
+            extra={'primary':'ModuleManager','name':'Module Manager','rank':None,'downloads':0,'members':['ModuleManager'],'checked':'2026-10-31','images':[], 'mainImage':original['projects'][0]['images'][0]}
+            (root/'additional-projects.json').write_text(json.dumps({'projects':[extra]}))
+            library=MediaLibrary(root,library.manifest);catalog=Catalog(metadata(root),media=library)
+            self.assertEqual(library.summary('ModuleManager')['mainImage']['key'],key)
+            self.assertEqual(len(library.projects),1)
+            self.assertEqual([m['id'] for m in catalog.search('1.12.5',collection='popular')['items']],['Waterfall'])
+            self.assertIsNotNone(catalog.detail('ModuleManager','1.12.5')['media']['mainImage'])
+            (library.root/(key+'.img')).write_bytes(PNG)
+            with patch('kerbal.media.public_url',side_effect=AssertionError('Already cached')):
+                self.assertEqual(library.fetch(key),(PNG,'image/png'))
+
     def test_curated_manifest_has_100_distinct_projects_and_no_expiring_tokens(self):
         data=json.loads(MANIFEST.read_text());projects=data['projects']
         self.assertEqual(len(projects),100)

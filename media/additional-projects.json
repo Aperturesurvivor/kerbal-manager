@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "checked": "2026-10-31",
+  "scope": "Reviewed additional artwork for exact CKAN packages, independent of the frozen Popular 100 selection.",
+  "projects": [
+    {
+      "primary": "VABOrganizer-Munk",
+      "rank": null,
+      "name": "VAB Organizer - Munk's Configs",
+      "downloads": 0,
+      "members": [
+        "VABOrganizer-Munk"
+      ],
+      "checked": "2026-10-31",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/munktron239_157380/VAB_Organizer_-_Munks_Configs/VAB_Organizer_-_Munks_Configs-1745612740.png",
+          "source": "https://spacedock.info/mod/3873/VAB%20Organizer%20-%20Munk%27s%20Configs",
+          "alt": "Publisher project screenshot showing the configured VAB categories",
+          "kind": "publisher-art",
+          "key": "4f41f67d5d04ea6d866965d55d6fe50a3ecaf3c194f5d659e7dfa33c1ae4f39e",
+          "credit": "munktron239",
+          "width": 1920,
+          "height": 1080,
+          "mime": "image/png",
+          "contentSha256": "d273662c7f10664f61cbcb5996d7fef78fed7cf9c50704da5a49faea32d1b5ad"
+        }
+      ],
+      "mainImage": {
+        "url": "https://spacedock.info/content/munktron239_157380/VAB_Organizer_-_Munks_Configs/VAB_Organizer_-_Munks_Configs-1745612740.png",
+        "source": "https://spacedock.info/mod/3873/VAB%20Organizer%20-%20Munk%27s%20Configs",
+        "alt": "Publisher project screenshot showing the configured VAB categories",
+        "kind": "publisher-art",
+        "key": "4f41f67d5d04ea6d866965d55d6fe50a3ecaf3c194f5d659e7dfa33c1ae4f39e",
+        "credit": "munktron239",
+        "width": 1920,
+        "height": 1080,
+        "mime": "image/png",
+        "contentSha256": "d273662c7f10664f61cbcb5996d7fef78fed7cf9c50704da5a49faea32d1b5ad"
+      },
+      "imageStatus": "publisher",
+      "note": "Publisher artwork verified for this exact CKAN package. Not release-specific. Excluded from the frozen Popular 100 ranking."
+    },
+    {
+      "primary": "JetSoundsContinued",
+      "rank": null,
+      "name": "Jet Sounds Continued",
+      "downloads": 0,
+      "members": [
+        "JetSoundsContinued"
+      ],
+      "checked": "2026-10-31",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Patrick_the_big_6234/Jet_Sounds_Continued/Jet_Sounds_Continued-1519174635.898882.jpg",
+          "source": "https://spacedock.info/mod/1709/Jet%20Sounds%20Continued",
+          "alt": "Jet Sounds publisher title artwork",
+          "kind": "publisher-art",
+          "key": "9f0708c73a222f33a0062a422bd0c8b2d6f196ee1b4b39a680d7b3349c0af262",
+          "credit": "Patrick_the_big / linuxgurugamer",
+          "width": 1200,
+          "height": 500,
+          "mime": "image/jpeg",
+          "contentSha256": "35115cf71c6a55bd743e69152a20a14028a2cd987102ca18ccd74af40d3cf81c"
+        }
+      ],
+      "mainImage": {
+        "url": "https://spacedock.info/content/Patrick_the_big_6234/Jet_Sounds_Continued/Jet_Sounds_Continued-1519174635.898882.jpg",
+        "source": "https://spacedock.info/mod/1709/Jet%20Sounds%20Continued",
+        "alt": "Jet Sounds publisher title artwork",
+        "kind": "publisher-art",
+        "key": "9f0708c73a222f33a0062a422bd0c8b2d6f196ee1b4b39a680d7b3349c0af262",
+        "credit": "Patrick_the_big / linuxgurugamer",
+        "width": 1200,
+        "height": 500,
+        "mime": "image/jpeg",
+        "contentSha256": "35115cf71c6a55bd743e69152a20a14028a2cd987102ca18ccd74af40d3cf81c"
+      },
+      "imageStatus": "publisher",
+      "note": "Publisher artwork verified for this exact CKAN package. Not release-specific. Excluded from the frozen Popular 100 ranking."
+    },
+    {
+      "primary": "TweakScaleCompanion",
+      "rank": null,
+      "name": "TweakScale Companion (the \"UberPaket\")",
+      "downloads": 0,
+      "members": [
+        "TweakScaleCompanion"
+      ],
+      "checked": "2026-10-31",
+      "images": [
+        {
+          "url": "https://spacedock.info/content/Lisias_20517/TweakScale_Companion/TweakScale_Companion-1674363529.png",
+          "source": "https://spacedock.info/mod/3202/TweakScale%20Companion%20(the%20%22UberPaket%22)",
+          "alt": "Publisher screenshot of scaled rocket tanks",
+          "kind": "publisher-art",
+          "key": "6781ba507387b421322fef5c5f0093dbcba024343b1b900c0a6881a43ff11f1b",
+          "credit": "Lisias",
+          "width": 861,
+          "height": 767,
+          "mime": "image/png",
+          "contentSha256": "14f44ca406bf405c7c97d068c44d088324c5fb0dbcd53dde38333d7f2c70e012"
+        }
+      ],
+      "mainImage": {
+        "url": "https://spacedock.info/content/Lisias_20517/TweakScale_Companion/TweakScale_Companion-1674363529.png",
+        "source": "https://spacedock.info/mod/3202/TweakScale%20Companion%20(the%20%22UberPaket%22)",
+        "alt": "Publisher screenshot of scaled rocket tanks",
+        "kind": "publisher-art",
+        "key": "6781ba507387b421322fef5c5f0093dbcba024343b1b900c0a6881a43ff11f1b",
+        "credit": "Lisias",
+        "width": 861,
+        "height": 767,
+        "mime": "image/png",
+        "contentSha256": "14f44ca406bf405c7c97d068c44d088324c5fb0dbcd53dde38333d7f2c70e012"
+      },
+      "imageStatus": "publisher",
+      "note": "Publisher artwork verified for this exact CKAN package. Not release-specific. Excluded from the frozen Popular 100 ranking."
+    },
+    {
+      "primary": "SkyhawkScienceSystem",
+      "rank": null,
+      "name": "Skyhawk Science System",
+      "downloads": 0,
+      "members": [
+        "SkyhawkScienceSystem"
+      ],
+      "checked": "2026-10-31",
+      "images": [
+        {
+          "url": "https://raw.githubusercontent.com/CessnaSkyhawk/SkyhawkScienceSystem/main/Plotting/SkyhawkScienceSystem%20-%20Title.png",
+          "source": "https://github.com/CessnaSkyhawk/SkyhawkScienceSystem/blob/main/Plotting/SkyhawkScienceSystem%20-%20Title.png",
+          "alt": "Skyhawk Science System publisher title and technology tree",
+          "kind": "publisher-art",
+          "key": "34e6c952d204925d2a7026233816e5176137491e7ab2ecc413f6825fa50a7d90",
+          "credit": "CessnaSkyhawk",
+          "width": 2581,
+          "height": 1611,
+          "mime": "image/png",
+          "contentSha256": "fffdefea9997f041958ccf509f3d8ae64dd26f2b3c6d104d54a493457c69fb8d"
+        }
+      ],
+      "mainImage": {
+        "url": "https://raw.githubusercontent.com/CessnaSkyhawk/SkyhawkScienceSystem/main/Plotting/SkyhawkScienceSystem%20-%20Title.png",
+        "source": "https://github.com/CessnaSkyhawk/SkyhawkScienceSystem/blob/main/Plotting/SkyhawkScienceSystem%20-%20Title.png",
+        "alt": "Skyhawk Science System publisher title and technology tree",
+        "kind": "publisher-art",
+        "key": "34e6c952d204925d2a7026233816e5176137491e7ab2ecc413f6825fa50a7d90",
+        "credit": "CessnaSkyhawk",
+        "width": 2581,
+        "height": 1611,
+        "mime": "image/png",
+        "contentSha256": "fffdefea9997f041958ccf509f3d8ae64dd26f2b3c6d104d54a493457c69fb8d"
+      },
+      "imageStatus": "publisher",
+      "note": "Publisher artwork verified for this exact CKAN package. Not release-specific. Excluded from the frozen Popular 100 ranking."
+    },
+    {
+      "primary": "APPLE",
+      "rank": null,
+      "name": "Approved Popular Pre-Launch Experiment",
+      "downloads": 0,
+      "members": [
+        "APPLE"
+      ],
+      "checked": "2026-10-31",
+      "images": [],
+      "imageStatus": "unavailable",
+      "note": "No APPLE-specific raster artwork found in the exact publisher repository. Vector displays a labeled APPLE monogram. Generic SpaceDock backgrounds and unrelated fruit images are excluded.",
+      "evidence": [
+        "https://github.com/FruitGooseKSP/AutomatedPopularPreLaunchExperiment"
+      ]
+    }
+  ]
+}

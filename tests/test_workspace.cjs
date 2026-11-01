@@ -428,3 +428,12 @@ test('repeated chat mod cards use separate inline panels and the shared install 
  assert.match(first,/data-detail-panel="chat-mod-detail-one.message1-Waterfall"/);
  assert.doesNotMatch(first,/data-page=/);
 });
+
+test('mods without publisher images use distinct named icons instead of generic boxes',()=>{
+ const {context}=renderer();
+ vm.runInContext(`B={inventory:{managed:[]},queue:[]};`,context);
+ assert.equal(vm.runInContext(`modInitials({id:'APPLE',name:'Approved Popular Pre-Launch Experiment'})`,context),'APPLE');
+ assert.equal(vm.runInContext(`modInitials({id:'SkyhawkScienceSystem',name:'Skyhawk Science System'})`,context),'SS');
+ const card=vm.runInContext(`catalogCard({id:'SkyhawkScienceSystem',name:'Skyhawk Science System',version:'1'})`,context);
+ assert.match(card,/class="mod-initials/);assert.match(card,/>SS<\/span>/);assert.match(card,/Publisher image unavailable/);
+});

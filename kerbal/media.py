@@ -55,9 +55,15 @@ class MediaLibrary:
         self.manifest=Path(manifest)
         data=json.loads(self.manifest.read_text()) if self.manifest.is_file() else {'projects':[]}
         self.projects=data.get('projects',[]);self.by_mod={};self.assets={}
+        # Additional reviewed artwork is usable everywhere, without changing the
+        # frozen Popular 100 selection or promoting these packages into it.
+        extra_file=self.manifest.with_name('additional-projects.json')
+        extra=json.loads(extra_file.read_text()).get('projects',[]) if extra_file.is_file() else []
         self.locks={};self.guard=threading.Lock();self.slots=threading.BoundedSemaphore(4)
-        for project in self.projects:
-            for identifier in project['members']:self.by_mod[identifier]=project
+        for project in [*self.projects,*extra]:
+            for identifier in project['members']:
+                if identifier in self.by_mod:raise ValueError('Duplicate publisher artwork mapping')
+                self.by_mod[identifier]=project
             for asset in project.get('images',[])+([project['mainImage']] if project.get('mainImage') else []):
                 expected=hashlib.sha256(asset['url'].encode()).hexdigest()
                 if asset['key']!=expected:raise ValueError('Media manifest key mismatch')

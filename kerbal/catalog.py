@@ -194,7 +194,7 @@ class Catalog:
             if not mod or mod.get("kind") == "dlc": continue
             if collection == "popular":
                 project = self.media.by_mod.get(identifier) if self.media else None
-                if not project or project["primary"] != identifier: continue
+                if not project or not project.get("rank") or project["primary"] != identifier: continue
             if only_compatible and not compatible(mod, game): continue
             if selected != "All mods" and category(mod) != selected: continue
             if categories and not browse_categories(mod).intersection(categories): continue
