@@ -69,14 +69,15 @@ HTTP: authorized GET `assistant/thread?profile=…`, GET `assistant/runs/<id>`; 
 - [x] Exercise Chat history/reload, activity/Stop, profile isolation and ordinary Mods/Config in the rendered interface with disposable fixtures; avoid real mod changes and unrequested provider spending.
 - [x] Update current docs and private project context, commit/push exact owned changes, verify clean/pushed branches and preserve generated/local-only artifacts before checkout cleanup.
 
-### Task 5: Publisher main images and compact spacing (later user steering)
+### Task 5: Publisher images, horizontal cards and filter layout (later user steering)
 
 **Files:** `media/catalog.json`, `media/curseforge-main-images.json`, `media/README.md`, `web/app.js`, `web/styles.css`, build number and README.
 
 - [x] Use the user-requested smaller research sub-agent to verify and download exact-project CurseForge main images, preserving credits/evidence and excluding mismatched legacy projects/placeholders.
 - [x] Validate 28 main-image raster assets, source keys and content hashes, store them separately from the unchanged 113-image gallery, and retain partial-coverage notes. No artwork is bundled into source.
 - [x] Put the Mods view picker in the title row, remove unnecessary subtitle/stacked-row space, tighten card text, and use contain framing so whole images remain visible. Browser geometry confirms roughly 90px less top space at 1280px without horizontal overflow.
-- [ ] Verify and install build 21 with idle operations, preserved records/settings and exact private-route asset parity; record final tests and handoff.
+- [x] Replace the interim grid with equal-height horizontal cards, contained square thumbnails, short summaries and theme-aware Add emphasis. Use CurseForge category labels mapped from CKAN metadata, a compatibility toggle, and an outer workspace scroller with pinned heading/search/filters. Omit the separately proposed version filter after user correction.
+- [x] Verify and install builds 21 and 22 with idle operations, preserved records/settings and exact private-route asset parity; record final tests and handoff.
 
 ## Execution ledger
 
@@ -96,3 +97,9 @@ Ruling: Start with persisted history and a bounded recent provider window; sourc
 - Desktop 1280×900 and mobile 390×844 fixtures verify history/draft persistence, reload followed by Stop, profile isolation, custom popup keyboard/focus behavior, light/dark cards and stationary filters/search. At the normal 721px browser width, a compact Filters control keeps cards 388px wide without horizontal overflow. Real beta browser warning/error log is empty.
 - No real provider request, CKAN package change, malicious archive install or KSP launch was submitted. Actual backend restart/native/deployed checks are complete; physical mobile, screen reader and gameplay qualification remain unperformed.
 - Follow-up requirements: hydrate shared cards from exact mod references in Chat; add sourced context summaries/retrieval and editable preferences. Save/craft transfer between profiles stays post-MVP, with copies, conflicts and compatibility checks protecting originals.
+
+
+Build 22 final UI: 97 Python and 50 Node checks pass. Desktop 1280px cards measure 142px each with 112px square thumbnails; at 390×844 they measure 104px with 64px thumbnails and no horizontal overflow. Wheel input at x=1260 advances the outer main scroller by 720px while filters/search remain at y=165/166. Category selection changes Popular100 results to 32 Parts Pack matches; Clear all resets categories, compatibility and collection. Actual private-route 390px popover, inline expansion, light Add emphasis and clean browser console observed. Installed build22 strict signature and record/config preservation pass; source assets match both private routes.
+
+Ruling: Use CurseForge category labels with a disclosed local CKAN-tag/description mapping — CKAN has no authoritative CurseForge category assignments. Cost: category membership may differ from CurseForge; never claim exact imported classifications.
+Ruling: Final user steering replaces the interim square grid with horizontal cards and removes game-version search — retain square thumbnails, compatible-only switch, equal heights and outer scrolling. The temporary version-filter implementation was removed before shipping.
