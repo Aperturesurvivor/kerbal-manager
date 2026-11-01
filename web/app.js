@@ -1,12 +1,82 @@
 'use strict';
-// Real manager state stays on the server. Appearance is local; conversations are per-profile session state.
+// Conversations and runs live on the server; appearance and drafts stay local.
 let preferences={};try{preferences=JSON.parse(localStorage.getItem('kerbal-manager-ui-v2'))||{};}catch{}
 let state={theme:preferences.theme||'dark',sidebarCollapsed:preferences.sidebarCollapsed===true,chatEnabled:true,profiles:[],active:null};
 let B=null,csrf='',page='chat',modsView='installed',category='All mods',collection='popular',query='',installedQuery='',offset=0,onlyCompatible=true,catalog=null;
 let messages=[],busy=false,focusReturn=null,toastTimer,searchTimer,searchSequence=0,detailSequence=0,selected=null,detailTab='Overview',modalKind='',lastDiagnosis=null,lastJob=null,pollTimer=null,chatPending=false;
 const profileViews={},chatThreads={},chatDrafts={},changeCards={};
+const chatRuns={},chatSubmitting={},chatPolls={},chatLoaded={},chatLoadSequence={},chatOlderCounts={};
+const chatRequests={};
+try{const drafts=JSON.parse(localStorage.getItem('vector-chat-drafts-v1'));if(drafts&&typeof drafts==='object')for(const [id,text] of Object.entries(drafts))if(typeof text==='string')chatDrafts[id]=text.slice(0,4000);}catch{}
+try{const requests=JSON.parse(localStorage.getItem('vector-chat-requests-v1'));if(requests&&typeof requests==='object')for(const [id,request] of Object.entries(requests))if(request&&typeof request.id==='string'&&typeof request.text==='string')chatRequests[id]=request;}catch{}
 let profileGeneration=0,statusTimer=null,statusRefreshing=false,expandedMod=null,chatPendingProfile=null;
-function thinkingInProfile(){return chatPending&&chatPendingProfile===state.active;}
+function activeChatRun(run){return !!run&&['queued','running','stopping'].includes(run.status);}
+function thinkingInProfile(){return !!chatSubmitting[state.active]||activeChatRun(chatRuns[state.active]);}
+function syncChatPending(){chatPendingProfile=Object.keys(chatRuns).find(id=>activeChatRun(chatRuns[id]))||Object.keys(chatSubmitting).find(id=>chatSubmitting[id])||null;chatPending=!!chatPendingProfile;}
+function saveChatDraft(owner,text){chatDrafts[owner]=text.slice(0,4000);try{localStorage.setItem('vector-chat-drafts-v1',JSON.stringify(chatDrafts));}catch{}}
+function saveChatRequests(){try{localStorage.setItem('vector-chat-requests-v1',JSON.stringify(chatRequests));}catch{}}
+async function loadConversation(owner=state.active,schedule=true){
+ if(!owner)return null;
+ const sequence=chatLoadSequence[owner]=(chatLoadSequence[owner]||0)+1;
+ const data=await api('assistant/thread?'+new URLSearchParams({profile:owner}));
+ if(sequence!==chatLoadSequence[owner]||data.profile!==owner)return null;
+ const incoming=data.messages||[];
+ const thread=chatThreads[owner]||(chatThreads[owner]=[]);
+ if(JSON.stringify(incoming)!==JSON.stringify(thread))thread.splice(0,thread.length,...incoming);
+ chatOlderCounts[owner]=data.olderCount||0;chatRuns[owner]=data.run;chatLoaded[owner]=true;
+ if(owner===state.active)messages=chatThreads[owner];
+ syncChatPending();if(owner===state.active)renderChrome();
+ if(schedule&&activeChatRun(data.run))scheduleChatPoll(owner,data.run.id);
+ return data;
+}
+function scheduleChatPoll(owner,id,delay=600){
+ clearTimeout(chatPolls[owner]);
+ chatPolls[owner]=setTimeout(()=>pollChatRun(owner,id).catch(handleError),delay);
+}
+async function pollChatRun(owner,id){
+ if(chatRuns[owner]?.id!==id)return;
+ const generation=profileGeneration;
+ try{
+  const run=await api('assistant/runs/'+encodeURIComponent(id));
+  if(chatRuns[owner]?.id!==id)return;
+  chatRuns[owner]=run;syncChatPending();if(owner===state.active)renderChrome();
+  if(activeChatRun(run))scheduleChatPoll(owner,id);
+  else await finishChatRun(owner,run,generation);
+ }catch(error){
+  if(chatRuns[owner]?.id===id){
+   chatRuns[owner].activity='Connection lost. Reconnecting…';if(owner===state.active)renderChrome();scheduleChatPoll(owner,id,3000);
+  }else throw error;
+ }
+}
+async function finishChatRun(owner,run,generation){
+ await loadConversation(owner,false);
+ const current=()=>owner===state.active&&generation===profileGeneration&&chatRuns[owner]?.id===run.id;
+ if(!current())return;
+ const data=await api(bootstrapPath(owner));if(!current()||data.active!==owner)return;
+ syncState(data);
+ for(const effect of run.effects||[]){
+  if(!current())break;
+  if(effect.type==='browse'){query=effect.query||'';category=effect.category||'All mods';collection=effect.collection||collection;if(effect.compatible!==undefined)onlyCompatible=effect.compatible;offset=0;await go('discover');}
+  if(effect.type==='configuration')await go('configuration');
+  if(effect.type==='installed')await go('installed');
+  if(effect.type==='diagnose'){lastDiagnosis=effect.result;await go('diagnose');}
+  if(effect.type==='detail')await revealDetail(effect.id);
+  if(effect.type==='queue')showQueue();
+ }
+ renderChrome();
+}
+async function stopChat(){
+ const owner=state.active,run=chatRuns[owner];if(!activeChatRun(run))return;
+ chatRuns[owner]=await api('assistant/cancel',{run:run.id});syncChatPending();renderChrome();scheduleChatPoll(owner,run.id);
+}
+async function submitChat(){
+ const owner=state.active,input=$('#chat-input'),text=input.value;
+ if(await ask(text)){
+  if(chatDrafts[owner]===text)saveChatDraft(owner,'');
+  if(owner===state.active&&input.value===text)input.value='';
+ }
+ if(owner===state.active)input.focus({preventScroll:true});
+}
 const profile=()=>state.profiles.find(p=>p.id===state.active);
 const queue=()=>B?.queue||[];
 const displayVersion=value=>String(value??'').replace(/^\d+:/,'').replace(/^v/i,'');
@@ -34,6 +104,7 @@ async function boot(render=true){
  if(generation!==profileGeneration)return false;
  if(state.active&&data.active!==state.active)profileGeneration++;
  syncState(data);renderChrome();if(render)await renderPage();
+ if(state.active&&!chatLoaded[state.active])await loadConversation();
  if(B.activeJob&&!pollTimer)watch(await api('jobs/'+B.activeJob),false);
  scheduleStatusRefresh();return true;
 }
@@ -52,8 +123,10 @@ function renderChrome(){
  document.querySelector('[data-action="new-profile"]').disabled=busy;
  document.querySelectorAll('[data-profile-options]').forEach(button=>button.disabled=busy);
  paintTheme();positionSelections();renderChat();
- $('#chat-input').disabled=!profile()||chatPending;
- $('#chat-form button[type="submit"]').disabled=!profile()||chatPending;
+ $('#chat-input').disabled=!profile()||thinkingInProfile();
+ const send=$('#chat-form button[type="submit"]'),stop=$('#stop-chat'),running=activeChatRun(chatRuns[state.active]);
+ send.disabled=!profile()||thinkingInProfile();send.hidden=running;
+ stop.hidden=!running;stop.disabled=chatRuns[state.active]?.status==='stopping';
 }
 function syncSidebar(){
  const app=$('#app'),mobile=window.matchMedia('(max-width:700px)').matches;
@@ -80,7 +153,7 @@ async function switchProfile(id){
  syncState(data);selected=null;expandedMod=null;lastDiagnosis=null;lastJob=null;
  const view=profileViews[id]||{page:'chat',modsView:'installed',category:'All mods',collection:'popular',query:'',installedQuery:'',offset:0,onlyCompatible:true,scroll:0};
  ({page,modsView,category,collection,query,installedQuery,offset,onlyCompatible}=view);
- closeDialog();renderChrome();await renderPage();$('#main').scrollTop=view.scroll;closeSidebar();
+ closeDialog();renderChrome();await renderPage();$('#main').scrollTop=view.scroll;closeSidebar();await loadConversation(id);
 }
 async function go(next){++detailSequence;page=next==='mods'?modsView:next;if(page==='installed'||page==='discover')modsView=page;selected=null;expandedMod=null;closeSidebar();renderChrome();await renderPage();$('#main').scrollTop=0;}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${actions?`<div class="heading-actions">${actions}</div>`:''}</div>`;}
@@ -376,28 +449,30 @@ async function saveConnection(form){
  finally{if(submit.isConnected)submit.disabled=false;}
 }
 async function ask(text){
- text=text.trim();if(!text||!profile()||chatPending)return;
- if(!B.assistant?.configured){settings();toast('Complete the secure AI connection first.');return;}
- const owner=state.active,generation=profileGeneration,thread=messages;thread.push({role:'user',text});chatModes[owner]=chatSizes[owner]!==undefined?'expanded':'latest';chatPending=true;chatPendingProfile=owner;renderChrome();
+ text=text.trim();if(!text||!profile()||thinkingInProfile())return false;
+ if(!B.assistant?.configured){settings();toast('Complete the secure AI connection first.');return false;}
+ const owner=state.active,generation=profileGeneration;
+ let accepted=false;
+ const request=chatRequests[owner]?.text===text?chatRequests[owner]:{id:crypto.randomUUID(),text};chatRequests[owner]=request;saveChatRequests();
+ chatSubmitting[owner]=true;renderChrome();
  try{
-  const result=await api('assistant',{profile:owner,messages:thread.slice(-16).map(m=>({role:m.role,text:(m.text||'').slice(0,4000)}))});
-  thread.push({role:'assistant',text:result.text});
-  if(owner===state.active&&generation===profileGeneration){
-   const data=await api(bootstrapPath(owner));
-   if(owner!==state.active||generation!==profileGeneration||data.active!==owner)return;
-   syncState(data);
-   for(const effect of result.effects||[]){
-    if(owner!==state.active||generation!==profileGeneration)break;
-    if(effect.type==='browse'){query=effect.query||'';category=effect.category||'All mods';collection=effect.collection||collection;if(effect.compatible!==undefined)onlyCompatible=effect.compatible;offset=0;await go('discover');}
-    if(effect.type==='configuration')await go('configuration');
-    if(effect.type==='installed')await go('installed');
-    if(effect.type==='diagnose'){lastDiagnosis=effect.result;await go('diagnose');}
-    if(effect.type==='detail')await revealDetail(effect.id);
-    if(effect.type==='queue')showQueue();
-   }
-  }
- }catch(error){thread.push({role:'assistant',text:'The request could not be completed: '+error.message});}
- finally{chatPending=false;chatPendingProfile=null;renderChrome();}
+  const run=await api('assistant/runs',{profile:owner,text,requestId:request.id});
+  accepted=true;
+  chatRuns[owner]=run;delete chatRequests[owner];saveChatRequests();
+  const thread=chatThreads[owner]||(chatThreads[owner]=[]);
+  if(!thread.some(m=>m.id===run.id+'.user'))thread.push({id:run.id+'.user',role:'user',text});
+  if(owner===state.active)messages=thread;
+  if(activeChatRun(run))scheduleChatPoll(owner,run.id);
+  else await finishChatRun(owner,run,generation);
+  return true;
+ }catch(error){
+  if(accepted){toast('Your message was saved. Reconnecting to its result…');scheduleChatPoll(owner,chatRuns[owner].id,3000);return true;}
+  try{
+   await loadConversation(owner);
+   if(chatThreads[owner]?.some(m=>m.id===request.id+'.user')){delete chatRequests[owner];saveChatRequests();return true;}
+  }catch{}
+  toast(error.message+' Your draft is retained.');return false;
+ }finally{chatSubmitting[owner]=false;syncChatPending();renderChrome();}
 }
 async function dispatch(button){
  const d=button.dataset;
@@ -427,6 +502,7 @@ async function dispatch(button){
  if(d.restoreReview){openDialog('Restore this recovery point?',profile().name,`<p class="detail-description">Mods and configuration will be restored. Saves remain in place. The current setup is preserved in a new recovery point first. This profile’s pending requests will be cleared.</p>`,`<button class="button button-outline" data-action="history">Back</button><button class="button button-primary" data-restore="${esc(d.restoreReview)}">Restore profile</button>`);return;}
  if(d.restore){watch(await api('restore',{profile:state.active,snapshot:d.restore}));return;}
  switch(d.action){
+  case 'stop-chat':await stopChat();break;
   case 'close':closeDialog();break;
   case 'dismiss-job':lastJob=null;delete changeCards[state.active];closeDialog();renderChrome();break;
   case 'hide-changes':delete changeCards[state.active];renderChat();break;
@@ -461,7 +537,7 @@ async function dispatch(button){
 function showConnectionError(error){$('#app').dataset.view='connection-error';$('#assistant-dock').hidden=true;document.querySelector('[data-action="launch"]').disabled=true;$('#page-content').innerHTML=heading('Manager unavailable',error.message)+`<button class="button button-outline" data-action="reconnect">Reconnect</button>`;}
 document.addEventListener('click',event=>{const button=event.target.closest('button,a.brand');if(button&&!button.disabled)dispatch(button).catch(handleError);});
 document.addEventListener('input',event=>{
- if(event.target.id==='chat-input')chatDrafts[state.active]=event.target.value;
+ if(event.target.id==='chat-input')saveChatDraft(state.active,event.target.value);
  if(event.target.id==='mod-search'){query=event.target.value;offset=0;clearTimeout(searchTimer);searchTimer=setTimeout(loadCatalog,180);}
  if(event.target.id==='installed-search'){collapseDetail();installedQuery=event.target.value;const items=B.inventory.managed.filter(m=>!m.official&&`${m.name} ${m.author}`.toLowerCase().includes(installedQuery.toLowerCase()));$('#installed-rows').innerHTML=installedRows(items);}
 });
@@ -474,7 +550,7 @@ document.addEventListener('change',event=>{
 document.addEventListener('submit',async event=>{
  const form=event.target;if(!['draft-form','configure-form','register-form','edit-profile-form','chat-form','connection-form'].includes(form.id))return;event.preventDefault();
  if(form.id==='connection-form'){await saveConnection(form);return;}
- if(form.id==='chat-form'){const input=$('#chat-input'),text=input.value;input.value='';chatDrafts[state.active]='';await ask(text);input.focus({preventScroll:true});return;}
+ if(form.id==='chat-form'){await submitChat();return;}
  const data=new FormData(form),submit=$('#overlay button[type="submit"]');if(submit)submit.disabled=true;
  try{
   if(form.id==='draft-form'){const created=await api('profile-drafts',{name:String(data.get('name')).trim()});closeDialog();await switchProfile(created.id);}

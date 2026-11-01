@@ -45,12 +45,22 @@
 
 HTTP: authorized GET `assistant/thread?profile=…`, GET `assistant/runs/<id>`; CSRF-protected POST `assistant/runs` with profile/text/requestId; POST `assistant/cancel` with run. No client-submitted system/tool history. Render local persisted history, public activity and Stop; reconnect observes the existing run. Drafts persist locally and clear only after accepted submission. Send last 16 messages, each at most 4000 chars, to provider. Retain full local history; expose a bounded display window with older-message count.
 
-- [ ] Write failing behavior tests for durable history, idempotency, concurrent callers, cancellation, completed effects, invalid provider output, restart reconciliation, profile isolation and request authorization.
-- [ ] Implement server run service and activity/cancellation in the existing assistant loop.
-- [ ] Write failing UI regressions for reconnect, late-profile effects and draft preservation; implement the polling/Stop flow.
-- [ ] Run all Python and Node tests; commit the complete chat increment.
+- [x] Write failing behavior tests for durable history, idempotency, concurrent callers, cancellation, completed effects, invalid provider output, restart reconciliation, profile isolation and request authorization.
+- [x] Implement server run service and activity/cancellation in the existing assistant loop.
+- [x] Write failing UI regressions for reconnect, late-profile effects and draft preservation; implement the polling/Stop flow.
+- [x] Run all Python and Node tests; commit the complete chat increment.
 
-### Task 3: Review, installed app verification and handoff
+### Task 3: Browse cards with publisher images
+
+**Files:** `web/app.js`, `web/styles.css`, `tests/test_workspace.cjs`.
+
+**Interfaces:** `catalogCard(mod)` renders one reusable card using a same-origin manifest image, publisher credit, title, description, release and existing Add/Installed/Queued state. Cards retain inline expandable details in the catalog grid. Search keeps its keyboard shortcut but removes the visible ⌘K hint. Installed inventory remains compact, with removal controls aligned.
+
+- [ ] Add behavior checks for cards with/without artwork, installed/queued actions, expanded detail identity and search hint removal; observe the missing behavior.
+- [ ] Implement a responsive rounded grid with consistent image frames, credited real artwork and a restrained fallback; preserve existing catalog filters, paging and detail interactions.
+- [ ] Run all Node checks and validate desktop/mobile rendered interaction; commit the card change independently.
+
+### Task 4: Review, installed app verification and handoff
 
 **Files:** README, capability sketch, build number and retained runtime documentation.
 

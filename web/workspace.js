@@ -173,7 +173,7 @@ $('#profile-list').addEventListener('contextmenu',e=>{
  const row=e.target.closest('.profile-item');if(!row)return;
  e.preventDefault();showProfileMenu(row.dataset.profileRow,e.clientX,e.clientY,row.querySelector('.setup-button'));
 });
-let renderedChatThread=null,renderedChatCount=0,renderedChatMode=null,renderedChatThinking=false,renderedChangeCard='',renderedChatEnabled=true,chatFollowLatest=true;
+let renderedChatThread=null,renderedChatCount=0,renderedChatMode=null,renderedChatThinking=false,renderedChangeCard='',renderedChatEnabled=true,renderedChatSignature='',chatFollowLatest=true;
 const chatModes={};
 const chatSizes={};
 let drawerDrag=null;
@@ -225,7 +225,7 @@ function renderChat(){
  const dock=$('#assistant-dock'),log=$('#chat-messages');
  dock.hidden=page!=='chat';if(dock.hidden)return;
  const thinking=state.chatEnabled&&thinkingInProfile(),card=changeCardMarkup(),hasContent=!!messages.length||!!card;
- $('#chat-form').setAttribute('aria-busy',String(chatPending));
+ $('#chat-form').setAttribute('aria-busy',String(thinking));
  $('.composer-content').hidden=!state.chatEnabled;$('.chat-note').hidden=!state.chatEnabled;
  const mode='expanded',open=true;
  dock.hidden=!state.chatEnabled&&(!card||!open);
@@ -244,16 +244,20 @@ function renderChat(){
  log.setAttribute('aria-label',`${state.chatEnabled?(expanded?'Full conversation':'Latest exchange'):'Changes'} for ${(profile()?.name||'Your workspace')}`);
  const input=$('#chat-input');input.setAttribute('aria-label',`Message for ${(profile()?.name||'Your workspace')}`);
  if(document.activeElement!==input)input.value=chatDrafts[state.active]||'';
- $('.chat-note').textContent=thinking&&mode==='collapsed'?'Thinking…':chatPending&&!thinking?'Assistant is responding in another profile':B?.assistant?.configured?'AI uses this profile · Review changes before applying':'AI connection is not set up · Open Settings';
+ const activity=chatRuns[state.active]?.activity||'Thinking…';
+ $('.chat-note').textContent=thinking?'Stop prevents further actions; an active provider request may take a moment to return.':B?.assistant?.configured?'AI uses recent messages and live profile tools · History is saved on this Mac':'AI connection is not set up · Open Settings';
  const first=expanded?0:Math.max(0,messages.length-(thinking?1:2)),sameThread=renderedChatThread===messages;
- if(!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode||renderedChatThinking!==thinking||renderedChangeCard!==card||renderedChatEnabled!==state.chatEnabled){
+ const signature=JSON.stringify([messages[0]?.id,messages.at(-1)?.id,messages.at(-1)?.text]);
+ if(!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode||renderedChatThinking!==thinking||renderedChangeCard!==card||renderedChatEnabled!==state.chatEnabled||renderedChatSignature!==signature){
   const active=document.activeElement,inCard=!!active?.closest('.change-card'),focusAttributes=inCard?['data-action','data-cancel','data-unqueue','data-apply','data-review-plan','aria-label'].map(key=>[key,active.getAttribute(key)]):null;
-  const follow=chatFollowLatest||!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode||renderedChatThinking!==thinking||!renderedChangeCard,scroll=log.scrollTop;
-  log.innerHTML=(!hasContent?chatWelcome():'')+(state.chatEnabled?messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'')).join(''):'')+card+(thinking?'<div class="assistant-thinking" role="status" aria-live="polite"><span>Thinking<span class="sr-only">…</span></span><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>':'');
+  const follow=chatFollowLatest||!sameThread||renderedChatMode!==mode||(!renderedChangeCard&&!!card),scroll=log.scrollTop;
+  log.innerHTML=(!hasContent?chatWelcome():'')+(chatOlderCounts[state.active]?'<p class="info-note">Showing the 200 most recent messages. Earlier history is retained locally.</p>':'')+(state.chatEnabled?messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'')).join(''):'')+card+(thinking?`<div class="assistant-thinking" role="status" aria-live="polite"><span>${esc(activity)}</span><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`:'');
   if(follow){chatFollowLatest=true;log.scrollTop=log.scrollHeight;}else log.scrollTop=scroll;
   if(inCard){const target=active.id==='change-card-title'?null:[...log.querySelectorAll('.change-card button')].find(button=>focusAttributes.every(([key,value])=>button.getAttribute(key)===value));(target||log.querySelector('#change-card-title'))?.focus({preventScroll:true});}
  }
+ const activityLabel=log.querySelector('.assistant-thinking>span');if(activityLabel)activityLabel.textContent=activity;
  renderedChatThread=messages;renderedChatCount=messages.length;renderedChatMode=mode;renderedChatThinking=thinking;renderedChangeCard=card;renderedChatEnabled=state.chatEnabled;
+ renderedChatSignature=signature;
  if(card){const height=log.querySelector('.change-card').getBoundingClientRect().height+$('.drawer-header').offsetHeight+20+(state.chatEnabled&&messages.length?70:0);dock.style.setProperty('--review-height',Math.ceil(height)+'px');}
  updateDrawerBounds();
 }

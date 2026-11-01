@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from .engine import Engine
 from .assistant import Assistant
+from .conversations import Conversations
 from .files import ManagerError
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -30,10 +31,11 @@ def tailnet_identity():
         return None, None
 
 
-def make_server(engine, port=8908, identity=None):
+def make_server(engine, port=8908, identity=None, assistant=None):
     hostname, owner = identity if identity is not None else tailnet_identity()
     token = secrets.token_urlsafe(32)
-    assistant = Assistant(engine) if hasattr(engine, "home") else None
+    assistant = assistant or (Assistant(engine) if hasattr(engine, "home") else None)
+    conversations = Conversations(engine, assistant) if assistant and hasattr(engine, 'store') else None
     local_hosts = {"127.0.0.1", "localhost", "[::1]"}
     hosts = local_hosts | ({hostname} if hostname else set())
 
@@ -89,6 +91,10 @@ def make_server(engine, port=8908, identity=None):
                 if route == "/api/health": return self.json({"name": "Vector", "version": "0.1.0", "pid": os.getpid()})
                 if route == "/api/bootstrap": return self.json({**(engine.bootstrap(query["profile"]) if query.get("profile") else engine.bootstrap()), "csrf": token, "assistant": assistant.status() if assistant else {"configured": False}})
                 if route == "/api/game-versions": return self.json(engine.game_versions())
+                if route == '/api/assistant/thread' and conversations:
+                    return self.json(conversations.thread(query.get('profile')))
+                if route.startswith('/api/assistant/runs/') and conversations:
+                    return self.json(conversations.get(route.split('/')[-1]))
                 if route == "/api/catalog":
                     p = engine.profile_record(query.get("profile"))
                     return self.json(engine.catalog.search(p["version"], query=query.get("q", "")[:200], selected=query.get("category", "All mods"), only_compatible=bool(p.get("version")) and query.get("compatible", "1") != "0", offset=max(0, int(query.get("offset", 0))), limit=min(60, max(1, int(query.get("limit", 36)))), collection=query.get("collection", "all")))
@@ -127,6 +133,12 @@ def make_server(engine, port=8908, identity=None):
                 if route == "/api/assistant/configuration":
                     if not assistant: raise ManagerError("Assistant unavailable")
                     return self.json(assistant.save_configuration(data))
+                if route == '/api/assistant/runs' and conversations:
+                    if set(data) != {'profile', 'text', 'requestId'}:raise ManagerError('Send only a profile, message and request identifier.')
+                    return self.json(conversations.start(data['profile'], data['text'], data['requestId']), 202)
+                if route == '/api/assistant/cancel' and conversations:
+                    if set(data) != {'run'}:raise ManagerError('Send an assistant run identifier.')
+                    return self.json(conversations.cancel(data['run']))
                 if route == "/api/assistant":
                     if not assistant: raise ManagerError("Assistant unavailable")
                     return self.json(assistant.run(data["profile"], data["messages"]))

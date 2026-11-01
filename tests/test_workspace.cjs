@@ -2,14 +2,59 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
-function renderer(preferences=null){
+function renderer(preferences=null,storage={}){
  const main={innerHTML:'',dataset:{}};
- const context=vm.createContext({chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:()=>JSON.stringify(preferences)},document:{querySelector:()=>main,getElementById:()=>null},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{}});
+ const context=vm.createContext({crypto:require('node:crypto').webcrypto,chatModes:{},chatSizes:{},profileGeneration:0,URLSearchParams,setTimeout:()=>0,clearTimeout:()=>{},localStorage:{getItem:key=>storage[key]??(key==='kerbal-manager-ui-v2'?JSON.stringify(preferences):null),setItem:(key,value)=>{storage[key]=value;}},document:{querySelector:()=>main,getElementById:()=>null},$:()=>main,icon:()=>'',esc:v=>String(v??''),renderChat:()=>{}});
  const source=readFileSync(new URL('../web/app.js',`file://${__filename}`),'utf8');
  vm.runInContext(source.split("document.addEventListener('click'")[0],context);
- vm.runInContext('renderChrome=()=>{};closeSidebar=()=>{};',context);
+ vm.runInContext('renderChrome=()=>{};closeSidebar=()=>{};toast=()=>{};',context);
  return {context,main};
 }
+test('conversation reload observes a saved run without resubmitting it',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];requests=[];api=async path=>{requests.push(path);return {profile:'one',messages:[{id:'saved.user',role:'user',text:'Saved question'}],run:{id:'saved',profile:'one',status:'running',activity:'Searching the catalog…'}}}`,context);
+ await vm.runInContext('loadConversation()',context);
+ assert.equal(vm.runInContext('messages[0].text',context),'Saved question');
+ assert.equal(vm.runInContext('thinkingInProfile()',context),true);
+ assert.equal(vm.runInContext('chatRuns.one.activity',context),'Searching the catalog…');
+ assert.deepEqual(Array.from(vm.runInContext('requests',context)),['assistant/thread?profile=one']);
+});
+test('drafts survive a new page context and unconfigured submission',async()=>{
+ const storage={},first=renderer(null,storage);
+ vm.runInContext(`state.active='one';saveChatDraft('one','Keep my draft')`,first.context);
+ const {context}=renderer(null,storage);
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];B={assistant:{configured:false}};settings=()=>{};toast=()=>{};input={value:'Keep my draft',focus(){}};$=()=>input`,context);
+ await vm.runInContext('submitChat()',context);
+ assert.equal(vm.runInContext('input.value',context),'Keep my draft');
+ assert.equal(vm.runInContext('chatDrafts.one',context),'Keep my draft');
+});
+test('a late conversation load cannot replace the current profile messages',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';messages=[{role:'user',text:'One'}];api=()=>new Promise(resolve=>{finishChatLoad=resolve});pending=loadConversation();state.active='two';profileGeneration++;messages=[{role:'user',text:'Two'}];finishChatLoad({profile:'one',messages:[{role:'assistant',text:'Old'}],run:null})`,context);
+ await vm.runInContext('pending',context);
+ assert.equal(vm.runInContext('messages[0].text',context),'Two');
+});
+test('a lost submission response reuses its identifier and preserves the draft',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];B={assistant:{configured:true}};messages=[];toast=()=>{};requestIds=[];api=async(path,data)=>{if(path==='assistant/runs')requestIds.push(data.requestId);throw Error('Offline')}`,context);
+ await vm.runInContext(`ask('Hello')`,context);await vm.runInContext(`ask('Hello')`,context);
+ assert.equal(vm.runInContext('requestIds.length',context),2);
+ assert.equal(vm.runInContext('requestIds[0]===requestIds[1]',context),true);
+ assert.equal(vm.runInContext('messages.length',context),0);
+});
+test('Stop targets the saved run in the selected profile',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';chatRuns.one={id:'run-one',profile:'one',status:'running'};chatRuns.two={id:'run-two',profile:'two',status:'running'};api=async(path,data)=>{stopped=data.run;return {...chatRuns.one,status:'stopping'}}`,context);
+ await vm.runInContext('stopChat()',context);
+ assert.equal(vm.runInContext('stopped',context),'run-one');assert.equal(vm.runInContext('chatRuns.two.status',context),'running');
+});
+test('an accepted submission stays accepted when the following history refresh fails',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'}];B={assistant:{configured:true}};messages=[];api=async(path,data)=>{if(path==='assistant/runs')return {id:data.requestId,profile:'one',status:'succeeded',effects:[]};throw Error('Refresh offline')}`,context);
+ const accepted=await vm.runInContext(`ask('Hello')`,context);
+ assert.equal(accepted,true);
+ assert.equal(vm.runInContext('messages[0].text',context),'Hello');
+});
 test('unavailable setup offers Configuration without losing the selected record',async()=>{
  const {context,main}=renderer();
  vm.runInContext(`state.profiles=[{id:'missing',name:'Old installation',path:'/old/KSP',available:false}];state.active='missing';discover=()=>{throw Error('Unavailable catalog loaded')};`,context);
@@ -82,8 +127,8 @@ test('late release detail responses do not replace a newer selection',async()=>{
 });
 test('switching during assistant refresh cannot apply old-profile effects',async()=>{
  const {context}=renderer();
- vm.runInContext(`state.profiles=[{id:'one',name:'One',managed:true},{id:'two',name:'Two',managed:true}];state.active='one';B={assistant:{configured:true},queue:[]};messages=[];chatThreads.one=messages;renderChrome=()=>{};api=path=>path==='assistant'?Promise.resolve({text:'Checked',effects:[{type:'diagnose',result:{profile:'one',checks:[]}}]}):new Promise(resolve=>{finishBootstrap=resolve});pending=ask('Check this setup');`,context);
- await Promise.resolve();
+ vm.runInContext(`state.profiles=[{id:'one',name:'One',managed:true},{id:'two',name:'Two',managed:true}];state.active='one';B={assistant:{configured:true},queue:[]};messages=[];chatThreads.one=messages;renderChrome=()=>{};api=path=>path==='assistant/runs'?Promise.resolve({id:'saved-run',profile:'one',status:'succeeded',text:'Checked',effects:[{type:'diagnose',result:{profile:'one',checks:[]}}]}):path.startsWith('assistant/thread')?Promise.resolve({profile:'one',messages:[],run:{id:'saved-run',profile:'one',status:'succeeded'}}):new Promise(resolve=>{finishBootstrap=resolve});pending=ask('Check this setup');`,context);
+ for(let i=0;i<10&&vm.runInContext('typeof finishBootstrap',context)==='undefined';i++)await Promise.resolve();
  vm.runInContext(`state.active='two';profileGeneration++;B={assistant:{configured:true},queue:[]};finishBootstrap({active:'one',profiles:state.profiles,queue:[],activeJob:null,assistant:{configured:true}})`,context);
  await vm.runInContext('pending',context);
  assert.equal(vm.runInContext('state.active',context),'two');assert.equal(vm.runInContext('lastDiagnosis',context),null);
@@ -101,7 +146,7 @@ test('idle status refresh re-enables Play after the game exits',async()=>{
 });
 test('assistant effect processing stops if a profile changes during navigation',async()=>{
  const {context}=renderer();
- vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'},{id:'two',name:'Two'}];B={assistant:{configured:true},queue:[]};messages=[];renderChrome=()=>{};api=async path=>path==='assistant'?{text:'Result',effects:[{type:'browse'},{type:'diagnose',result:{profile:'one'}}]}:{active:'one',profiles:state.profiles,assistant:{configured:true},queue:[]};go=async()=>{state.active='two';profileGeneration++};`,context);
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'},{id:'two',name:'Two'}];B={assistant:{configured:true},queue:[]};messages=[];renderChrome=()=>{};api=async path=>path==='assistant/runs'?{id:'saved-run',profile:'one',status:'succeeded',text:'Result',effects:[{type:'browse'},{type:'diagnose',result:{profile:'one'}}]}:path.startsWith('assistant/thread')?{profile:'one',messages:[],run:{id:'saved-run',profile:'one',status:'succeeded'}}:{active:'one',profiles:state.profiles,assistant:{configured:true},queue:[]};go=async()=>{state.active='two';profileGeneration++};`,context);
  await vm.runInContext(`ask('Show and check mods')`,context);
  assert.equal(vm.runInContext('state.active',context),'two');assert.equal(vm.runInContext('lastDiagnosis',context),null);
 });
@@ -127,7 +172,7 @@ test('opening another mod closes the previous one and ignores its late response'
 
 test('thinking belongs to the requesting profile and clears after a failed response',async()=>{
  const {context}=renderer();
- vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'},{id:'two',name:'Two'}];B={assistant:{configured:true}};messages=[];renderChrome=()=>{};api=()=>new Promise((resolve,reject)=>{failRequest=reject});pending=ask('Hello');`,context);
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One'},{id:'two',name:'Two'}];B={assistant:{configured:true}};messages=[];renderChrome=()=>{};api=path=>path==='assistant/runs'?new Promise((resolve,reject)=>{failRequest=reject}):Promise.reject(Error('Fixture failure'));pending=ask('Hello');`,context);
  assert.equal(vm.runInContext('thinkingInProfile()',context),true);
  vm.runInContext(`state.active='two'`,context);assert.equal(vm.runInContext('thinkingInProfile()',context),false);
  vm.runInContext(`failRequest(Error('Fixture failure'))`,context);await vm.runInContext('pending',context);

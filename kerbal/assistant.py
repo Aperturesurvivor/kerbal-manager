@@ -162,39 +162,60 @@ class Assistant:
                 old=self.engine.queue(identifier,[*old,request],expected=old)
             effects.append({'type':'queue'});return {'queued':old,'gameFilesChanged':False,'requiresHumanReviewAndApply':True}
 
-    def run(self,identifier,messages):
+    def run(self,identifier,messages,progress=lambda event,effects:None,cancelled=lambda:False):
         history=self.validate_messages(messages)
         if not self.status()['configured']:raise ManagerError('Add an API key in Settings → AI connection.')
         if not self.lock.acquire(blocking=False):raise ManagerError('Another assistant request is still running.')
         effects=[]
+        def stopped():
+            return {'text':'Stopped. Review any completed actions and queued requests before continuing.','effects':effects,'cancelled':True}
         try:
             profile=self.engine.profile_record(identifier)
             context={'name':profile['name'],'version':profile.get('version'),'managed':profile['managed'],'configured':not profile.get('draft',False)}
             config=self.configuration();model=config['model'];deadline=time.monotonic()+100;calls=0
             for _ in range(6):
+                if cancelled():return stopped()
                 remaining=deadline-time.monotonic()
                 if remaining<1:break
                 payload={'model':model,'instructions':INSTRUCTIONS+'\nSelected profile: '+json.dumps(context),'input':list(history),'tools':TOOLS,'parallel_tool_calls':False,'store':False,'include':['reasoning.encrypted_content'],'reasoning':{'effort':'low'},'max_output_tokens':3000}
+                progress({'label':'Thinking…'},effects)
                 try:response=self.request(payload,min(45,remaining),config)
                 except ManagerError:
-                    if effects:return {'text':'The provider connection stopped after some actions completed. Review the current page and any queued requests before continuing.','effects':effects}
+                    if cancelled():return stopped()
+                    if effects:return {'text':'The provider connection stopped after some actions completed. Review the current page and any queued requests before continuing.','effects':effects,'partial':True}
                     raise
+                if cancelled():return stopped()
+                if not isinstance(response,dict):raise ManagerError('The model returned an invalid response.')
                 output=response.get('output',[])
-                if not isinstance(output,list):raise ManagerError('The model returned an invalid response.')
+                if not isinstance(output,list) or any(not isinstance(item,dict) for item in output):raise ManagerError('The model returned an invalid response.')
                 functions=[item for item in output if item.get('type')=='function_call']
                 if not functions:
-                    text='\n'.join(c.get('text','') for item in output if item.get('type')=='message' for c in item.get('content',[]) if c.get('type')=='output_text').strip()
+                    chunks=[]
+                    for item in output:
+                        if item.get('type')!='message':continue
+                        content=item.get('content',[])
+                        if not isinstance(content,list) or any(not isinstance(c,dict) for c in content):raise ManagerError('The model returned an invalid response.')
+                        for c in content:
+                            if c.get('type')=='output_text':
+                                if not isinstance(c.get('text'),str):raise ManagerError('The model returned an invalid response.')
+                                chunks.append(c['text'])
+                    text='\n'.join(chunks).strip()
                     if text:return {'text':text[:12000],'effects':effects}
                     raise ManagerError('The model returned no readable response. Try a shorter request.')
                 history.extend(output)
                 for item in functions:
+                    if cancelled():return stopped()
                     calls+=1
                     if calls>8:break
+                    name=item.get('name')
+                    labels={'search_mods':'Searching the catalog…','inspect_mod':'Reading mod details…','installed_mods':'Checking installed mods…','navigate':'Opening the workspace…','diagnose':'Checking this setup…','queue_mod':'Preparing a change request…'}
+                    progress({'label':labels.get(name,'Checking a tool request…'),'tool':name if isinstance(name,str) else ''},effects)
                     try:
                         args=json.loads(item.get('arguments','{}'))
                         result=self.execute(item.get('name'),args,profile,effects)
                     except (ValueError,KeyError,TypeError):result={'error':'Invalid tool arguments.'}
                     except (ManagerError,OSError):result={'error':'This action is unavailable for the selected profile. Open Configuration or use the normal UI to review the issue.'}
+                    progress({'label':'Tool completed','tool':name if isinstance(name,str) else ''},effects)
                     history.append({'type':'function_call_output','call_id':item.get('call_id',''),'output':json.dumps(result)})
                 if calls>8:break
             return {'text':'I reached the action limit for this request. Review the current page and any queued requests, then ask a narrower follow-up.','effects':effects}
