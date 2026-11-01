@@ -1,0 +1,197 @@
+{
+  "app": "220200",
+  "platform": "macos",
+  "checked": "2026-10-31",
+  "metadataSource": "https://api.steamcmd.net/v1/info/220200",
+  "versions": [
+    {
+      "version": "1.12.5",
+      "branch": "public",
+      "build": "10132464",
+      "depot": "220202",
+      "manifest": "6145727205642015120",
+      "installedBytes": 4977026219,
+      "downloadBytes": 1755019184
+    },
+    {
+      "version": "1.12.4",
+      "branch": "1.12.4",
+      "build": "9030866",
+      "depot": "220202",
+      "manifest": "3774904624318138435",
+      "installedBytes": 4772452486,
+      "downloadBytes": 1693450400
+    },
+    {
+      "version": "1.12.3",
+      "branch": "1.12.3",
+      "build": "7646373",
+      "depot": "220202",
+      "manifest": "8806833249074869924",
+      "installedBytes": 4772450274,
+      "downloadBytes": 1693449888
+    },
+    {
+      "version": "1.12.2",
+      "branch": "1.12.2",
+      "build": "7103538",
+      "depot": "220202",
+      "manifest": "7656777426375750426",
+      "installedBytes": 4772447108,
+      "downloadBytes": 1693454896
+    },
+    {
+      "version": "1.12.1",
+      "branch": "1.12.1",
+      "build": "6930662",
+      "depot": "220202",
+      "manifest": "5356001374628730416",
+      "installedBytes": 4725099524,
+      "downloadBytes": 1685880016
+    },
+    {
+      "version": "1.11.2",
+      "branch": "1.11.2",
+      "build": "6326759",
+      "depot": "220202",
+      "manifest": "8069014838116433132",
+      "installedBytes": 4236677870,
+      "downloadBytes": 1471298944
+    },
+    {
+      "version": "1.11.1",
+      "branch": "1.11.1",
+      "build": "6142766",
+      "depot": "220202",
+      "manifest": "7928498712183799400",
+      "installedBytes": 4236675534,
+      "downloadBytes": 1471286528
+    },
+    {
+      "version": "1.10.1",
+      "branch": "1.10.1",
+      "build": "5316455",
+      "depot": "220202",
+      "manifest": "8851593984355385951",
+      "installedBytes": 4074261555,
+      "downloadBytes": 1405317760
+    },
+    {
+      "version": "1.9.1",
+      "branch": "1.9.1",
+      "build": "4702457",
+      "depot": "220202",
+      "manifest": "4501434806990726305",
+      "installedBytes": 3704725040,
+      "downloadBytes": 1257040560
+    },
+    {
+      "version": "1.9.0",
+      "branch": "1.9.0",
+      "build": "4661359",
+      "depot": "220202",
+      "manifest": "2255745966458113594",
+      "installedBytes": 3704723497,
+      "downloadBytes": 1257041696
+    },
+    {
+      "version": "1.8.1",
+      "branch": "1.8.1",
+      "build": "4326512",
+      "depot": "220202",
+      "manifest": "549815463394100226",
+      "installedBytes": 3395872856,
+      "downloadBytes": 1153874528
+    },
+    {
+      "version": "1.8.0",
+      "branch": "1.8.0",
+      "build": "4287499",
+      "depot": "220202",
+      "manifest": "7511907543456793077",
+      "installedBytes": 3393015347,
+      "downloadBytes": 1149390432
+    },
+    {
+      "version": "1.7.3",
+      "branch": "1.7.3",
+      "build": "3999662",
+      "depot": "220202",
+      "manifest": "9113582609176786531",
+      "installedBytes": 3015585420,
+      "downloadBytes": 1018459520
+    },
+    {
+      "version": "1.7.2",
+      "branch": "1.7.2",
+      "build": "3913153",
+      "depot": "220202",
+      "manifest": "4374480726853510700",
+      "installedBytes": 3005342546,
+      "downloadBytes": 1003949920
+    },
+    {
+      "version": "1.6.1",
+      "branch": "1.6.1",
+      "build": "3452649",
+      "depot": "220202",
+      "manifest": "6666428787975169219",
+      "installedBytes": 2436225738,
+      "downloadBytes": 727833360
+    },
+    {
+      "version": "1.5.1",
+      "branch": "1.5.1",
+      "build": "3223257",
+      "depot": "220202",
+      "manifest": "380463112953947299",
+      "installedBytes": 2330202441,
+      "downloadBytes": 691834944
+    },
+    {
+      "version": "1.4.5",
+      "branch": "previous_1.4.5",
+      "build": "2961029",
+      "depot": "220202",
+      "manifest": "1160680241083778874",
+      "installedBytes": 2257287659,
+      "downloadBytes": 671516096
+    },
+    {
+      "version": "1.3.1",
+      "branch": "previous_1.3.1",
+      "build": "2657286",
+      "depot": "220202",
+      "manifest": "740055444469864354",
+      "installedBytes": 2052852251,
+      "downloadBytes": 599846560
+    },
+    {
+      "version": "1.2.2",
+      "branch": "previous_1.2.2",
+      "build": "1500590",
+      "depot": "220202",
+      "manifest": "3633210240674104545",
+      "installedBytes": 2029877886,
+      "downloadBytes": 655264032
+    },
+    {
+      "version": "1.1.3",
+      "branch": "previous_1.1.3",
+      "build": "2657252",
+      "depot": "220202",
+      "manifest": "599211966616941676",
+      "installedBytes": 2435106301,
+      "downloadBytes": 674788480
+    },
+    {
+      "version": "1.0.5",
+      "branch": "previous",
+      "build": "6108149",
+      "depot": "220202",
+      "manifest": "59693741800506060",
+      "installedBytes": 1596371564,
+      "downloadBytes": 548393264
+    }
+  ]
+}

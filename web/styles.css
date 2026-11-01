@@ -193,3 +193,7 @@ main>.filter-bar{max-width:800px;margin-left:auto;margin-right:auto}
 @media(max-width:700px){
  .window-header{display:none}.sidebar{padding-top:22px}.sidebar-mobile-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding:0 12px}.sidebar-mobile-header .brand{height:32px}.sidebar-mobile-header .brand-icon{width:32px;height:32px}.sidebar-mobile-header .brand-name{font-size:21px;font-weight:500;letter-spacing:-.5px}
 }
+
+.steam-sign-in{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0}.steam-sign-in img{width:min(300px,100%);height:auto;background:#fff;border-radius:12px;padding:12px}.steam-sign-in p{font-size:13px;color:var(--secondary);text-align:center}.game-advanced{margin-top:20px}.game-advanced summary{cursor:pointer;color:var(--secondary);font-size:13px}.game-advanced .info-note{padding:12px 0}
+
+.steam-connect{padding:12px 0;max-width:420px;margin:auto}.steam-connect>.button{width:100%;margin:8px 0}.steam-connect .info-note{padding:8px 0;font-size:13px}.steam-client-link{display:inline-flex;margin-top:16px}

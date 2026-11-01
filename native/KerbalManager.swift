@@ -233,11 +233,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = navigationAction.request.url else { decisionHandler(.cancel); return }
         if url.scheme == "http", url.host == "127.0.0.1", url.port == 8908 { decisionHandler(.allow); return }
+        if ["steam://install/220200", "steam://gameproperties/220200/betas"].contains(url.absoluteString), navigationAction.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
         if ["https", "http", "mailto"].contains(url.scheme ?? ""), navigationAction.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
         decisionHandler(.cancel)
     }
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = navigationAction.request.url, ["https", "http", "mailto"].contains(url.scheme ?? "") { NSWorkspace.shared.open(url) }
+        if let url = navigationAction.request.url, ["steam://install/220200", "steam://gameproperties/220200/betas"].contains(url.absoluteString) { NSWorkspace.shared.open(url) }
         return nil
     }
 }

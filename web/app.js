@@ -48,7 +48,7 @@ function renderChrome(){
  const attention=lastJob&&['failed','interrupted','cancelled'].includes(lastJob.status);
  $('#queue-status').hidden=!busy&&!queue().length&&!attention;
  $('#queue-status').textContent=busy?'View operation':attention?'Operation result':`Review ${queue().length} change${queue().length===1?'':'s'}`;
- document.querySelector('[data-action="launch"]').disabled=!profile()?.available||busy||profile()?.running||profile()?.needsRecovery;
+ document.querySelector('[data-action="launch"]').disabled=!profile()||(!profile()?.available&&!profile()?.draft)||busy||profile()?.running||profile()?.needsRecovery;
  document.querySelector('[data-action="new-profile"]').disabled=busy;
  document.querySelectorAll('[data-profile-options]').forEach(button=>button.disabled=busy);
  paintTheme();positionSelections();renderChat();
@@ -84,11 +84,11 @@ async function switchProfile(id){
 }
 async function go(next){++detailSequence;page=next==='mods'?modsView:next;if(page==='installed'||page==='discover')modsView=page;selected=null;expandedMod=null;closeSidebar();renderChrome();await renderPage();$('#main').scrollTop=0;}
 function heading(title,subtitle,actions=''){return `<div class="page-heading"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${actions?`<div class="heading-actions">${actions}</div>`:''}</div>`;}
-function setupNotice(){return `<section class="setup-empty"><h2>Choose a game installation</h2><p>You can finish setting up this profile in Configuration.</p><button class="button button-primary" data-page="configuration">Configure profile</button></section>`;}
+function setupNotice(){return `<section class="setup-empty"><h2>Choose a game version</h2><p>You can finish setting up this profile in Configuration.</p><button class="button button-primary" data-page="configuration">Configure profile</button></section>`;}
 function unavailable(){const p=profile();$('#page-content').innerHTML=heading('Installation unavailable','The saved folder could not be read.')+`<section class="configuration-row"><div><h2>${esc(p.name)}</h2><p class="break-path">${esc(p.path)}</p><p>Your profile and pending changes are retained.</p></div><button class="button button-outline" data-page="configuration">Open Configuration</button></section>`;}
 async function renderPage(){
  if(page==='chat'){$('#page-content').innerHTML='';renderChat();return;}
- if(!profile()){$('#page-content').innerHTML=heading('Create a profile','Choose a game installation whenever you’re ready.')+`<button class="button button-primary" data-action="new-profile">${icon('plus')}New profile</button>`;return;}
+ if(!profile()){$('#page-content').innerHTML=heading('Create a profile','Choose a game version whenever you’re ready.')+`<button class="button button-primary" data-action="new-profile">${icon('plus')}New profile</button>`;return;}
  if(!profile().available&&!profile().draft&&page!=='configuration'){unavailable();return;}
  if(page==='installed')renderInstalled();
  if(page==='discover')await renderDiscover();
@@ -110,7 +110,7 @@ function detailAttributes(id){return `data-detail="${esc(id)}" aria-expanded="fa
 function detailChevron(){return icon('chevronDown').replace('<svg','<svg class="mod-chevron" aria-hidden="true"');}
 function installedRows(items){return items.length?`<div class="data-list">${items.map(m=>modEntry(m,`<div class="data-row"><button class="row-name" ${detailAttributes(m.id)}><span class="row-icon">${icon('box')}</span><span><strong>${esc(m.name)}</strong><small>${esc(m.author)}</small></span>${detailChevron()}</button><span class="row-version">${esc(displayVersion(m.installedVersion||m.version))}</span><button class="icon-button" data-remove="${esc(m.id)}" aria-label="Queue removal of ${esc(m.name)}" ${!profile().managed||busy?'disabled':''}>${icon('trash')}</button></div>`)).join('')}</div>`:`<div class="setup-empty"><p>${installedQuery?'No matching installed mods.':'No CKAN-managed mods installed yet.'}</p><button class="button button-outline" data-page="discover">Browse mods</button></div>`;}
 async function renderDiscover(){
- $('#page-content').innerHTML=heading('Mods',profile().draft?'Choose a game installation to check compatibility.':'Find your next addition.')+modsPicker()+`<label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"><kbd>⌘ K</kbd></label><div class="filter-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div></div><div class="catalog-options"><select id="catalog-collection" aria-label="Catalog collection"><option value="popular" ${collection==='popular'?'selected':''}>Popular 100</option><option value="all" ${collection==='all'?'selected':''}>All mods</option></select><label><input id="compatible-only" type="checkbox" ${onlyCompatible&&!profile().draft?'checked':''} ${profile().draft?'disabled':''}>${profile().draft?'Choose a game version for compatibility':'Compatible with KSP '+esc(profile().version)}</label></div><div id="catalog"><p class="info-note">Reading catalog…</p></div>`;
+ $('#page-content').innerHTML=heading('Mods',profile().draft?'Choose a game version to check compatibility.':'Find your next addition.')+modsPicker()+`<label class="search-wrap">${icon('search')}<input id="mod-search" type="search" value="${esc(query)}" placeholder="Search mods, authors, or descriptions" aria-label="Search mods"><kbd>⌘ K</kbd></label><div class="filter-track selection-track"><div class="selection-highlight" aria-hidden="true" hidden></div><div class="filter-bar" aria-label="Mod categories">${['All mods','Visuals','Parts','Gameplay','Utilities'].map(c=>`<button class="filter-button ${category===c?'active':''}" data-category="${c}" aria-pressed="${category===c}">${c}</button>`).join('')}</div></div><div class="catalog-options"><select id="catalog-collection" aria-label="Catalog collection"><option value="popular" ${collection==='popular'?'selected':''}>Popular 100</option><option value="all" ${collection==='all'?'selected':''}>All mods</option></select><label><input id="compatible-only" type="checkbox" ${onlyCompatible&&!profile().draft?'checked':''} ${profile().draft?'disabled':''}>${profile().draft?'Choose a game version for compatibility':'Compatible with KSP '+esc(profile().version)}</label></div><div id="catalog"><p class="info-note">Reading catalog…</p></div>`;
  positionSelections();await loadCatalog();
 }
 async function loadCatalog(){
@@ -131,7 +131,7 @@ function renderCatalog(){
 }
 function renderConfiguration(){
  const p=profile();
- $('#page-content').innerHTML=heading('Configuration','Manage this setup.')+`<section class="configuration-row"><div><h2>Game version</h2><p>${p.draft?'Choose an owned game installation when you’re ready.':`KSP ${esc(p.version)} · ${p.managed?'Independent profile':'View-only installation'}`}</p>${p.path?`<p class="break-path">${esc(p.path)}</p>`:''}</div><button class="button button-outline" data-action="configure" ${busy?'disabled':''}>${p.draft?'Choose installation':'Try another version'}</button></section><section class="configuration-row"><div><h2>Installations</h2><p>Add an installed KSP version from this Mac.</p></div><button class="button button-outline" data-action="add-installation">Add installation</button></section>${!p.draft?`<section class="configuration-row"><div><h2>Diagnostics</h2><p>Inspect files, dependencies, and startup evidence.</p></div><button class="button button-outline" data-action="scan" ${!p.available?'disabled':''}>Run diagnostics</button></section><section class="configuration-row"><div><h2>Recovery points</h2><p>Restore mods and configuration. Saves stay in place.</p></div><button class="button button-outline" data-action="history" ${!p.available||!p.managed?'disabled':''}>View recovery points</button></section><section class="configuration-row"><div><h2>Catalog</h2><p>${B.catalog.available?`${B.catalog.total.toLocaleString()} cached packages`:'No cached catalog'}${!p.managed?' · Requires a managed profile to refresh':''}</p></div><button class="button button-outline" data-action="refresh" ${busy||!p.available||!p.managed?'disabled':''}>Refresh catalog</button></section>`:''}${recentOperations().length?`<section class="configuration-row"><div><h2>Recent operations</h2><p>Review completed, failed, or interrupted work.</p></div><button class="button button-outline" data-action="activity">View results</button></section>`:''}${p.needsRecovery?'<p class="info-note">This profile needs recovery before further changes or Play. Close its game and restore a recovery point.</p>':''}`;
+ $('#page-content').innerHTML=heading('Configuration','Manage this setup.')+`<section class="configuration-row"><div><h2>Game version</h2><p>${p.draft?'Choose a version. Vector finds or downloads the game for you.':`KSP ${esc(p.version)} · ${p.managed?'Independent profile':'View-only installation'}`}</p>${p.path?`<p class="break-path">${esc(p.path)}</p>`:''}</div><button class="button button-outline" data-action="configure" ${busy?'disabled':''}>${p.draft?'Choose version':'Try another version'}</button></section>${!p.draft?`<section class="configuration-row"><div><h2>Diagnostics</h2><p>Inspect files, dependencies, and startup evidence.</p></div><button class="button button-outline" data-action="scan" ${!p.available?'disabled':''}>Run diagnostics</button></section><section class="configuration-row"><div><h2>Recovery points</h2><p>Restore mods and configuration. Saves stay in place.</p></div><button class="button button-outline" data-action="history" ${!p.available||!p.managed?'disabled':''}>View recovery points</button></section><section class="configuration-row"><div><h2>Catalog</h2><p>${B.catalog.available?`${B.catalog.total.toLocaleString()} cached packages`:'No cached catalog'}${!p.managed?' · Requires a managed profile to refresh':''}</p></div><button class="button button-outline" data-action="refresh" ${busy||!p.available||!p.managed?'disabled':''}>Refresh catalog</button></section>`:''}${recentOperations().length?`<section class="configuration-row"><div><h2>Recent operations</h2><p>Review completed, failed, or interrupted work.</p></div><button class="button button-outline" data-action="activity">View results</button></section>`:''}${p.needsRecovery?'<p class="info-note">This profile needs recovery before further changes or Play. Close its game and restore a recovery point.</p>':''}`;
 }
 function openDialog(title,subtitle,body,footer='',kind='generic'){
  if($('#overlay').hidden)focusReturn=document.activeElement;modalKind=kind;
@@ -150,7 +150,7 @@ function renderDetail(animate=true){
  let body='';
  if(detailTab==='Overview'){
   const art=m.media?.images?.[0];
-  body=(art?`<button class="publisher-cover" data-gallery-index="0" aria-label="Open publisher gallery"><img src="${esc(art.path)}" alt="${esc(art.alt||m.name)}"></button><p class="image-credit"><a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${esc(art.credit)} ${icon('arrowUpRight')}</a></p>`:'')+`<p class="detail-description">${esc(m.detail)}</p><dl class="detail-meta"><div><dt>COMPATIBILITY</dt><dd>${p.draft?'Choose a game installation':m.compatible?'Declared compatible with KSP '+esc(p.version):'Not declared compatible with KSP '+esc(p.version)}</dd></div><div><dt>DOWNLOAD</dt><dd>${bytes(m.size)}</dd></div><div><dt>LICENSE</dt><dd>${esc(Array.isArray(m.license)?m.license.join(', '):m.license)}</dd></div></dl><div class="detail-links">${['homepage','repository','manual','bugtracker'].filter(k=>m.resources[k]).map(k=>`<a href="${esc(m.resources[k])}" target="_blank" rel="noopener noreferrer">${({homepage:'Homepage',repository:'Source',manual:'Documentation',bugtracker:'Issues'})[k]} ${icon('arrowUpRight')}</a>`).join('')}</div>`;
+  body=(art?`<button class="publisher-cover" data-gallery-index="0" aria-label="Open publisher gallery"><img src="${esc(art.path)}" alt="${esc(art.alt||m.name)}"></button><p class="image-credit"><a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${esc(art.credit)} ${icon('arrowUpRight')}</a></p>`:'')+`<p class="detail-description">${esc(m.detail)}</p><dl class="detail-meta"><div><dt>COMPATIBILITY</dt><dd>${p.draft?'Choose a game version':m.compatible?'Declared compatible with KSP '+esc(p.version):'Not declared compatible with KSP '+esc(p.version)}</dd></div><div><dt>DOWNLOAD</dt><dd>${bytes(m.size)}</dd></div><div><dt>LICENSE</dt><dd>${esc(Array.isArray(m.license)?m.license.join(', '):m.license)}</dd></div></dl><div class="detail-links">${['homepage','repository','manual','bugtracker'].filter(k=>m.resources[k]).map(k=>`<a href="${esc(m.resources[k])}" target="_blank" rel="noopener noreferrer">${({homepage:'Homepage',repository:'Source',manual:'Documentation',bugtracker:'Issues'})[k]} ${icon('arrowUpRight')}</a>`).join('')}</div>`;
  }
  if(detailTab==='Dependencies')body=m.depends.length?m.depends.map(d=>`<div class="dependency"><strong>${esc(d.name||(d.any_of||[]).map(x=>x.name).join(' or '))}</strong><span>Resolved by CKAN before Apply</span></div>`).join(''):'<p class="info-note">No required dependencies declared for this release.</p>';
  if(detailTab==='Versions')body=`<label class="field">Release<select id="release-select" aria-label="Mod version">${m.versions.map(v=>`<option value="${esc(v.version)}" ${v.version===m.version?'selected':''}>${esc(displayVersion(v.version))}${p.draft?'':v.compatible?' · compatible':' · different KSP version'}</option>`).join('')}</select></label><p class="info-note">Compatibility comes from publisher metadata. CKAN checks dependencies and conflicts when resolving your plan.</p>`;
@@ -211,7 +211,7 @@ function openGallery(index=0){
  openDialog(selected.name,`Publisher artwork · ${index+1} of ${images.length}`,`<figure class="gallery-view"><img src="${esc(art.path)}" alt="${esc(art.alt||selected.name)}"><figcaption>${esc(art.credit)} · Not release-specific <a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">View source</a></figcaption></figure>`,`<button class="button button-outline" data-action="back-detail">Back to mod</button><div class="gallery-arrows"><button class="button button-outline" data-gallery-index="${index-1}">Previous</button><button class="button button-outline" data-gallery-index="${index+1}">Next</button></div>`,'gallery');
 }
 async function addInstall(id,version){
- if(profile().draft){await go('configuration');configureProfile();return;}
+ if(profile().draft){await go('configuration');await configureProfile();return;}
  if(!profile().managed){editProfile(state.active,'duplicate');return;}
  if(busy)throw Error('Wait for the current operation to finish.');
  if(queue().some(q=>q.type!=='install'))throw Error('Apply or clear pending removals before queuing installations.');
@@ -256,12 +256,25 @@ function planCard(plan){
  const requested=new Set(plan.requests.map(q=>q.id));
  return changeCard('Review resolved plan',`${p.name} · KSP ${p.version}`,`${plan.used?'<p class="info-note">This plan has already been applied.</p>':plan.expired?'<p class="info-note">This plan is over 30 minutes old. Resolve a fresh plan before applying.</p>':''}<p class="info-note">Apply changes modifies this profile’s files. A recovery point is created first. Saves stay in place.</p>${plan.changes.map(m=>`<div class="queue-row"><div><span class="row-icon">${icon(m.type==='install'?'plus':'trash')}</span><div><strong>${esc(m.name)}</strong><small>${m.type==='install'?'Install':'Remove'} · ${esc(displayVersion(m.version))} · ${requested.has(m.id)?'Requested':m.type==='install'?'Required dependency':'Dependent removal'}</small></div></div><span class="mono muted">${m.type==='install'?bytes(m.size):''}</span></div>`).join('')}<div class="queue-summary"><span>Download ${bytes(plan.downloadBytes)}</span><span>${bytes(B.freeBytes)} free</span></div><details class="resolver-evidence"><summary>CKAN resolver output</summary><pre>${esc(plan.output)}</pre></details>`,`<button class="button button-outline" data-action="revise">Revise requests</button><button class="button button-primary" data-apply="${esc(plan.id)}" ${busy||plan.profile!==state.active||!p.available||!p.managed||plan.used||plan.expired?'disabled':''}>Apply changes</button>`);
 }
+function steamAuthMarkup(job){
+ const auth=job.steamAuth;if(!auth)return '';
+ if(auth.qrSvg)return `<div class="steam-sign-in"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(auth.qrSvg)}" alt="Steam sign-in QR code"><p>Scan with the Steam mobile app and approve the sign-in. Your Steam password stays in Steam.</p></div>`;
+ if(auth.phase==='steam-client')return `<section class="steam-connect"><p class="info-note">Use Steam’s own sign-in and install controls. ${auth.version==='1.12.5'?'Install the game in Steam.':`Select KSP ${esc(auth.version)} in Steam’s Game Versions &amp; Betas, then let Steam finish installing.`} Vector detects the finished game and continues automatically.</p>${auth.version!=='1.12.5'?'<a class="button button-outline steam-client-link" href="steam://gameproperties/220200/betas">Choose version in Steam</a>':''}<a class="button button-primary steam-client-link" href="steam://install/220200">Install in Steam</a></section>`;
+ if(auth.phase!=='method')return `<p class="info-note">${esc(auth.message||'Waiting for Steam…')}</p>`;
+ return `<section class="steam-connect"><p class="info-note">Choose where to approve access. Vector never asks for your Steam password.</p><button class="button button-primary" data-steam-qr="${esc(job.id)}" data-steam-input="${esc(auth.inputId)}">Approve with Steam mobile</button><button class="button button-outline" data-steam-client="${esc(job.id)}" data-steam-input="${esc(auth.inputId)}">Use Steam client</button><p class="info-note">Mobile approval lets Vector download the exact version automatically. The Steam client option uses Steam’s own installation controls.</p></section>`;
+}
+function updateJobDetail(job){
+ const detail=$('#job-detail');if(!detail)return;
+ const signature=JSON.stringify([job.status,job.message,job.steamAuth||null,job.log||'',job.snapshot||'']);
+ if(detail.dataset.renderKey===signature)return;
+ detail.dataset.renderKey=signature;detail.innerHTML=jobBody(job);
+}
 function jobBody(job){
- return `<div class="queue-notice">${icon(['failed','interrupted'].includes(job.status)?'alert':'pulse')}<span>${esc(job.message)}</span></div>${['queued','running'].includes(job.status)?'<div class="scan-progress"><span></span></div>':''}${job.snapshot?'<p class="info-note">Recovery point saved before file changes. Saves are preserved.</p>':''}${job.log?`<details class="resolver-evidence"><summary>Operation output</summary><pre>${esc(job.log)}</pre></details>`:''}`;
+ return `<div class="queue-notice">${icon(['failed','interrupted'].includes(job.status)?'alert':'pulse')}<span>${esc(job.message)}</span></div>${job.steamAuth?steamAuthMarkup(job):['queued','running'].includes(job.status)?'<div class="scan-progress"><span></span></div>':''}${job.snapshot?'<p class="info-note">Recovery point saved before file changes. Saves are preserved.</p>':''}${job.log?`<details class="resolver-evidence"><summary>Operation output</summary><pre>${esc(job.log)}</pre></details>`:''}`;
 }
 function changeJobCard(job){
  const owner=state.profiles.find(p=>p.id===job.profile);
- return changeCard(job.label,`${owner?.name||'Profile operation'} · ${job.status}`,jobBody(job),`<span>${esc(job.status)}</span>${['queued','running'].includes(job.status)?`<button class="button button-outline" data-cancel="${esc(job.id)}">Cancel safely</button>`:`<button class="button button-outline" data-action="dismiss-job">Close</button>`}${job.status==='succeeded'&&job.label==='Resolve change plan'&&job.result?.id?`<button class="button button-primary" data-review-plan="${esc(job.result.id)}">Review plan</button>`:''}`);
+ return changeCard(job.label,`${job.targetName||owner?.name||'Profile operation'} · ${job.status}`,jobBody(job),`<span>${esc(job.status)}</span>${['queued','running'].includes(job.status)?`<button class="button button-outline" data-cancel="${esc(job.id)}">Cancel safely</button>`:`<button class="button button-outline" data-action="dismiss-job">Close</button>`}${job.gameVersion&&['failed','cancelled','interrupted'].includes(job.status)?`<button class="button button-primary" data-retry-game="${esc(job.id)}">Retry setup</button>`:''}${job.status==='succeeded'&&job.label==='Resolve change plan'&&job.result?.id?`<button class="button button-primary" data-review-plan="${esc(job.result.id)}">Review plan</button>`:''}`);
 }
 function updateChangeJob(job){
  const card=changeCards[job.profile];if(card?.kind!=='job'||card.job.id!==job.id)return;
@@ -270,7 +283,7 @@ function updateChangeJob(job){
 function showJob(job){
  if(!job)return;lastJob=job;const owner=state.profiles.find(p=>p.id===job.profile);
  if(['Resolve change plan','Apply reviewed changes'].includes(job.label)&&job.profile===state.active){openChangeCard({kind:'job',job});return;}
- openDialog(job.label,`${owner?.name||'Profile operation'} · ${job.status}`,`<div id="job-detail">${jobBody(job)}</div>`,`<span id="job-state">${esc(job.status)}</span>${['queued','running'].includes(job.status)?`<button class="button button-outline" data-cancel="${esc(job.id)}">Cancel safely</button>`:`<button class="button button-outline" data-action="dismiss-job">Close</button>`}${job.status==='succeeded'&&job.label==='Resolve change plan'&&job.result?.id?`<button class="button button-primary" data-review-plan="${esc(job.result.id)}">Review plan</button>`:''}`,'job');
+ openDialog(job.label,`${job.targetName||owner?.name||'Profile operation'} · ${job.status}`,`<div id="job-detail">${jobBody(job)}</div>`,`<span id="job-state">${esc(job.status)}</span>${['queued','running'].includes(job.status)?`<button class="button button-outline" data-cancel="${esc(job.id)}">Cancel safely</button>`:`<button class="button button-outline" data-action="dismiss-job">Close</button>`}${job.gameVersion&&['failed','cancelled','interrupted'].includes(job.status)?`<button class="button button-primary" data-retry-game="${esc(job.id)}">Retry setup</button>`:''}${job.status==='succeeded'&&job.label==='Resolve change plan'&&job.result?.id?`<button class="button button-primary" data-review-plan="${esc(job.result.id)}">Review plan</button>`:''}`,'job');
 }
 function watch(job,open=true){
  if(!job)return;lastJob=job;B.activeJob=job.id;busy=true;renderChrome();if(open)showJob(job);clearTimeout(pollTimer);
@@ -278,7 +291,8 @@ function watch(job,open=true){
  async function poll(){
   try{
    const current=await api('jobs/'+job.id);failures=0;lastJob=current;updateChangeJob(current);
-   if(modalKind==='job'){$('#job-detail').innerHTML=jobBody(current);$('#job-state').textContent=current.status;}
+   if(modalKind==='job'){updateJobDetail(current);$('#job-state').textContent=current.status;}
+   if(modalKind==='job'){const subtitle=$('#overlay .dialog-header p');if(subtitle)subtitle.textContent=`${current.targetName||state.profiles.find(p=>p.id===current.profile)?.name||'Profile operation'} · ${current.status}`;}
    if(['queued','running'].includes(current.status)){pollTimer=setTimeout(poll,700);return;}
    // Keep the timer sentinel set while bootstrap runs, so it cannot start another watcher.
    const owner=state.active,generation=profileGeneration;
@@ -292,18 +306,27 @@ function watch(job,open=true){
     else{lastJob=null;renderChrome();toast(current.label+' completed.');}
    }else showJob(current);
   }catch(error){
-   failures++;updateChangeJob({...lastJob,message:'Connection interrupted. Reconnecting to this operation; it has not been restarted.'});if(modalKind==='job'&&$('#job-detail'))$('#job-detail').innerHTML=`<p class="info-note">Connection interrupted. Reconnecting to this operation; it has not been restarted.</p>`;
+   failures++;updateChangeJob({...lastJob,message:'Connection interrupted. Reconnecting to this operation; it has not been restarted.'});if(modalKind==='job'&&$('#job-detail')){delete $('#job-detail').dataset.renderKey;$('#job-detail').innerHTML=`<p class="info-note">Connection interrupted. Reconnecting to this operation; it has not been restarted.</p>`;}
    pollTimer=setTimeout(poll,Math.min(5000,700*failures));
   }
  }
  pollTimer=setTimeout(poll,500);
 }
 function showNewProfile(){
- openDialog('New profile','Choose the game installation later.',`<form id="draft-form"><label class="field">Profile name<input id="new-profile-name" name="name" required maxlength="60" autocomplete="off" placeholder="e.g. Exploration"></label></form>`,`<button class="button button-primary" type="submit" form="draft-form">Create profile</button>`);$('#new-profile-name').focus();
+ openDialog('New profile','Choose a game version whenever you’re ready.',`<form id="draft-form"><label class="field">Profile name<input id="new-profile-name" name="name" required maxlength="60" autocomplete="off" placeholder="e.g. Exploration"></label></form>`,`<button class="button button-primary" type="submit" form="draft-form">Create profile</button>`);$('#new-profile-name').focus();
 }
-function configureProfile(){
- const p=profile(),sources=state.profiles.filter(q=>q.available&&q.id!==p.id);
- openDialog(p.draft?'Choose game installation':'Try another game version',p.name,`<form id="configure-form">${!p.draft?`<label class="field">New profile name<input name="name" required maxlength="60" value="${esc((p.name+' alternate').slice(0,60))}"></label>`:''}<label class="field">Installed game version<select name="source" required>${sources.map(q=>`<option value="${esc(q.id)}">KSP ${esc(q.version)} · ${esc(q.name)}</option>`).join('')}</select></label><label class="field">Starting setup<select name="mode"><option value="clean">Clean — stock game and owned DLC</option><option value="clone">Clone — source mods and configuration</option></select></label><label class="checkbox-field"><input type="checkbox" name="saves">Copy saves from the selected source</label><p class="info-note">${p.draft?'The selected installation is copied independently into this profile.':'This creates an independent profile from the selected version. The current setup is retained; its mods and saves are not migrated automatically.'} Close the source game before cloning mods or saves. Only versions you have installed are listed.</p>${!sources.length?'<p class="info-note">Add a KSP installation first.</p>':''}</form>`,`<button class="button button-outline" data-action="add-installation">Add installation</button><button class="button button-primary" type="submit" form="configure-form" ${!sources.length?'disabled':''}>${p.draft?'Set up profile':'Create independent profile'}</button>`,'configure');
+async function configureProfile(){
+ const p=profile(),owner=state.active,generation=profileGeneration;
+ openDialog(p.draft?'Game version':'Try another game version',p.name,'<p class="info-note">Finding available game versions…</p>','','configure');
+ const library=await api('game-versions');
+ if(owner!==state.active||generation!==profileGeneration||modalKind!=='configure')return;
+ const preferred=library.versions.find(v=>v.ready)||library.versions.find(v=>v.detected)||library.versions[0];
+ openDialog(p.draft?'Game version':'Try another game version',p.name,`<form id="configure-form">${!p.draft?`<label class="field">New profile name<input name="name" required maxlength="60" value="${esc((p.name+' alternate').slice(0,60))}"></label>`:''}<label class="field">KSP version<select name="version" required aria-label="KSP version">${library.versions.map(v=>`<option value="${esc(v.version)}" ${v===preferred?'selected':''} ${!v.ready&&!v.detected&&!v.downloadable?'disabled':''}>${esc(v.version)} · ${v.ready?'Ready':v.detected?'Found on this Mac':v.downloadable?'Available from Steam':'Unavailable'}</option>`).join('')}</select></label><p class="info-note">Vector reuses game files already on this Mac, or downloads the selected version from Steam. You may be asked to sign in. Downloads are saved once and reused by your profiles.</p>${!p.draft?'<p class="info-note">Creates a separate clean profile. Your current mods and saves stay in this profile.</p>':''}${!library.helperAvailable?'<p class="info-note">Local game files can be used now. Automatic downloads need the Steam helper installed on this Mac.</p>':''}</form>`,`<button class="button button-outline" data-action="close">Cancel</button><button class="button button-primary" type="submit" form="configure-form" ${!library.versions.length?'disabled':''}>Use this version</button>`,'configure');
+}
+async function gameSettings(){
+ openDialog('Game versions','Managed automatically','<p class="info-note">Finding game files…</p>','','game-settings');
+ const library=await api('game-versions');if(modalKind!=='game-settings')return;
+ openDialog('Game versions','Managed automatically',`<p class="info-note">Choose a version in a profile’s Config. Vector finds existing files or prepares that version automatically.</p><div class="setting-row"><div>Steam downloads<p>${library.helperAvailable?'Download helper ready':'Download helper not installed'}${library.steamConnected?' · Saved Steam session':''}</p></div><span>${library.detectedCount} local ${library.detectedCount===1?'source':'sources'}</span></div>${library.versions.filter(v=>v.ready||v.detected).map(v=>`<div class="setting-row"><div>KSP ${esc(v.version)}<p>${v.ready?'Prepared base':'Detected game'}${v.dlc?' · Includes local DLC':''}</p></div></div>`).join('')}<details class="game-advanced"><summary>Advanced</summary><p class="info-note">If your game folder is in an unusual location, locate it once. It will be reused automatically.</p><button class="button button-outline" data-action="add-installation">Locate game folder</button></details>`,`<button class="button button-outline" data-action="settings">Back</button>`,'game-settings');
 }
 function addInstallation(){
  if(window.webkit?.messageHandlers?.kerbal){window.webkit.messageHandlers.kerbal.postMessage({command:'chooseInstallation'});return;}
@@ -331,7 +354,7 @@ function showActivity(){
  openDialog('Recent operations',profile()?.name||'Your workspace',jobs.length?jobs.map(job=>`<div class="history-item"><div><strong>${esc(job.label)}</strong><small>${esc(job.status)} · ${new Date(job.ended||job.created).toLocaleString()}</small></div><button class="button button-outline" data-job="${esc(job.id)}">View result</button></div>`).join(''):'<p class="info-note">No operations for this profile yet.</p>',`<button class="button button-outline" data-action="close">Close</button>`);
 }
 function settings(){
- openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
+ openDialog('Settings','',`<div class="setting-row"><div>Appearance<p>Light or dark mode</p></div><button class="button button-outline" data-action="theme">${state.theme==='dark'?'Switch to light':'Switch to dark'}</button></div><div class="setting-row"><div>AI connection<p>${B.assistant?.configured?esc(B.assistant.provider)+' · '+esc(B.assistant.model):'Add an OpenRouter or OpenAI key'}</p></div><button class="button button-outline" data-action="ai-connection">${B.assistant?.configured?'Manage':'Set up'}</button></div><div class="setting-row"><div>Game versions<p>Find games and prepare versions automatically</p></div><button class="button button-outline" data-action="game-settings">Manage</button></div><div class="setting-row"><div>CKAN client<p>${B.ckan.available?'Available':'Not found'}</p></div><span>${bytes(B.freeBytes)} free</span></div>${B.archivedProfiles?.length?`<h3>Removed profiles</h3>${B.archivedProfiles.map(p=>`<div class="setting-row"><div>${esc(p.name)}<p>Files retained${p.version?' · KSP '+esc(p.version):''}</p></div><button class="button button-outline" data-profile-restore="${esc(p.id)}" ${busy?'disabled':''}>Restore</button></div>`).join('')}`:''}`,'','settings');
 }
 function connectionSettings(saved=false){
  const a=B.assistant||{},provider=a.configured?(a.providerId||'openai'):'openrouter',model=a.configured?a.model:'openai/gpt-6-luna';
@@ -398,6 +421,9 @@ async function dispatch(button){
  if(d.apply){watch(await api('apply',{plan:d.apply}));return;}
  if(d.cancel){await api('cancel',{job:d.cancel});toast('Cancellation requested. Waiting for the operation’s final result.');return;}
  if(d.archive){await api('profile-archive',{profile:d.archive});closeDialog();selected=null;await boot();return;}
+ if(d.steamQr){await api('steam-auth',{job:d.steamQr,inputId:d.steamInput,method:'qr'});return;}
+ if(d.steamClient){await api('steam-auth',{job:d.steamClient,inputId:d.steamInput,method:'steam'});return;}
+ if(d.retryGame){const previous=await api('jobs/'+d.retryGame);const job=await api('game-profile',{profile:previous.profile,version:previous.gameVersion,name:previous.targetName});watch(job);return;}
  if(d.profileRestore){await api('profile-restore',{profile:d.profileRestore});await boot(false);settings();return;}
  if(d.restoreReview){openDialog('Restore this recovery point?',profile().name,`<p class="detail-description">Mods and configuration will be restored. Saves remain in place. The current setup is preserved in a new recovery point first. This profile’s pending requests will be cleared.</p>`,`<button class="button button-outline" data-action="history">Back</button><button class="button button-primary" data-restore="${esc(d.restoreReview)}">Restore profile</button>`);return;}
  if(d.restore){watch(await api('restore',{profile:state.active,snapshot:d.restore}));return;}
@@ -412,7 +438,8 @@ async function dispatch(button){
   case 'remove-ai-key':B.assistant=await api('assistant/configuration',{remove:true});renderChat();connectionSettings();toast('Saved key removed.');break;
   case 'activity':showActivity();break;
   case 'new-profile':showNewProfile();break;
-  case 'configure':configureProfile();break;
+  case 'configure':await configureProfile();break;
+  case 'game-settings':await gameSettings();break;
   case 'add-installation':addInstallation();break;
   case 'back-detail':closeDialog();break;
   case 'queue':showQueue();break;
@@ -427,7 +454,7 @@ async function dispatch(button){
   case 'conversation':showConversation();break;
   case 'collapse-chat':chatModes[state.active]='collapsed';renderChat();$('#reopen-conversation').focus({preventScroll:true});break;
   case 'reopen-chat':chatModes[state.active]=chatSizes[state.active]!==undefined?'expanded':'latest';renderChat();$('#expand-conversation').focus({preventScroll:true});break;
-  case 'launch':openDialog('Play KSP',profile().name,`<p class="detail-description">Start KSP ${esc(profile().version)} with this profile’s mods and saves on the serving Mac.</p>${queue().length?'<p class="info-note">Pending changes have not been applied. Play will use the current installed setup.</p>':''}`,`<button class="button button-outline" data-action="close">Cancel</button><button class="button button-primary" data-action="confirm-launch">Play</button>`);break;
+  case 'launch':if(profile()?.draft){await configureProfile();break;}openDialog('Play KSP',profile().name,`<p class="detail-description">Start KSP ${esc(profile().version)} with this profile’s mods and saves on the serving Mac.</p>${queue().length?'<p class="info-note">Pending changes have not been applied. Play will use the current installed setup.</p>':''}`,`<button class="button button-outline" data-action="close">Cancel</button><button class="button button-primary" data-action="confirm-launch">Play</button>`);break;
   case 'confirm-launch':{const result=await api('launch',{profile:state.active});closeDialog();await boot(false);toast(result.message);break;}
   case 'reconnect':await boot();break;
  }
@@ -452,8 +479,8 @@ document.addEventListener('submit',async event=>{
  const data=new FormData(form),submit=$('#overlay button[type="submit"]');if(submit)submit.disabled=true;
  try{
   if(form.id==='draft-form'){const created=await api('profile-drafts',{name:String(data.get('name')).trim()});closeDialog();await switchProfile(created.id);}
-  if(form.id==='register-form'){await api('register',{path:String(data.get('path')).trim()});closeDialog();await boot(false);await go('configuration');}
-  if(form.id==='configure-form'){const job=await api('profiles',{target:profile().draft?state.active:undefined,name:String(data.get('name')||profile().name).trim(),source:data.get('source'),mode:data.get('mode'),includeSaves:data.has('saves')});watch(job);}
+  if(form.id==='register-form'){await api('game-sources',{path:String(data.get('path')).trim()});closeDialog();await boot(false);await go('configuration');}
+  if(form.id==='configure-form'){const job=await api('game-profile',{profile:state.active,name:String(data.get('name')||profile().name).trim(),version:data.get('version')});watch(job);}
   if(form.id==='edit-profile-form'){
    const source=state.profiles.find(p=>p.id===form.dataset.id),name=String(data.get('name')).trim();
    if(form.dataset.mode==='rename'){await api('profile-rename',{profile:source.id,name});closeDialog();await boot(false);}
@@ -462,7 +489,7 @@ document.addEventListener('submit',async event=>{
   }
  }catch(error){handleError(error);if(submit?.isConnected)submit.disabled=false;}
 });
-window.addEventListener('kerbal-installation-selected',async event=>{try{await api('register',{path:event.detail});await boot(false);await go('configuration');}catch(error){handleError(error);}});
+window.addEventListener('kerbal-installation-selected',async event=>{try{await api('game-sources',{path:event.detail});await boot(false);await go('configuration');}catch(error){handleError(error);}});
 window.addEventListener('focus',()=>refreshStatus());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshStatus();});
 

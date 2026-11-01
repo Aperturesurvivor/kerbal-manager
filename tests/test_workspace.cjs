@@ -22,7 +22,43 @@ test('a newly named profile can exist without a game version',async()=>{
  const {context,main}=renderer();
  vm.runInContext(`state.profiles=[{id:'draft',name:'Later',draft:true,available:false}];state.active='draft';page='installed';`,context);
  await vm.runInContext(`renderPage()`,context);
- assert.match(main.innerHTML,/Choose a game installation/);assert.match(main.innerHTML,/Configure profile/);
+ assert.match(main.innerHTML,/Choose a game version/);assert.match(main.innerHTML,/Configure profile/);
+});
+test('version selection prepares the game without asking for an installation folder',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='draft';state.profiles=[{id:'draft',name:'Later',draft:true}];openDialog=(title,subtitle,body,footer,kind)=>{modalKind=kind;dialogBody=body;dialogFooter=footer};api=async()=>({helperAvailable:true,versions:[{version:'1.12.5',downloadable:true},{version:'1.11.2',detected:true}]});`,context);
+ await vm.runInContext('configureProfile()',context);
+ const body=vm.runInContext('dialogBody',context);
+ assert.match(body,/name="version"/);assert.match(body,/value="1.11.2" selected/);
+ assert.doesNotMatch(body,/name="source"|name="path"|Add installation/);
+ assert.match(vm.runInContext('dialogFooter',context),/Use this version/);
+});
+test('a late version list cannot reopen a picker after changing profile',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',draft:true}];openDialog=(title,subtitle,body,footer,kind)=>{modalKind=kind;dialogCount=(typeof dialogCount==='number'?dialogCount:0)+1};api=()=>new Promise(resolve=>{finishVersions=resolve});pending=configureProfile();state.active='two';profileGeneration++;finishVersions({versions:[]});`,context);
+ await vm.runInContext('pending',context);assert.equal(vm.runInContext('dialogCount',context),1);
+});
+test('Steam connection offers password-free mobile and client routes',()=>{
+ const {context}=renderer();
+ const method=vm.runInContext("steamAuthMarkup({id:'job',steamAuth:{phase:'method',inputId:'prompt'}})",context);
+ assert.match(method,/Approve with Steam mobile/);assert.match(method,/Use Steam client/);
+ assert.doesNotMatch(method,/<input|<form/);
+ const client=vm.runInContext("steamAuthMarkup({id:'job',steamAuth:{phase:'steam-client',version:'1.11.2',steamUrl:'steam:\/\/gameproperties\/220200\/betas'}})",context);
+ assert.match(client,/Install in Steam/);assert.match(client,/1.11.2/);assert.doesNotMatch(client,/<input|<form/);
+});
+test('unchanged operation polling preserves the mounted Steam controls',()=>{
+ const {context,main}=renderer();let writes=0,html='';
+ Object.defineProperty(main,'innerHTML',{get:()=>html,set:value=>{html=value;writes++;}});
+ vm.runInContext(`job={status:'running',message:'Connect Steam',steamAuth:{phase:'method',inputId:'current'}};updateJobDetail(job);updateJobDetail(JSON.parse(JSON.stringify(job)))`,context);
+ assert.equal(writes,1);
+ vm.runInContext(`job.steamAuth={phase:'steam-client',version:'1.11.2'};updateJobDetail(job)`,context);
+ assert.equal(writes,2);assert.match(html,/Install in Steam/);
+});
+test('a failed game operation exposes retry without losing its target',()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.profiles=[{id:'one',name:'Original'}];openDialog=(title,subtitle,body,footer)=>{resultSubtitle=subtitle;resultFooter=footer};showJob({id:'failed-game',profile:'one',targetName:'Alternate',gameVersion:'1.11.2',status:'failed',label:'Create profile',message:'Try again'})`,context);
+ assert.match(vm.runInContext('resultSubtitle',context),/Alternate/);
+ assert.match(vm.runInContext('resultFooter',context),/data-retry-game="failed-game"/);
 });
 test('resolved review labels dependencies and keeps Apply explicit and profile-scoped',()=>{
  const {context}=renderer();

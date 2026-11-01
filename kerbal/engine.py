@@ -16,6 +16,7 @@ from .ckan import CKAN, parse_changes, same_changes
 from .files import ManagerError, check_space, copy_profile, independent_copy, managed_root, operation_lock, profile_fingerprint, read_json, running_in, stage_restore, tree_bytes, validate_game
 from .store import Store
 from .media import MediaLibrary
+from .games import GameLibrary
 
 
 def now(): return datetime.now(timezone.utc).isoformat()
@@ -49,12 +50,9 @@ class Engine:
                 self.store.put("job", job["id"], job)
                 if job.get("snapshot") and self.store.get("profile", job.get("profile")):
                     p = self.store.get("profile", job["profile"]); p["needsRecovery"] = True; self.store.put("profile", p["id"], p)
-        if discover:
-            candidates = [os.environ.get("KSP_ROOT"), str(Path.home() / "Library/Application Support/Steam/steamapps/common/Kerbal Space Program")]
-            for candidate in candidates:
-                if candidate and Path(candidate).is_dir():
-                    try: self.register(candidate)
-                    except ManagerError: pass
+        # Game sources are a library, not playable sidebar profiles. Keep existing
+        # records intact, including archived sources that discovery may reuse.
+        self.games = GameLibrary(self.home, known=lambda: [p.get('path') for p in self.store.all('profile') + self.store.all('game-source')], discover=discover)
 
     def register(self, path):
         root, version = validate_game(path)
@@ -87,7 +85,7 @@ class Engine:
 
     def profile(self, identifier=None):
         p = self.profile_record(identifier)
-        if p.get("draft"): raise ManagerError("Configure this profile with an installed game version first.")
+        if p.get("draft"): raise ManagerError("Configure this profile with a game version first.")
         _, detected = validate_game(p["path"])
         if detected != p["version"]: raise ManagerError("The installation game version changed. Add the source installation again to detect its current version before continuing.")
         return p
@@ -95,7 +93,7 @@ class Engine:
     def draft_profile(self, name):
         self.idle()
         p = {"id": uid(), "name": self.profile_name(name), "path": None, "version": None,
-             "managed": True, "draft": True, "created": now(), "description": "Choose a game installation in Configuration", "needsRecovery": False}
+             "managed": True, "draft": True, "created": now(), "description": "Choose a game version in Config", "needsRecovery": False}
         self.store.put("profile", p["id"], p)
         self.store.put("setting", "active", p["id"])
         return p
@@ -201,6 +199,37 @@ class Engine:
         self.store.put("setting", "active", identifier)
         return self.bootstrap()
 
+    def game_versions(self):
+        return self.games.status()
+
+    def add_game_source(self, path):
+        root, version = validate_game(path)
+        identifier = hashlib.sha256(str(root).encode()).hexdigest()[:20]
+        self.store.put('game-source', identifier, {'path': str(root), 'version': version})
+        return self.games.status()
+
+    def prepare_game_profile(self, identifier, version, name=None):
+        self.idle()
+        source_profile = self.profile_record(identifier)
+        target_id = identifier if source_profile.get('draft') else uid()
+        target_name = source_profile['name'] if source_profile.get('draft') else self.profile_name(name or (source_profile['name'] + ' alternate')[:60])
+        if version not in {item['version'] for item in self.games.status()['versions']}:
+            raise ManagerError('Choose a listed KSP version.')
+        destination = self.home / 'profiles' / target_id
+        def work(report, cancelled, job):
+            base = self.games.prepare(version, report, cancelled, job['id'])
+            copy_profile(base, destination, 'clean', False,
+                         lambda message: self.games.progress(message, report, cancelled))
+            p = {'id': target_id, 'name': target_name, 'path': str(destination), 'version': version,
+                 'managed': True, 'created': now(), 'description': 'Independent managed profile',
+                 'needsRecovery': False, 'gameBase': str(base.name)}
+            managed_root(p, self.home)
+            self.store.put('profile', target_id, p)
+            self.store.put('setting', 'active', target_id)
+            return p
+        return self.start('Configure profile' if source_profile.get('draft') else 'Create profile', identifier, work,
+                          {'gameVersion': version, 'targetName': target_name})
+
     def queue(self, identifier, items=None, expected=None):
         p = self.profile(identifier)
         if items is not None:
@@ -230,10 +259,12 @@ class Engine:
             else: self.store.put("queue", identifier, normalized)
         return self.store.get("queue", identifier, [])
 
-    def start(self, label, identifier, work):
+    def start(self, label, identifier, work, context=None):
         if not self.job_lock.acquire(blocking=False): raise ManagerError("Another operation is running. Wait for it to finish.")
         identifier_job = uid(); cancel = threading.Event()
         job = {"id": identifier_job, "profile": identifier, "label": label, "status": "queued", "message": label, "created": now(), "log": "", "snapshot": None, "workerPid": os.getpid()}
+        if context:
+            job.update(context)
         self.store.put("job", identifier_job, job)
         self.active_job = identifier_job; self.cancel_events[identifier_job] = cancel
         def report(message, **values):
@@ -255,7 +286,8 @@ class Engine:
     def get_job(self, identifier):
         job = self.store.get("job", identifier)
         if not job: raise ManagerError("That operation was not found.")
-        return job
+        auth = self.games.auth_for(identifier)
+        return {**job, 'steamAuth': auth} if auth else job
 
     def cancel(self, identifier):
         event = self.cancel_events.get(identifier)

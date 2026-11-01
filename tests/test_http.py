@@ -19,6 +19,9 @@ class Fixture:
     media = Artwork()
     def bootstrap(self): return {'active': None, 'profiles': []}
     def switch(self, identifier): return {'active': identifier}
+    def game_versions(self): return {'versions':[{'version':'1.12.5','ready':False,'downloadable':True}]}
+    def prepare_game_profile(self, identifier, version, name=None):
+        return {'profile':identifier,'gameVersion':version,'status':'queued'}
 
 
 class HTTPTests(unittest.TestCase):
@@ -45,6 +48,35 @@ class HTTPTests(unittest.TestCase):
             self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])
         for route in ['/kerbal/SPEC.md', '/kerbal/../kerbal/server.py', '/state.sqlite3']:
             self.assertEqual(self.request(route)[0], 404)
+    def test_game_preparation_requires_authorized_same_origin_session(self):
+        code,body,_=self.request('/api/game-versions')
+        self.assertEqual(code,200)
+        self.assertEqual(json.loads(body)['versions'][0]['version'],'1.12.5')
+        payload={'profile':'draft','version':'1.12.5'}
+        self.assertEqual(self.request('/api/game-profile',payload)[0],403)
+        token=json.loads(self.request('/api/bootstrap')[1])['csrf']
+        headers={'Content-Type':'application/json','X-Kerbal-CSRF':token,'Origin':self.url}
+        code,body,_=self.request('/api/game-profile',payload,headers)
+        self.assertEqual(code,202)
+        self.assertEqual(json.loads(body)['gameVersion'],'1.12.5')
+        headers['Origin']='https://attacker.test'
+        self.assertEqual(self.request('/api/game-profile',payload,headers)[0],403)
+    def test_steam_connection_rejects_credentials_and_requires_csrf(self):
+        import queue
+        from kerbal.games import GameLibrary
+        self.fixture.games=GameLibrary(self.fixture.home,discover=False)
+        self.fixture.games.inputs['job']=queue.Queue()
+        self.fixture.games.set_auth('job',{'phase':'method','inputId':'prompt'})
+        payload={'job':'job','inputId':'prompt','method':'qr'}
+        self.assertEqual(self.request('/api/steam-auth',payload)[0],403)
+        token=json.loads(self.request('/api/bootstrap')[1])['csrf']
+        headers={'Content-Type':'application/json','X-Kerbal-CSRF':token,'Origin':self.url}
+        code,body,response_headers=self.request('/api/steam-auth',{**payload,'password':'fixture-only'},headers)
+        self.assertEqual(code,400);self.assertNotIn(b'fixture-only',body)
+        code,body,response_headers=self.request('/api/steam-auth',payload,headers)
+        self.assertEqual(code,200);self.assertEqual(json.loads(body),{'submitted':True})
+        self.assertEqual(response_headers['Cache-Control'],'no-store')
+
     def test_artwork_is_same_origin_cacheable_and_unknown_keys_are_not_proxied(self):
         code, body, headers = self.request('/kerbal/api/media/known')
         self.assertEqual(code, 200)

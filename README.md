@@ -8,7 +8,7 @@ This is a working macOS alpha, not a public release. It uses the installed offic
 
 ## Run
 
-Requirements: macOS 14 or newer on Apple Silicon, Python 3.10+, Xcode Command Line Tools, an installed official CKAN client, and your own KSP 1 installation. The current verified game version is 1.12.5. No Python or JavaScript packages are required.
+Requirements: macOS 14 or newer on Apple Silicon, Python 3.10+, Xcode Command Line Tools, an installed official CKAN client, and ownership of KSP 1. No Python or JavaScript packages are required. Automatic Steam downloads can use the separately installed, pinned DepotDownloader 3.4.0 helper; the Steam client route uses Steam itself.
 
 ```sh
 ./script/build_and_run.sh
@@ -26,9 +26,9 @@ Open `http://127.0.0.1:8908/` on the serving Mac. Loopback addresses work only o
 
 ## Use
 
-1. Create a named profile immediately. Choose its game installation later in **Configuration**.
-2. Add an owned KSP installation containing `GameData`, `readme.txt`, and `buildID.txt`. Existing installations are view-only. Configuration lists their detected game versions; it never invents a version or downloads KSP.
-3. Configure a profile as **Clean** (stock game and owned DLC) or **Clone** (source mods/configuration), with optional save copying. Files are copied independently. Trying another game version creates a separate profile from that installed version, retaining the original; no automatic mod/save migration.
+1. Create a named profile immediately. Choose its game version later in **Config**, or press Play to set it up.
+2. Choose a KSP version. Vector discovers validated local copies using Steam library manifests, configured sources, Epic metadata and common game locations. It prepares one reusable clean base per version and independent profile folders. Game sources do not become new sidebar profiles. An advanced folder locator remains in Settings → Game versions.
+3. Missing versions can be downloaded from pinned macOS Steam depots after mobile QR approval. Steam passwords/codes are never accepted by Vector. Alternatively, use Steam’s own client to sign in/select/install; Vector watches for that exact version and continues when Steam reports it fully installed. This fallback requires Steam’s installation controls. Trying another version creates a separate clean profile and retains the original mods/saves. Duplicate profile remains available for copying an existing setup.
 4. In **Mods**, switch between **Installed** and **Browse** to search your setup or the real cached CKAN catalog. Search/filter, inspect releases and publisher galleries, then queue installs or removals. Each profile retains its own requests. Rename, reorder and duplicate from the sidebar. Removing a profile retains its files and records; restore it from Settings.
 5. **Review changes → Resolve plan** shows the requested packages, required dependencies and cascading removals separately. CKAN is answered **No** while resolving: downloads and file changes are not approved.
 6. **Apply changes** explicitly approves that resolved plan. The engine saves a recovery point, pins versions, verifies CKAN's confirmation again, applies changes and checks the registry/files. Failure/cancellation triggers recovery. Progress remains accessible after closing its dialog; reconnect observes the same job and never resubmits Apply.
@@ -46,6 +46,18 @@ Choosing change review from Mods opens its card in Chat. Resolve never approves 
 Profiles and state live under `~/Library/Application Support/KerbalManager/`. APFS copies use independent copy-on-write files, never writable hard links. Copies on other filesystems require enough space for full contents. Operations reserve 5 GiB of free headroom. The app never deletes caches or user files to make room automatically.
 
 The catalog comes from CKAN's existing `KSP-default` cache. Refresh invokes CKAN's official updater in the selected managed profile. Release compatibility is upstream metadata; CKAN performs the actual dependency resolution. Ambiguous provider choices or unrecognized confirmation output stop for review rather than guessing.
+
+## Automatic game setup
+
+Install the optional pinned helper explicitly with `python3 script/install_steam_helper.py`. This installs the Apple Silicon macOS 3.4.0 package under the app’s private data directory after archive and binary checksum verification. It adds no Python/JavaScript packages and is not bundled into Vector.
+
+The initial catalog pins 21 macOS Steam branches/manifests checked on October 31, 2026 (`media/game-versions.json`). The selected version must match the actual downloaded game files before a base/profile is published. Helper downloads currently acquire the base game; detected local/Steam-client sources retain their installed DLC. Not every historical build is guaranteed to be accessible or compatible with current macOS. GOG/Epic sources can be detected locally; their authenticated download providers are not implemented.
+
+Mobile approval authorizes the helper without entering a Steam password in Vector. Its reusable Steam session is stored privately outside the repository, never in job logs or API responses. QR data is ephemeral and cleared when the operation ends. Browser OpenID supplies identity rather than this content-download session, so no browser-only download authorization is claimed. The alternate Steam-client route uses Steam’s own sign-in and install UI.
+
+Downloads/profile setup are serialized, cancellable and resumable. A cancelled helper download keeps its private partial cache for retry. Cancelling the Steam-client route stops Vector waiting; a Steam-owned download continues under Steam’s control. Existing profiles and source game files are not overwritten. Source imports and new profiles use independent APFS clones where available; fallback copying still enforces disk headroom.
+
+Current verification (October 31, 2026): 71 Python tests and 34 Node checks pass. Installed build 17 automatically found a real local KSP 1.12.5 copy and configured an existing draft in place. A separate real Steam-client download of KSP 1.11.2 was detected after Steam finished, imported into a clean base, and used to create an independent alternate profile. Readme/executable hashes match the base with distinct inodes; owned DLC is retained. Native Config shows the resulting version, and both private HTTPS routes serve the exact current assets. The mobile route reached a real Steam QR challenge but was not approved, so helper download completion/session reuse are not live-verified. Gameplay and the other catalog versions remain unverified.
 
 ## Private browser access
 
@@ -115,7 +127,7 @@ The new shell is tested against actual catalog/inventory and an existing TweakSc
 
 The backend retains its 54-test baseline; all 22 UI regression tests pass. Coverage adds profile lifecycle/version-drift checks, stale queue-update rejection, cross-profile async responses, release-selection races, persisted review/results, game-exit refresh and assistant tool/privacy bounds. Desktop and 390×844 layouts were checked in light/dark modes with no horizontal overflow and no browser warnings/errors. Physical touch, phone keyboard behavior and gameplay remain unverified; the later Markdown check below verifies a live provider reply.
 
-The Chat / Mods / Config workspace is installed in `~/Applications/Vector.app` and served by the existing private [Vector](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal/) route through loopback port 8908. Native build 13 uses one theme-matched 60-point header around the tab picker and Play button, with blank header space available for window dragging. Installation, launch, signature verification, tab clicks and both themes were checked; existing profile records and saved AI configuration were preserved.
+The Chat / Mods / Config workspace is installed in `~/Applications/Vector.app` and served by the existing private [Vector](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal/) route through loopback port 8908. Native build 17 uses one theme-matched 60-point header around the tab picker and Play button, with blank header space available for window dragging. Installation, launch, signature verification, tab clicks and both themes were checked; existing profile records and saved AI configuration were preserved.
 
 The separate integrated private beta is [Vector beta](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-next/), through loopback port 8912. Use the same owner’s Tailscale account; the serving Mac and relevant manager process must remain running. HTTPS assets and authenticated bootstrap were verified on this Mac, not on a physical remote device. The static `/kerbal-prototype/` remains a separate sample-data preview.
 
