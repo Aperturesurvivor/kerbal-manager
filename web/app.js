@@ -6,10 +6,10 @@ let B=null,csrf='',page='chat',modsView='installed',category='All mods',collecti
 let selectedCategories=[],filterOptions=null;
 let messages=[],busy=false,focusReturn=null,toastTimer,searchTimer,searchSequence=0,detailSequence=0,selected=null,detailTab='Overview',modalKind='',lastDiagnosis=null,lastJob=null,pollTimer=null,chatPending=false;
 const settingsWindow=typeof location!=='undefined'&&new URLSearchParams(location.search).get('settings')==='1';
-let settingsActive=false,settingsReturnFocus=null;
+let settingsActive=false,settingsReturnFocus=null,settingsSequence=0;
 function openSettingsContent(title,subtitle,body,footer='',kind='settings'){
  if(!settingsActive)settingsReturnFocus=document.activeElement;
- settingsActive=true;modalKind=kind;
+ settingsActive=true;modalKind=kind;settingsSequence++;
  $('#overlay').hidden=true;$('#overlay').innerHTML='';
  $('#app').hidden=true;$('#app').inert=true;$('#settings-page').hidden=false;
  document.body.classList.toggle('settings-open',true);
@@ -23,7 +23,7 @@ function openSettingsContent(title,subtitle,body,footer='',kind='settings'){
 }
 function closeSettings(){
  if(settingsWindow&&window.webkit?.messageHandlers?.kerbal){window.webkit.messageHandlers.kerbal.postMessage({command:'closeSettings'});return;}
- settingsActive=false;modalKind='';$('#settings-page').hidden=true;$('#settings-content').innerHTML='';$('#app').hidden=false;$('#app').inert=false;
+ settingsActive=false;modalKind='';settingsSequence++;$('#settings-page').hidden=true;$('#settings-content').innerHTML='';$('#app').hidden=false;$('#app').inert=false;
  document.body.classList.toggle('settings-open',false);
  if(settingsReturnFocus?.isConnected)settingsReturnFocus.focus({preventScroll:true});
 }
@@ -432,7 +432,7 @@ async function configureProfile(){
 }
 async function gameSettings(){
  openSettingsContent('Installed game versions','','<p class="info-note">Finding game files…</p>','','game-settings');
- const library=await api('game-versions');if(modalKind!=='game-settings')return;
+ const sequence=settingsSequence,library=await api('game-versions');if(modalKind!=='game-settings'||sequence!==settingsSequence)return;
  const cached=library.versions.filter(v=>v.cached||v.ready),sources=library.versions.filter(v=>v.detected);
  openSettingsContent('Installed game versions','',`<p class="info-note">Vector keeps one reusable game copy per version. Profiles have independent files and saves.</p>${cached.length?cached.map(v=>`<div class="setting-row"><div>KSP ${esc(v.version)}<p>${v.incomplete?'Incomplete cached copy · ':''}${bytes(v.logicalBytes)} of game files${v.dlc?' · Includes DLC':''}</p><p>${v.profiles?.length?'Profiles: '+v.profiles.map(p=>esc(p.name)+(p.archived?' (removed)':'')).join(', '):'No profiles use this version'}</p></div><button class="button button-outline" data-delete-version="${esc(v.version)}" ${busy?'disabled':''}>Delete</button></div>`).join(''):'<p class="empty-note">No game versions cached in Vector.</p>'}<p class="info-note">Files may share storage with profiles and recovery points, so deleting a cached copy can free less than its listed size. Existing profiles are kept. Choosing that version again prepares a new copy.</p>${sources.length?`<details class="game-advanced"><summary>Detected installations · ${sources.length}</summary>${sources.map(v=>`<div class="setting-row"><div>KSP ${esc(v.version)}<p>${esc(v.source||'Local game')} · Available locally</p></div></div>`).join('')}<p class="info-note">These sources are listed for detection only. Cached-copy deletion does not remove them.</p></details>`:''}<details class="game-advanced"><summary>Locate a game</summary><p class="info-note">Locate an existing game folder if Vector cannot find it automatically.</p><button class="button button-outline" data-action="add-installation">Locate game folder</button></details>`,`<button class="button button-outline" data-action="settings">Back</button>`,'game-settings');
 }

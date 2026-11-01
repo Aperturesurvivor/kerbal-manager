@@ -395,3 +395,13 @@ test('AI connection saves through its page footer instead of requiring an overla
  assert.equal(vm.runInContext('savedPayload.model',context),'fixture/model');
  assert.equal(vm.runInContext('submit.disabled',context),false);
 });
+
+test('an older version-list response cannot replace a newly opened settings section',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`nodes={};$=selector=>nodes[selector]||(nodes[selector]={hidden:selector==='#settings-page',inert:false,innerHTML:'',dataset:{},focus(){},setAttribute(){}});document.body={classList:{toggle(){}}};window={};replies=[];api=()=>new Promise(resolve=>replies.push(resolve));oldVersionPage=gameSettings();openSettingsContent('Settings','','');newVersionPage=gameSettings();replies[1]({versions:[{version:'1.12.5',ready:true,profiles:[]}],detectedCount:0})`,context);
+ await vm.runInContext('newVersionPage',context);
+ vm.runInContext(`replies[0]({versions:[{version:'1.11.2',ready:true,profiles:[]}],detectedCount:0})`,context);
+ await vm.runInContext('oldVersionPage',context);
+ const html=vm.runInContext(`nodes['#settings-content'].innerHTML`,context);
+ assert.match(html,/1.12.5/);assert.doesNotMatch(html,/1.11.2/);
+});
