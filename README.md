@@ -1,12 +1,12 @@
 # Vector
 
-Build 33 keeps a browser sign-in attempt open for up to ten minutes, shows its deadline in Settings, removes an expired sign-in link and offers a fresh connection. An old authorization tab cannot be reused after its local callback listener closes. Current native builds and launch paths are macOS-only; Windows packaging and filesystem/launch qualification are not implemented.
+Build 34 adds a relocatable, Developer ID signed Apple Silicon installer with pinned Python and CKAN runtimes. See [installer build and verification](docs/macos-installer.md). Notarization is pending owner credential setup; Windows packaging and filesystem/launch qualification are not implemented.
 
 A local KSP 1 workspace with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and Chat / Mods / Config workspace share the real manager engine. Optional multi-provider AI chat uses that same catalog and CKAN executor, with profile-scoped permission modes.
 
 Vector is intended to grow into a modern KSP superapp. Josiah chose the name for its flight meaning and connection to the KSP Vector engine. A header matching the main panel groups the native window-control area, rocket, Vector name and sidebar toggle. Its lower-right curve joins the main panel like the selected-profile connection. The native control strip matches the 60-point tab header. Its 28-point app controls have 16 points above and below; AppKit’s traffic-light buttons share the same vertical center with a 16-point left inset. Collapsing hides the entire sidebar while retaining the header controls. Hidden sidebar controls leave the keyboard focus order; collapse state is remembered locally, and narrow browser windows retain the full overlay sidebar.
 
-This is a working macOS alpha, not a public release. It uses the installed official CKAN client as its package engine. It does not bundle KSP, CKAN, a model, or credentials.
+This is a working macOS alpha, not a public release. The release installer bundles the official CKAN command-line client and Python. Development builds can discover an installed CKAN client. KSP, models, user profiles and credentials are not included.
 
 ## November 2 release preparation
 
@@ -157,7 +157,7 @@ Live evidence on the development Mac: a clean independent 1.12.5 profile; actual
 
 ## Current limits
 
-- Native packaging and game launch are macOS/Apple Silicon first. No portable, notarized, self-contained distribution is produced yet.
+- The signed release installer targets macOS 14+ on Apple Silicon. Apple notarization and a quarantined download test on another Mac remain pending. Intel Mac and Windows installers are not produced.
 - In-place upgrades, automatic unmanaged-mod adoption, save backups, provider-choice dialogs, modpack import/export, and recovery-point deletion are not implemented. To change a managed mod's version, review removal and then install the desired release.
 - Recovery points cover mods and configuration, not saves. An interrupted operation with a recovery point blocks further mutations until restored. A machine failure during the final directory swap may require manual recovery; this is not a crash-atomic filesystem transaction.
 - Checking version bounds is for display/filtering. Package solving, conflict checks, checksums, and extraction belong to CKAN.
@@ -177,6 +177,6 @@ Markdown verification: 29 Node checks (22 workspace plus seven formatting/integr
 
 ## Open-source preparation
 
-The source is kept in the private `kerbal-manager` repository. License choice, public repository, and distribution signing remain decisions for the owner. No license grant or public publication is implied yet. See `THIRD_PARTY.md` for upstream attribution.
+The source is kept in the private `kerbal-manager` repository. License choice and public publication remain decisions for the owner. The local release installer uses Developer ID signing; notarization is pending credential setup. No license grant or public publication is implied yet. See `THIRD_PARTY.md` for upstream attribution.
 
 The Vector rename preserves the existing application bundle identifier, Python module, private routes and `KerbalManager` data directory so profiles, history and saved credentials continue to use the same state.

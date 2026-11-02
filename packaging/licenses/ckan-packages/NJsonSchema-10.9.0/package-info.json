@@ -1,0 +1,9 @@
+{
+  "package": "NJsonSchema/10.9.0",
+  "source": "https://api.nuget.org/v3-flatcontainer/njsonschema/10.9.0/njsonschema.10.9.0.nupkg",
+  "authors": "Rico Suter",
+  "license": "MIT",
+  "licenseUrl": "https://licenses.nuget.org/MIT",
+  "projectUrl": "http://njsonschema.org/",
+  "copyright": "Copyright \u00a9 Rico Suter, 2022"
+}

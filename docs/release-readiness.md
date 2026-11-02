@@ -6,17 +6,16 @@ changing its visibility.
 
 ## Distribution work before handing a build to testers
 
-1. Make the runtime portable. The current bundle records a build-machine Python
-   executable in runtime.plist and discovers CKAN separately. Bundle a pinned,
-   redistributable Python 3.11+ runtime (the bridge uses tomllib), or provide a clear prerequisite installer;
-   define the supported CKAN version and first-run detection. Do not ship this
-   Mac's user state, API keys, game files, downloaded mods or Steam helper cache.
-2. Build for the declared macOS/CPU targets. Current packaging targets the build
-   machine architecture and macOS 14+. Windows is not supported yet.
-3. Sign with Developer ID and hardened runtime, notarize and staple the artifact,
-   then test a quarantined download on another Mac/account. The installed alpha
-   is ad-hoc signed. A valid local Developer ID identity exists, but notarization
-   access and an exported distributable have not been verified.
+1. Build 34 bundles pinned CPython 3.14.10 and official CKAN 1.36.4, with
+   redistribution notices. Its signed DMG has no owner state, games or keys.
+   The relocated app was launched with a minimal PATH and isolated manager home.
+2. The release targets Apple Silicon and macOS 14+. Intel Mac and Windows builds
+   remain unimplemented.
+3. Developer ID signing, hardened runtime, nested runtime signatures and DMG
+   checksum verification pass. Apple notarization needs owner credential setup;
+   no saved Keychain profile was found. Use the secure Terminal helper described
+   in [the installer guide](macos-installer.md). A quarantined download test on
+   another Mac/account remains pending.
 4. Exercise a fresh install: detect/import KSP, create an isolated profile,
    install a representative dependency-heavy mod, launch, stop/cancel an install,
    recover from failure, restart during progress and restore/delete an archived

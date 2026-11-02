@@ -1,0 +1,8 @@
+{
+  "package": "Namotion.Reflection/2.1.2",
+  "source": "https://api.nuget.org/v3-flatcontainer/namotion.reflection/2.1.2/namotion.reflection.2.1.2.nupkg",
+  "authors": "Namotion.Reflection",
+  "license": "MIT",
+  "licenseUrl": "https://licenses.nuget.org/MIT",
+  "projectUrl": "https://github.com/RicoSuter/Namotion.Reflection"
+}

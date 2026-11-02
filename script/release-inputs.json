@@ -1,0 +1,18 @@
+{
+  "python": {
+    "version": "3.14.10",
+    "release": "20261026",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261026/cpython-3.14.10%2B20261026-aarch64-apple-darwin-install_only_stripped.tar.gz",
+    "sha256": "95eb8c87d16af37c54e9765e31d8c56c0d8ffa9968ea0f704f73a9b83f84e9f9"
+  },
+  "python_notices": {
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261026/cpython-3.14.10%2B20261026-aarch64-apple-darwin-pgo%2Blto-full.tar.zst",
+    "sha256": "137db511241f7693ddc57586af1744c7b6375982ab4c31c4a82d10115657d462"
+  },
+  "ckan": {
+    "version": "1.36.4.26132",
+    "release": "v1.36.4",
+    "url": "https://github.com/KSP-CKAN/CKAN/releases/download/v1.36.4/CKAN.dmg",
+    "sha256": "4a996aec992de5e92658c6219f2fd848b2f4dc48d464e731c652b5bd02d10d07"
+  }
+}

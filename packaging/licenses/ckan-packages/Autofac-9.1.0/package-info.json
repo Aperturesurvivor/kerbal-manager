@@ -1,0 +1,9 @@
+{
+  "package": "Autofac/9.1.0",
+  "source": "https://api.nuget.org/v3-flatcontainer/autofac/9.1.0/autofac.9.1.0.nupkg",
+  "authors": "Autofac Contributors",
+  "license": "MIT",
+  "licenseUrl": "https://licenses.nuget.org/MIT",
+  "projectUrl": "https://autofac.org/",
+  "copyright": "Copyright \u00a9 2015 Autofac Contributors"
+}

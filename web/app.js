@@ -119,10 +119,10 @@ function syncState(data){
  messages=chatThreads[state.active]||(chatThreads[state.active]=[]);
 }
 function bootstrapPath(owner=state.active){return owner?'bootstrap?'+new URLSearchParams({profile:owner}):'bootstrap';}
-function scheduleStatusRefresh(){clearTimeout(statusTimer);if(profile()?.running&&!busy)statusTimer=setTimeout(refreshStatus,2000);}
+function scheduleStatusRefresh(){clearTimeout(statusTimer);if((profile()?.running||B?.catalog?.loading)&&!busy)statusTimer=setTimeout(refreshStatus,2000);}
 async function refreshStatus(){
  if(statusRefreshing||busy)return;statusRefreshing=true;
- try{await boot(false);}catch{if(profile()?.running)statusTimer=setTimeout(refreshStatus,5000);}
+ try{await boot(false);}catch{if(profile()?.running||B?.catalog?.loading)statusTimer=setTimeout(refreshStatus,5000);}
  finally{statusRefreshing=false;}
 }
 async function boot(render=true){

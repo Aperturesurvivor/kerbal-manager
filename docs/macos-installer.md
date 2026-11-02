@@ -1,0 +1,76 @@
+# macOS installer
+
+Vector 0.1.0-alpha.1, native build 34, targets **Apple Silicon, macOS 14+**.
+The local DMG is Developer ID signed with hardened runtime; Apple notarization
+is pending owner credential setup. Do not describe it as notarized or publish it
+as a completed public release yet. The source repository remains private.
+
+Open the DMG and drag Vector to Applications. KSP is not included. Internet is
+needed for the initial CKAN catalog, publisher images and uncached mod archives.
+API chat needs the user's own connection. Grok subscription chat additionally
+needs the official Grok Build 1.0.41 client; that optional client is not bundled.
+ChatGPT subscription sign-in is unfinished. No automatic updater is included.
+
+## Included runtimes
+
+- CPython 3.14.10, Astral python-build-standalone 20261026, arm64 macOS.
+- CKAN 1.36.4.26132 command-line client, including its .NET 10.0.5 runtime.
+- Upstream copyright and license notices in `packaging/licenses/`, copied into
+  `Vector.app/Contents/Resources/Licenses/`.
+
+The full Python archive supplies license notices only. The smaller stripped
+runtime is used in the app. Download URLs and SHA-256 hashes are pinned in
+`script/release-inputs.json`. No Homebrew, pip install or system Python setup is
+needed by the installed app. KSP, mods, profiles, API keys and Grok sessions are
+excluded. The existing `KerbalManager` data location is preserved on upgrades.
+
+## Build
+
+At least 5 GiB free is required. Use an existing Python 3.11+ and Xcode command
+line tools on the build machine. No additional JavaScript packages are needed.
+
+```sh
+./script/build_and_run.sh --build
+python3 script/package_macos.py --identity '<Developer ID Application identity>' --notices packaging/licenses
+```
+
+The packager verifies cached downloads, uses fresh staging, signs runtime code
+before the outer app, checks imports and CKAN with a system-only PATH, rejects
+external library links/private state, and creates a signed DMG, SHA256SUMS and
+release-manifest.json under `dist/release/`. Existing input caches are reused.
+The app selects another loopback port if an older development backend occupies
+its default; it leaves that service untouched. First-run catalog acquisition is
+metadata-only and requires no game/profile. Existing archives remain shared via
+CKAN's cache.
+
+## Apple notarization
+
+Run `script/notarize_macos.sh` in Terminal after building. If no saved profile is
+available, the helper asks for the Apple Account associated with the signing
+certificate and invokes Apple's secure password prompt. Create an app-specific
+password at https://account.apple.com if necessary and enter it only in that
+prompt. No password is passed in command-line arguments, printed, or stored in
+Vector. Apple saves the credential profile in Keychain as `Vector-notarization`.
+An existing profile can be selected with `VECTOR_NOTARY_PROFILE`.
+
+The helper submits this signed DMG to Apple, requires Accepted status, staples
+and validates the ticket, checks Gatekeeper, then updates its checksum and
+manifest. A rejection/timeout exits without marking the artifact notarized;
+review the submission with `xcrun notarytool log` before retrying.
+
+## Verification and limits
+
+168 Python and 73 Node tests pass. Native build 34 compiles. Signature and disk
+image checksum checks pass, and bundled Python imports plus CKAN version execute
+with a minimal PATH. A copy extracted from the DMG into a path containing spaces
+launches its own bundled Python server, creates a disposable profile and renders
+the real CKAN Browse catalog. It has no configured AI key or owner profiles.
+
+This is same-Mac isolation, not a fresh physical machine: the global CKAN metadata
+cache already exists. Empty-cache initialization/failure/retry-lock behavior is
+covered by tests; the actual global metadata-update command was also exercised.
+A second-Mac quarantined download, macOS 14 hardware run, game-install workflow
+through this particular bundle, and broad gameplay compatibility remain pending.
+Prior owner KSP launch success remains separate evidence. Test copies and data
+are retained outside the source checkout; the owner app and live backends were
+not replaced.

@@ -36,7 +36,8 @@ def operation_progress(output, previous=None):
 def discover_ckan():
     configured = os.environ.get("KERBAL_CKAN")
     arch = "arm64" if platform.machine() in ("arm64", "aarch64") else "x86_64"
-    choices = [configured, shutil.which("ckan")]
+    bundled = Path(__file__).resolve().parents[1] / 'CKAN/CKAN-CmdLine'
+    choices = [configured, str(bundled), shutil.which("ckan")]
     choices += [str(root / f"CKAN.app/Contents/MacOS/{arch}/CKAN-CmdLine") for root in (Path.home() / "Applications", Path("/Applications"))]
     return next((str(Path(p).resolve()) for p in choices if p and Path(p).is_file() and os.access(p, os.X_OK)), None)
 
@@ -80,6 +81,11 @@ def same_changes(left, right):
 class CKAN:
     def __init__(self, executable=None):
         self.executable = executable or discover_ckan()
+
+    def refresh_global(self):
+        if not self.executable:raise ManagerError('The bundled CKAN client is unavailable. Reinstall Vector.')
+        result=subprocess.run([self.executable,'update','--game','KSP','--headless'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=600)
+        if result.returncode:raise ManagerError('The catalog download could not finish. Check your connection and retry in Configuration.')
 
     def arguments(self, root, action, modules):
         if not self.executable:

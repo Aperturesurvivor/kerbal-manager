@@ -33,6 +33,8 @@ class Engine:
         self.media = MediaLibrary(self.home)
         self.catalog = Catalog(catalog_file, media=self.media)
         self.ckan = ckan or CKAN()
+        self.catalog_startup_lock=threading.Lock()
+        self.catalog_startup={'loading':False}
         self.job_lock = threading.Lock()
         self.cancel_events = {}
         self.active_job = None
@@ -261,6 +263,7 @@ class Engine:
         try:
             self.catalog.load(); catalog = {"total": len(self.catalog.modules), "updated": self.catalog.file.stat().st_mtime, "available": True}
         except (OSError, ValueError, ManagerError): catalog = {"total": 0, "available": False}
+        catalog.update(self.catalog_startup)
         return {"name": "Vector", "version": "0.1.0", "profiles": profiles, "archivedProfiles": [{"id": q["id"], "name": q["name"], "version": q.get("version"), "managed": bool(q.get("managed")), "draft": bool(q.get("draft"))} for q in self.store.all("profile") if q.get("archived")], "active": p["id"] if p else None, "inventory": self.inventory(p) if p and p.get("available") else {"managed": [], "unmanaged": []}, "catalog": catalog, "ckan": {"available": bool(self.ckan.executable)}, "queue": self.store.get("queue", p["id"], []) if p else [], "freeBytes": shutil.disk_usage(self.home).free, "activeJob": next((j["id"] for j in self.store.all("job") if j["status"] in ("running", "queued")), None), "recentJobs": [j for j in reversed(self.store.all("job")) if p and (j.get("profile") == p["id"] or (isinstance(j.get("result"), dict) and j["result"].get("id") == p["id"]))][:8]}
 
     def switch(self, identifier):
@@ -608,6 +611,20 @@ class Engine:
             self.store.put("queue", identifier, [])
             return {"restored": snapshot_id, "preserved": previous["id"]}
         return self.start("Restore recovery point", identifier, work)
+
+    def initialize_catalog(self):
+        """First-run metadata only: no profile or game mutation is needed."""
+        if self.catalog.file.is_file():return
+        if not self.catalog_startup_lock.acquire(blocking=False):return
+        self.catalog_startup={'loading':True}
+        def work():
+            try:
+                self.ckan.refresh_global();self.catalog.load()
+                self.catalog_startup={'loading':False}
+            except (ManagerError,OSError,ValueError,subprocess.TimeoutExpired):
+                self.catalog_startup={'loading':False,'error':'Catalog download could not finish. Check your connection and refresh it in Configuration.'}
+            finally:self.catalog_startup_lock.release()
+        threading.Thread(target=work,daemon=True).start()
 
     def refresh(self, identifier):
         _, root = self.writable(identifier)

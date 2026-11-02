@@ -1,0 +1,8 @@
+{
+  "package": "YamlDotNet/9.1.0",
+  "source": "https://api.nuget.org/v3-flatcontainer/yamldotnet/9.1.0/yamldotnet.9.1.0.nupkg",
+  "authors": "Antoine Aubry",
+  "license": "LICENSE.txt",
+  "licenseUrl": "https://aka.ms/deprecateLicenseUrl",
+  "projectUrl": "https://github.com/aaubry/YamlDotNet/wiki"
+}

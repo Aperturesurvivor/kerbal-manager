@@ -1,0 +1,9 @@
+{
+  "package": "IndexRange/1.1.1",
+  "source": "https://api.nuget.org/v3-flatcontainer/indexrange/1.1.1/indexrange.1.1.1.nupkg",
+  "authors": "Bradley Grainger",
+  "license": "MIT",
+  "licenseUrl": "https://licenses.nuget.org/MIT",
+  "projectUrl": "https://github.com/bgrainger/IndexRange",
+  "copyright": "Copyright 2019\u20132026 Bradley Grainger"
+}

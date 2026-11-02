@@ -1,0 +1,9 @@
+{
+  "package": "log4net/3.3.0",
+  "source": "https://api.nuget.org/v3-flatcontainer/log4net/3.3.0/log4net.3.3.0.nupkg",
+  "authors": "The Apache Software Foundation",
+  "license": "Apache-2.0",
+  "licenseUrl": "https://licenses.nuget.org/Apache-2.0",
+  "projectUrl": "https://logging.apache.org/log4net/",
+  "copyright": "Copyright \u00a9 2004 - 2026 The Apache Software Foundation"
+}

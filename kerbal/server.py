@@ -88,7 +88,7 @@ def make_server(engine, port=8908, identity=None, assistant=None):
                 if not self.identity_allowed():
                     return self.json({"error": "Access is restricted to this Mac and its owner's Tailscale identity."}, 403)
                 query = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
-                if route == "/api/health": return self.json({"name": "Vector", "version": "0.1.0", "pid": os.getpid()})
+                if route == "/api/health": return self.json({"name": "Vector", "version": "0.1.0", "pid": os.getpid(), "build": os.environ.get("VECTOR_BUILD", "development")})
                 if route == "/api/bootstrap": return self.json({**(engine.bootstrap(query["profile"]) if query.get("profile") else engine.bootstrap()), "csrf": token, "assistant": assistant.status() if assistant else {"configured": False}})
                 if route == "/api/game-versions": return self.json(engine.game_versions())
                 if route == '/api/assistant/grok' and assistant: return self.json(assistant.grok.status())
@@ -206,8 +206,10 @@ def main():
     parser = argparse.ArgumentParser(description="Vector local server")
     parser.add_argument("--port", type=int, default=8908)
     parser.add_argument("--home")
+    parser.add_argument("--initialize-catalog",action="store_true")
     args = parser.parse_args()
     engine = Engine(home=args.home)
+    if args.initialize_catalog:engine.initialize_catalog()
     server = make_server(engine, args.port)
     print(f"Vector: http://127.0.0.1:{args.port}/", flush=True)
     try: server.serve_forever()

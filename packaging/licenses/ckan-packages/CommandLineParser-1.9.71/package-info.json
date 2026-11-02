@@ -1,0 +1,8 @@
+{
+  "package": "CommandLineParser/1.9.71",
+  "source": "https://api.nuget.org/v3-flatcontainer/commandlineparser/1.9.71/commandlineparser.1.9.71.nupkg",
+  "authors": "Giacomo Stelluti Scala",
+  "licenseUrl": "https://raw.github.com/gsscoder/commandline/master/doc/LICENSE",
+  "projectUrl": "https://github.com/commandlineparser/commandline",
+  "copyright": "Copyright (c) 2005 - 2013 Giacomo Stelluti Scala"
+}

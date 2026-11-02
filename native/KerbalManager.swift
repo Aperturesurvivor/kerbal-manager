@@ -36,7 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     var attempts = 0
     let dragArea = WindowDragArea()
     var headerHeight: NSLayoutConstraint!
-    let baseURL = URL(string: "http://127.0.0.1:8908/")!
+    var port = Int(ProcessInfo.processInfo.environment["VECTOR_PORT"] ?? "8908") ?? 8908
+    var portFallbacks = 0
+    var baseURL: URL { URL(string: "http://127.0.0.1:\(port)/")! }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
@@ -136,37 +138,63 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         URLSession.shared.dataTask(with: request) { data, response, _ in
             let httpStatus = (response as? HTTPURLResponse)?.statusCode
             var managerName: String?
+            var managerBuild: String?
             if let data = data, let object = try? JSONSerialization.jsonObject(with: data), let dictionary = object as? [String: Any] {
                 managerName = dictionary["name"] as? String
+                managerBuild = dictionary["build"] as? String
             }
             let valid = httpStatus == 200 && ["Vector", "Kerbal Manager"].contains(managerName ?? "")
             DispatchQueue.main.async {
+                let expectedBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+                // An old development service must not silently supply the backend
+                // for a newly installed build. Leave it alone and use another port.
+                if httpStatus != nil && (!valid || managerBuild != expectedBuild), self.server == nil, self.portFallbacks < 12 {
+                    self.port += 1; self.portFallbacks += 1
+                    self.checkServer(startIfNeeded: true); return
+                }
                 if valid { self.webView.load(URLRequest(url: self.baseURL)); return }
                 if startIfNeeded { self.startServer() }
                 self.attempts += 1
                 if self.attempts < 30 {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.checkServer(startIfNeeded: false) }
-                } else { self.showError("The local manager could not start. Check ~/Library/Application Support/KerbalManager/server.log and ensure port 8908 is available.") }
+                } else { self.showError("The local manager could not start. Check ~/Library/Application Support/KerbalManager/server.log and ensure port \(self.port) is available.") }
             }
         }.resume()
     }
 
     func startServer() {
         guard let resources = Bundle.main.resourceURL,
-              let runtime = NSDictionary(contentsOf: resources.appendingPathComponent("runtime.plist"))?["Python"] as? String else {
+              let settings = NSDictionary(contentsOf: resources.appendingPathComponent("runtime.plist")) else {
             showError("The application runtime is missing. Rebuild Vector."); return
         }
-        let home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/KerbalManager")
+        let executable: URL
+        if let relative = settings["PythonRelative"] as? String {
+            executable = resources.appendingPathComponent(relative).standardizedFileURL
+            guard executable.path.hasPrefix(resources.path + "/") else { showError("The bundled runtime path is invalid."); return }
+        } else if let path = settings["Python"] as? String { executable = URL(fileURLWithPath: path) }
+        else { showError("The application runtime is missing."); return }
+        guard FileManager.default.isExecutableFile(atPath: executable.path) else { showError("The bundled Python runtime is unavailable. Reinstall Vector."); return }
+        let home = ProcessInfo.processInfo.environment["KERBAL_MANAGER_HOME"].map { URL(fileURLWithPath: $0) }
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/KerbalManager")
         do {
             try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
             let logURL = home.appendingPathComponent("server.log")
             if !FileManager.default.fileExists(atPath: logURL.path) { FileManager.default.createFile(atPath: logURL.path, contents: nil) }
             let log = try FileHandle(forWritingTo: logURL); try log.seekToEnd()
             let process = Process()
-            process.executableURL = URL(fileURLWithPath: runtime)
-            process.arguments = ["-B", "-m", "kerbal", "--port", "8908"]
+            process.executableURL = executable
+            process.arguments = ["-I", "-B", resources.appendingPathComponent("bootstrap.py").path, "--port", String(port)]
             process.currentDirectoryURL = resources
-            process.environment = ProcessInfo.processInfo.environment.merging(["PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "PYTHONUNBUFFERED": "1"]) { _, new in new }
+            var environment = ProcessInfo.processInfo.environment
+            for key in Array(environment.keys) where key.hasPrefix("PYTHON") || key.hasPrefix("DYLD_") { environment.removeValue(forKey: key) }
+            environment["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
+            let ckan = resources.appendingPathComponent("CKAN/CKAN-CmdLine")
+            if FileManager.default.isExecutableFile(atPath: ckan.path) {
+                environment["KERBAL_CKAN"] = ckan.path
+                process.arguments?.append("--initialize-catalog")
+            }
+            environment["VECTOR_BUILD"] = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+            process.environment = environment
             process.standardOutput = log; process.standardError = log
             try process.run(); server = process
             try log.close()
@@ -250,7 +278,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = navigationAction.request.url else { decisionHandler(.cancel); return }
-        if url.scheme == "http", url.host == "127.0.0.1", url.port == 8908 { decisionHandler(.allow); return }
+        if url.scheme == "http", url.host == "127.0.0.1", url.port == port { decisionHandler(.allow); return }
         if ["steam://install/220200", "steam://gameproperties/220200/betas"].contains(url.absoluteString), navigationAction.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
         if ["https", "http", "mailto"].contains(url.scheme ?? ""), navigationAction.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
         decisionHandler(.cancel)
