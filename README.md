@@ -1,5 +1,7 @@
 # Vector
 
+Build 33 keeps a browser sign-in attempt open for up to ten minutes, shows its deadline in Settings, removes an expired sign-in link and offers a fresh connection. An old authorization tab cannot be reused after its local callback listener closes. Current native builds and launch paths are macOS-only; Windows packaging and filesystem/launch qualification are not implemented.
+
 A local KSP 1 workspace with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and Chat / Mods / Config workspace share the real manager engine. Optional multi-provider AI chat uses that same catalog and CKAN executor, with profile-scoped permission modes.
 
 Vector is intended to grow into a modern KSP superapp. Josiah chose the name for its flight meaning and connection to the KSP Vector engine. A header matching the main panel groups the native window-control area, rocket, Vector name and sidebar toggle. Its lower-right curve joins the main panel like the selected-profile connection. The native control strip matches the 60-point tab header. Its 28-point app controls have 16 points above and below; AppKit’s traffic-light buttons share the same vertical center with a 16-point left inset. Collapsing hides the entire sidebar while retaining the header controls. Hidden sidebar controls leave the keyboard focus order; collapse state is remembered locally, and narrow browser windows retain the full overlay sidebar.

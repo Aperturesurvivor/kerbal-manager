@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import time
+import os
 import unittest
 from unittest.mock import patch
 import uuid
@@ -70,6 +71,28 @@ class GrokTests(unittest.TestCase):
         self.grok.cancel({'requestId':str(uuid.uuid4())});self.assertFalse(self.grok.state().get('cancelRequested'))
         self.grok.cancel({'requestId':identifier});self.finish(identifier)
         self.assertEqual(self.grok.status()['status'],'disconnected')
+        with self.grok.lease():pass
+        self.assertTrue(Client.instances[0].closed)
+
+    def test_expired_callback_is_not_offered_and_retry_uses_a_fresh_attempt(self):
+        identifier=str(uuid.uuid4())
+        self.engine.store.put('ai-connection','grok',{'status':'waiting','requestId':identifier,'pid':os.getpid(),'started':time.time()-700,'expiresAt':time.time()-1})
+        self.engine.store.put('ai-signin','grok-'+identifier,{'accepted':True})
+        self.grok.current={'requestId':identifier,'url':'https://auth.x.ai/oauth2/authorize?state=old'}
+        state=self.grok.status();self.assertEqual(state['status'],'expired');self.assertNotIn('authUrl',state)
+        self.grok.connect({'requestId':identifier});self.assertEqual(Client.instances,[])
+        retry=str(uuid.uuid4());self.grok.connect({'requestId':retry})
+        self.assertGreater(self.grok.status()['expiresAt'],time.time())
+        self.grok.cancel({'requestId':retry});self.finish(retry)
+
+    def test_expiry_closes_client_and_releases_callback_lease(self):
+        identifier=str(uuid.uuid4())
+        with patch('kerbal.grok.AUTH_WINDOW',.05):
+            self.grok.connect({'requestId':identifier})
+            deadline=time.monotonic()+2
+            while time.monotonic()<deadline and self.grok.state().get('status')!='expired':time.sleep(.02)
+        self.assertEqual(self.grok.state()['status'],'expired')
+        self.assertIn('old browser page',self.grok.state()['message'])
         with self.grok.lease():pass
         self.assertTrue(Client.instances[0].closed)
 

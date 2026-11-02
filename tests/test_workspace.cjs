@@ -362,6 +362,12 @@ test('a late Grok status response cannot overwrite another Settings section',asy
  assert.equal(vm.runInContext(`fields['#grok-connection'].innerHTML`,context),'initial');
  assert.equal(vm.runInContext('B.assistant.grok.status',context),'disconnected');
 });
+test('Grok expiry hides the dead callback link and offers a fresh connection',()=>{
+ const {context}=renderer();context.URL=URL;
+ vm.runInContext(`fields={'#ai-provider':{value:'grok-subscription'},'#grok-connection':{}};$=s=>fields[s];paintGrokConnection({status:'waiting',expiresAt:1,authUrl:'https://auth.x.ai/oauth2/authorize?state=old',available:true})`,context);
+ const html=vm.runInContext(`fields['#grok-connection'].innerHTML`,context);
+ assert.match(html,/sign-in expired/);assert.match(html,/Connect Grok/);assert.doesNotMatch(html,/state=old/);assert.doesNotMatch(html,/grok-cancel/);
+});
 test('direct Install sends one typed action and leaves the manual queue untouched',async()=>{
  const {context}=renderer();
  vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',managed:true,available:true}];page='discover';B={queue:[{id:'Old',type:'install'}],inventory:{managed:[]}};calls=[];api=async (route,data)=>{calls.push({route,data});return {id:'manual-action',profile:'one',origin:'manual',status:'resolving',requests:[{id:'Waterfall',type:'install'}]}};refreshModActionSlots=()=>{};`,context);

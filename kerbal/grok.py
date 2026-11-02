@@ -20,6 +20,8 @@ import uuid
 
 from .files import ManagerError
 
+AUTH_WINDOW = 600
+EXPIRED_MESSAGE = 'This sign-in expired. Close the old browser page and choose Connect Grok to start a new one.'
 PROFILE = {'name': 'vector-inference', 'description': 'Tool-free Vector transport',
            'toolConfig': {'tools': []}, 'injectDefaultTools': False,
            'discoverSkills': False, 'inheritSkills': False, 'agentsMd': False,
@@ -167,12 +169,14 @@ class GrokSubscription:
         return store.get('ai-connection','grok',{}) if store else {}
 
     def status(self):
-        state = self.state(); result = {k: state[k] for k in ('status', 'requestId', 'email', 'models', 'clientVersion', 'message') if k in state}
+        state = self.state(); result = {k: state[k] for k in ('status', 'requestId', 'email', 'models', 'clientVersion', 'message', 'expiresAt') if k in state}
         if state.get('status') in ('starting', 'waiting'):
             try:
-                if not isinstance(state.get('pid'),int) or state['pid']<=0 or time.time()-state.get('started',0)>320:raise OSError()
+                if not isinstance(state.get('pid'),int) or state['pid']<=0:raise OSError()
                 os.kill(state['pid'], 0)
             except (OSError, TypeError): result.update(status='disconnected', message='Sign-in stopped. Try connecting again.')
+            if time.time() >= state.get('expiresAt', state.get('started',0)+AUTH_WINDOW):
+                result.update(status='expired',message=EXPIRED_MESSAGE)
         result.setdefault('status', 'disconnected'); result['available'] = bool(self.executable())
         if self.current and self.current.get('requestId') == state.get('requestId') and result['status'] == 'waiting':
             result['authUrl'] = self.current.get('url')
@@ -193,7 +197,8 @@ class GrokSubscription:
                 home = self.private_home()
                 self.current = {'requestId': identifier, 'url': None}
                 self.engine.store.put('ai-signin','grok-'+identifier,{'accepted':True})
-                self.engine.store.put('ai-connection', 'grok', {'status': 'starting', 'requestId': identifier, 'pid': os.getpid(), 'started':time.time()})
+                started=time.time()
+                self.engine.store.put('ai-connection', 'grok', {'status': 'starting', 'requestId': identifier, 'pid': os.getpid(), 'started':started, 'expiresAt':started+AUTH_WINDOW})
                 threading.Thread(target=self._connect, args=(identifier, executable, home, lease), daemon=True).start()
             except Exception:
                 lease.__exit__(None, None, None); raise
@@ -211,11 +216,11 @@ class GrokSubscription:
             models = [m['modelId'] for m in info.get('_meta', {}).get('modelState', {}).get('availableModels', []) if isinstance(m.get('modelId'), str) and re.fullmatch(r'[A-Za-z0-9_.:/-]{1,120}', m['modelId'])][:20]
             attempt = int(uuid.UUID(identifier)) % (2**53)
             future = client.send('authenticate', {'methodId': 'grok.com', '_meta': {'use_oauth': True, 'force_interactive': True, 'request_seq': attempt}})
-            url_future = None; deadline = time.monotonic() + 300
+            url_future = None; deadline = time.monotonic() + max(0,self.state()['expiresAt']-time.time())
             while not future.done():
                 if cancelled() or time.monotonic() >= deadline:
                     client.send('_x.ai/auth/cancel', {'request_seq': attempt})
-                    raise ManagerError('Sign-in cancelled.' if cancelled() else 'Sign-in expired. Try again.')
+                    raise ManagerError('Sign-in cancelled.' if cancelled() else EXPIRED_MESSAGE)
                 if url_future is None and not self.current.get('url'): url_future = client.send('_x.ai/auth/get_url', {})
                 if url_future is not None and url_future.done():
                     url = auth_url(url_future.result().get('auth_url'))
@@ -238,7 +243,8 @@ class GrokSubscription:
                 raise ManagerError('Sign-in cancelled.')
         except Exception as error:
             message = str(error) if isinstance(error, ManagerError) else 'Grok sign-in could not finish. Try again.'
-            self.engine.store.put('ai-connection', 'grok', {'status': 'disconnected', 'requestId': identifier, 'message': message})
+            expired=time.time()>=self.state().get('expiresAt',float('inf')) and not cancelled()
+            self.engine.store.put('ai-connection', 'grok', {'status': 'expired' if expired else 'disconnected', 'requestId': identifier, 'message': EXPIRED_MESSAGE if expired else message})
         finally:
             try:
                 if client: client.close()
