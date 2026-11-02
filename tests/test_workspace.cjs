@@ -336,6 +336,13 @@ test('manual and chat installs show real progress without claiming a total ETA',
  const verify=vm.runInContext('permissionCard(fixture)',context);
  assert.match(verify,/is-indeterminate/);assert.match(verify,/Verifying installed files/);assert.doesNotMatch(verify,/aria-valuenow/);
 });
+test('custom localhost connection can omit a key while hosted endpoints require one',()=>{
+ const {context}=renderer();context.URL=URL;
+ vm.runInContext(`B={assistant:{providers:[],connections:{}}};fields={'#ai-provider':{value:'custom'},'#ai-key':{},'#ai-base-url':{value:'http://localhost:11434/v1'},'#ai-base-field':{}};$=s=>fields[s];updateConnectionProvider(false)`,context);
+ assert.equal(vm.runInContext(`fields['#ai-key'].required`,context),false);
+ vm.runInContext(`fields['#ai-base-url'].value='https://hosted.example/v1';updateConnectionProvider(false)`,context);
+ assert.equal(vm.runInContext(`fields['#ai-key'].required`,context),true);
+});
 test('direct Install sends one typed action and leaves the manual queue untouched',async()=>{
  const {context}=renderer();
  vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',managed:true,available:true}];page='discover';B={queue:[{id:'Old',type:'install'}],inventory:{managed:[]}};calls=[];api=async (route,data)=>{calls.push({route,data});return {id:'manual-action',profile:'one',origin:'manual',status:'resolving',requests:[{id:'Waterfall',type:'install'}]}};refreshModActionSlots=()=>{};`,context);
