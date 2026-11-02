@@ -182,8 +182,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         webView.evaluateJavaScript("typeof settings === 'function' && settings()")
     }
 
-    // Keep AppKit's own controls and native actions; expand their titlebar container
-    // so their centers can follow the same 60-point header as the web controls.
+    // Set absolute geometry. Repeated resize callbacks must not accumulate an
+    // offset derived from controls AppKit may already have repositioned.
     func centerWindowControls() {
         guard let window, !window.styleMask.contains(.fullScreen),
               let close = window.standardWindowButton(.closeButton),
@@ -191,26 +191,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
               let zoom = window.standardWindowButton(.zoomButton),
               let container = close.superview?.superview else { return }
         let buttons = [close, minimize, zoom]
-        let current = close.convert(NSPoint(x: close.bounds.midX, y: close.bounds.midY), to: nil)
-        let next = minimize.convert(NSPoint(x: minimize.bounds.midX, y: minimize.bounds.midY), to: nil)
-        let spacing = next.x - current.x
         let targetY = window.frame.height - 30
-        let shift = targetY - current.y
-        if abs(shift) > 0.25 {
-            var frame = container.frame
-            frame.origin.y += shift
-            frame.size.height -= shift
-            guard (20...120).contains(frame.height) else { return }
-            container.frame = frame
+        if let parent = container.superview {
+            let target = parent.convert(NSRect(x: 0, y: window.frame.height - 60,
+                                              width: window.frame.width, height: 60), from: nil)
+            if container.frame != target { container.frame = target }
         }
         for (index, button) in buttons.enumerated() {
             guard let parent = button.superview else { continue }
-            let point = parent.convert(NSPoint(x: 16 + CGFloat(index) * spacing, y: targetY), from: nil)
+            let point = parent.convert(NSPoint(x: 16 + CGFloat(index) * 20, y: targetY), from: nil)
             button.setFrameOrigin(NSPoint(x: point.x, y: point.y - button.frame.height / 2))
         }
 
     }
-    func windowDidResize(_ notification: Notification) { DispatchQueue.main.async { self.centerWindowControls() } }
+    func windowDidResize(_ notification: Notification) { centerWindowControls() }
+    func windowDidEndLiveResize(_ notification: Notification) { centerWindowControls() }
     func windowDidBecomeKey(_ notification: Notification) { DispatchQueue.main.async { self.centerWindowControls() } }
     func windowDidExitFullScreen(_ notification: Notification) { DispatchQueue.main.async { self.centerWindowControls() } }
 
