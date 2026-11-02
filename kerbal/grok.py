@@ -24,8 +24,12 @@ from .files import ManagerError
 
 AUTH_WINDOW = 600
 EXPIRED_MESSAGE = 'This sign-in expired. Close the old browser page and choose Connect Grok to start a new one.'
+# 1.0.41 rejects a curated declaration with zero entries before applying its
+# denylist. Seed a question-only registration, then remove it through that
+# denylist. No filesystem/terminal tool is ever registered, even before filtering.
 PROFILE = {'name': 'vector-inference', 'description': 'Tool-free Vector transport',
-           'toolConfig': {'tools': []}, 'injectDefaultTools': False,
+           'toolConfig': {'tools': [{'id':'GrokBuild:ask_user_question'}]},
+           'disallowedTools': ['ask_user_question'], 'injectDefaultTools': False,
            'discoverSkills': False, 'inheritSkills': False, 'agentsMd': False,
            'mcpServers': [], 'hooks': {}, 'permissionMode': 'dontAsk'}
 CONFIG = {'agent': {'name': 'vector-inference'},

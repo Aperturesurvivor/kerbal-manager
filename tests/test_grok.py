@@ -148,7 +148,10 @@ class GrokTests(unittest.TestCase):
         self.assertEqual(response['output'][0]['content'][0]['text'],'Hello.')
         client=Client.instances[-1];self.assertTrue(client.closed)
         session=next(params for method,params in client.calls if method=='session/new')
-        self.assertEqual(session['mcpServers'],[]);self.assertEqual(session['_meta']['agentProfile']['toolConfig']['tools'],[])
+        self.assertEqual(session['mcpServers'],[])
+        definition=session['_meta']['agentProfile']
+        self.assertEqual([tool['id'] for tool in definition['toolConfig']['tools'] if tool['id'].split(':')[-1] not in definition['disallowedTools']],[])
+        self.assertEqual(definition['toolConfig']['tools'],[{'id':'GrokBuild:ask_user_question'}])
         self.assertFalse(session['_meta']['agentProfile']['injectDefaultTools'])
         self.assertFalse(session['_meta']['agentProfile']['discoverSkills'])
         self.assertTrue(all('getBearerToken' not in method and 'getApiKey' not in method for method,_ in client.calls))
