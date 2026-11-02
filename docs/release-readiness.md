@@ -8,7 +8,7 @@ changing its visibility.
 
 1. Make the runtime portable. The current bundle records a build-machine Python
    executable in runtime.plist and discovers CKAN separately. Bundle a pinned,
-   redistributable Python runtime, or provide a clear prerequisite installer;
+   redistributable Python 3.11+ runtime (the bridge uses tomllib), or provide a clear prerequisite installer;
    define the supported CKAN version and first-run detection. Do not ship this
    Mac's user state, API keys, game files, downloaded mods or Steam helper cache.
 2. Build for the declared macOS/CPU targets. Current packaging targets the build
@@ -88,10 +88,21 @@ terminal requests are denied. Structured text/tool proposals feed Vector's
 existing bounded harness; subscription mode never falls back to API billing.
 Connect requests are idempotent; a cross-process lease prevents concurrent auth,
 logout and inference. Browser authorization URLs are held only in worker memory.
-The real provider URL and cancellation were exercised without completing account
-authorization. Live subscription inference, model access, refresh/expiry behavior
-and provider-side usage attribution remain pending account verification. This is
-not a bundled or generally qualified distribution of the Grok client.
+Build 33 fixes the five-minute callback cutoff and shows a ten-minute deadline,
+expired-link removal and a fresh-connection action. Provider-created housekeeping
+and official-marketplace metadata are recognized; Vector normalizes its private
+config to empty marketplace sources before starting the client. The curated
+profile seeds a question registration to satisfy the client's nonempty-declaration
+check, then denies that registration before dispatch, producing an empty effective
+toolset. Filesystem/terminal tools are never registered.
+
+Owner browser authorization and cached-session reuse after a server update/reload
+are now verified. A real Grok 4.6 reply succeeded, followed by an in-app catalog
+search returning a Scatterer card without tab changes. Its effects were empty;
+stored game jobs, manual queues and chat actions matched the pre-test backup.
+164 Python and 73 Node checks pass. Access-token expiry/refresh, remote revocation,
+usage metering and clean-machine qualification remain unverified. This is not a
+bundled or generally qualified distribution of the Grok client.
 
 [Grok Build](https://docs.x.ai/build/overview),
 [ACP/headless integration](https://docs.x.ai/build/cli/headless-scripting),
