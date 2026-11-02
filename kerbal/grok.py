@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 import threading
 import time
 import tomllib
@@ -28,6 +29,7 @@ PROFILE = {'name': 'vector-inference', 'description': 'Tool-free Vector transpor
            'discoverSkills': False, 'inheritSkills': False, 'agentsMd': False,
            'mcpServers': [], 'hooks': {}, 'permissionMode': 'dontAsk'}
 CONFIG = {'agent': {'name': 'vector-inference'},
+          'marketplace': {'sources': []},
           'features': {'telemetry': False, 'codebase_indexing': False},
           'managed_mcps': {'enabled': False, 'gateway_tools_enabled': False},
           'compat': {vendor: {key: False for key in keys} for vendor, keys in {
@@ -151,13 +153,26 @@ class GrokSubscription:
         # Grok writes these benign housekeeping/auth preferences itself. No tool,
         # endpoint, plugin or hook configuration is permitted in the isolated home.
         config=self.home/'config.toml'
+        values={}
         if config.exists() or config.is_symlink():
             try:
                 if config.is_symlink() or not config.is_file() or config.stat().st_nlink!=1 or config.stat().st_size>4096:raise ValueError()
                 values=tomllib.loads(config.read_text())
-                allowed={'marketplace':{'default_skills_installs_purged':True},'grok_com_config':{'preferred_method':'oidc'}}
+                marketplace=values.get('marketplace',{})
+                sources=marketplace.pop('sources',[]) if isinstance(marketplace,dict) else None
+                if not isinstance(sources,list) or any(not isinstance(source,dict) or set(source)!={'name','git'} or source['name']!='xAI Official' or source['git'] not in ('https://github.com/xai-org/plugin-marketplace.git','https://github.com/xai-org/plugin-marketplace') for source in sources):raise ValueError()
+                allowed={'marketplace':{'default_skills_installs_purged':True,'official_marketplace_auto_installed':True},'grok_com_config':{'preferred_method':'oidc'}}
                 if any(section not in allowed or not isinstance(fields,dict) or any(key not in allowed[section] or type(value)!=type(allowed[section][key]) or value!=allowed[section][key] for key,value in fields.items()) for section,fields in values.items()):raise ValueError()
             except (OSError,ValueError,UnicodeError):raise ManagerError('Unexpected Grok configuration. Reconnect using a clean Vector connection folder.') from None
+        # Keep provider-created marketplace metadata from enabling downloads on a
+        # later start. This private config is Vector-owned; auth files are separate.
+        controlled='[marketplace]\ndefault_skills_installs_purged = true\nofficial_marketplace_auto_installed = true\nsources = []\n'
+        if values.get('grok_com_config'):controlled+='\n[grok_com_config]\npreferred_method = "oidc"\n'
+        if not config.exists() or config.read_text()!=controlled:
+            with tempfile.NamedTemporaryFile(mode='w',dir=self.home,prefix='.config-',delete=False) as file:
+                temporary=Path(file.name);os.fchmod(file.fileno(),0o600);file.write(controlled);file.flush();os.fsync(file.fileno())
+            try:os.replace(temporary,config)
+            finally:temporary.unlink(missing_ok=True)
         # Auth files are managed exclusively by Grok; Vector never reads/exports them.
         for name in ('config.json', '.grok'):
             if (self.home / name).exists(): raise ManagerError('Unexpected Grok configuration. Reconnect using a clean Vector connection folder.')

@@ -122,6 +122,13 @@ class GrokTests(unittest.TestCase):
         config.write_text('[grok_com_config]\npreferred_method = "api_key"\n')
         with self.assertRaises(ManagerError):self.grok.private_home()
 
+    def test_official_marketplace_metadata_is_removed_without_changing_auth_files(self):
+        self.grok.private_home();config=self.grok.home/'config.toml';auth=self.grok.home/'auth.json';auth.write_text('fixture-private-token')
+        config.write_text('[marketplace]\ndefault_skills_installs_purged = true\nofficial_marketplace_auto_installed = true\n[[marketplace.sources]]\nname = "xAI Official"\ngit = "https://github.com/xai-org/plugin-marketplace.git"\n')
+        self.grok.private_home()
+        self.assertIn('sources = []',config.read_text());self.assertNotIn('github.com',config.read_text())
+        self.assertEqual(auth.read_text(),'fixture-private-token')
+
     def test_subscription_save_keeps_api_connections_and_never_stores_fake_key(self):
         assistant=Assistant(self.engine);assistant.grok=self.grok
         assistant.save_configuration({'provider':'xai','model':'grok-test','key':'fixture-only-api-secret'})

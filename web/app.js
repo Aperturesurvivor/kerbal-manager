@@ -495,7 +495,7 @@ function updateConnectionProvider(resetModel=true){
  if($('#ai-key-note'))$('#ai-key-note').hidden=subscription;
  input.disabled=subscription;
  const panel=$('#grok-connection');if(panel){panel.hidden=!subscription;if(subscription){paintGrokConnection(a.grok||{});pollGrokConnection();}}
- if(subscription){input.required=false;$('#ai-save-status').textContent='Sign in, then save to use Grok for chat.';return;}
+ if(subscription){input.required=false;$('#ai-save-status').textContent=a.configured&&a.providerId===provider?'Grok is selected for chat.':a.grok?.status==='connected'?'Connected. Save to use Grok for chat.':'Sign in, then save to use Grok for chat.';return;}
  let local=false;try{const host=new URL(base?.value||'').hostname;local=host==='localhost'||host==='[::1]'||/^127\./.test(host);}catch{}
  const keep=saved.keySource&&saved.keySource!=='none'&&(provider!=='custom'||base?.value.replace(/\/$/,'')===saved.baseUrl);
  input.required=!keep&&!(provider==='custom'&&local);input.placeholder=keep?'Leave blank to keep this provider’s key':provider==='custom'&&local?'Optional for a local server':'Paste your API key';
