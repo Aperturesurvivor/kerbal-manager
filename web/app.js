@@ -373,12 +373,12 @@ function steamAuthMarkup(job){
 }
 function updateJobDetail(job){
  const detail=$('#job-detail');if(!detail)return;
- const signature=JSON.stringify([job.status,job.message,job.steamAuth||null,job.log||'',job.snapshot||'']);
+ const signature=JSON.stringify([job.status,job.message,job.progress||null,job.steamAuth||null,job.log||'',job.snapshot||'']);
  if(detail.dataset.renderKey===signature)return;
  detail.dataset.renderKey=signature;detail.innerHTML=jobBody(job);
 }
 function jobBody(job){
- return `<div class="queue-notice">${icon(['failed','interrupted'].includes(job.status)?'alert':'pulse')}<span>${esc(job.message)}</span></div>${job.steamAuth?steamAuthMarkup(job):['queued','running'].includes(job.status)?'<div class="scan-progress"><span></span></div>':''}${job.snapshot?'<p class="info-note">Recovery point saved before file changes. Saves are preserved.</p>':''}${job.log?`<details class="resolver-evidence"><summary>Operation output</summary><pre>${esc(job.log)}</pre></details>`:''}`;
+ return `<div class="queue-notice">${icon(['failed','interrupted'].includes(job.status)?'alert':'pulse')}<span>${esc(job.message)}</span></div>${job.steamAuth?steamAuthMarkup(job):['queued','running'].includes(job.status)?installProgress(job.progress,job.status,job.created):''}${job.snapshot?'<p class="info-note">Recovery point saved before file changes. Saves are preserved.</p>':''}${job.log?`<details class="resolver-evidence"><summary>Operation output</summary><pre>${esc(job.log)}</pre></details>`:''}`;
 }
 function changeJobCard(job){
  const owner=state.profiles.find(p=>p.id===job.profile);

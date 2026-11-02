@@ -63,10 +63,14 @@ class ChatActions:
     def revision(profile):
         return {key: profile.get(key) for key in ('path', 'version', 'managed', 'draft')}
 
-    @staticmethod
-    def public(action):
+    def public(self, action):
         keys = ('id', 'run', 'profile', 'status', 'changes', 'downloadBytes', 'created', 'updated', 'job', 'verified', 'message', 'automatic', 'origin', 'requests')
-        return {key: action[key] for key in keys if key in action}
+        result = {key: action[key] for key in keys if key in action}
+        # Observe the durable job; polling never resubmits or mutates an install.
+        job = self.store.get('job', action.get('job')) if action.get('job') else None
+        if job and job.get('chatAction') == action['id'] and job.get('profile') == action['profile']:
+            result['progress'] = job.get('progress')
+        return result
 
     def begin_manual(self, profile, mod_id, action, version, request_id):
         if action not in ('install', 'remove'): raise ManagerError('Choose install or remove.')

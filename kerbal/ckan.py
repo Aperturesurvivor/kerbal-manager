@@ -13,6 +13,24 @@ from .files import ManagerError
 
 PROMPT = re.compile(r"\[[Yy]/[Nn]\]\s*$")
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+REPLACED_PROGRESS = re.compile(r"\r[^\r\n]*(?=\r)")
+
+
+def operation_progress(output, previous=None):
+    """Expose CKAN's own byte-weighted percentage, not an invented total ETA."""
+    progress = dict(previous or {"phase": "apply", "label": "Preparing CKAN", "percent": None})
+    lines = [line.strip() for line in ANSI.sub("", output).replace("\r", "\n").splitlines() if line.strip()]
+    for line in lines:
+        if line.startswith("Downloading "):
+            progress.update(phase="download", label="Downloading mods", detail="")
+        elif line.startswith(("Installing ", "Removing ", "Finished installing ")):
+            progress.update(phase="install", label="Installing mods" if "install" in line.lower() else "Removing mods", detail=line[:180])
+        elif line in ("Updating registry", "Committing filesystem changes", "Done!"):
+            progress.update(phase="commit", label="Finishing CKAN changes", detail=line, percent=None)
+        percent = re.fullmatch(r"(.+?\bleft)\s*-\s*(\d{1,3})%", line)
+        if percent and 0 <= int(percent[2]) <= 100:
+            progress.update(percent=int(percent[2]), detail=percent[1][:180])
+    return progress
 
 
 def discover_ckan():
@@ -96,7 +114,11 @@ class CKAN:
                     if not chunk:
                         selector.unregister(key.fileobj)
                         continue
-                    output += decoder.decode(chunk)
+                    # CKAN rewrites its terminal line for every file/byte event.
+                    # Collapse replaced lines and bound the transcript after approval
+                    # so large mods do not trigger quadratic scanning or huge logs.
+                    output = REPLACED_PROGRESS.sub("", ANSI.sub("", output + decoder.decode(chunk)))
+                    if approved: output = output[-64000:]
                     if len(output) > 2_000_000:
                         raise ManagerError("CKAN produced unexpectedly large output; operation stopped.")
                     clean = ANSI.sub("", output)

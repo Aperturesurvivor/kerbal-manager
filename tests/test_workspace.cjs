@@ -326,6 +326,16 @@ test('permission cards show a concrete single approval instead of the old resolv
  vm.runInContext(`actionFixture.status='completed';actionFixture.verified=true`,context);
  const done=vm.runInContext('permissionCard(actionFixture)',context);assert.match(done,/verified/i);assert.doesNotMatch(done,/data-mod-decision="allow"/);
 });
+test('manual and chat installs show real progress without claiming a total ETA',()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';fixture={id:'progress',profile:'one',origin:'manual',status:'applying',created:new Date().toISOString(),requests:[{id:'Waterfall',name:'Waterfall',type:'install'}],progress:{phase:'download',label:'Downloading mods',percent:42,detail:'20 MiB/sec - 500 MiB left'}};profileActions.one=[fixture]`,context);
+ const manual=vm.runInContext(`modActionMarkup('Waterfall')`,context);
+ assert.match(manual,/aria-valuenow="42"/);assert.match(manual,/CKAN 42%/);assert.match(manual,/500 MiB left/);assert.match(manual,/>Stop</);
+ assert.match(vm.runInContext('permissionCard(fixture)',context),/aria-valuenow="42"/);
+ vm.runInContext(`fixture.progress={phase:'verify',label:'Verifying installed files',percent:null}`,context);
+ const verify=vm.runInContext('permissionCard(fixture)',context);
+ assert.match(verify,/is-indeterminate/);assert.match(verify,/Verifying installed files/);assert.doesNotMatch(verify,/aria-valuenow/);
+});
 test('direct Install sends one typed action and leaves the manual queue untouched',async()=>{
  const {context}=renderer();
  vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',managed:true,available:true}];page='discover';B={queue:[{id:'Old',type:'install'}],inventory:{managed:[]}};calls=[];api=async (route,data)=>{calls.push({route,data});return {id:'manual-action',profile:'one',origin:'manual',status:'resolving',requests:[{id:'Waterfall',type:'install'}]}};refreshModActionSlots=()=>{};`,context);

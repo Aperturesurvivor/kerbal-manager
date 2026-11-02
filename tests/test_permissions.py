@@ -45,6 +45,15 @@ class FixtureCKAN:
 
 
 class PermissionTests(unittest.TestCase):
+    def test_public_action_reads_only_its_own_job_progress(self):
+        action = {'id':'progress-test','profile':'one','job':'progress-job','status':'applying'}
+        self.engine.store.put('job','progress-job',{'chatAction':action['id'],'profile':'one','status':'succeeded','progress':{'phase':'download','percent':42},'log':'private operation output'})
+        public = self.service.public(action)
+        self.assertEqual(public['progress']['percent'],42)
+        self.assertNotIn('log',public)
+        action['profile']='another-profile'
+        self.assertNotIn('progress',self.service.public(action))
+
     def setUp(self):
         from kerbal.permissions import ChatActions
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)

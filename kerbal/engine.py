@@ -12,7 +12,7 @@ import time
 import uuid
 
 from .catalog import Catalog, compatible
-from .ckan import CKAN, parse_changes, same_changes
+from .ckan import CKAN, operation_progress, parse_changes, same_changes
 from .files import ManagerError, check_space, copy_profile, independent_copy, managed_root, operation_lock, profile_fingerprint, read_json, running_in, stage_restore, tree_bytes, validate_game, RECOVERY_ROOTS, RECOVERY_MANIFEST
 from .store import Store
 from .media import MediaLibrary
@@ -375,7 +375,7 @@ class Engine:
         modules = [x["id"] + ("=" + x["version"] if action == "install" else "") for x in requests]
         def work(report, cancelled, job):
             self.writable(identifier)
-            report("CKAN is resolving dependencies; downloads are not approved.")
+            report("Checking dependencies with CKAN", progress={"phase": "resolve", "label": "Checking dependencies", "percent": None})
             output = self.ckan.preview(root, action, modules)
             if cancelled(): raise ManagerError("Planning cancelled.")
             changes = parse_changes(output, action, self.catalog, self.installed_metadata(p))
@@ -468,8 +468,9 @@ class Engine:
             # Downloads, expanded files, and rollback working space must fit.
             required = sum(max(x.get("installSize", 0), x.get("size", 0) * 4) + x.get("size", 0) for x in plan["changes"]) if plan["action"] == "install" else 0
             check_space(self.home, required + 2 * sum(tree_bytes(root / name) for name in RECOVERY_ROOTS))
+            report("Saving recovery point", progress={"phase": "recovery", "label": "Saving recovery point", "percent": None})
             snap = self.snapshot(p, report, "Before " + plan["action"])
-            report("Recovery point saved. Preparing CKAN.", snapshot=snap["id"])
+            report("Recovery point saved. Preparing CKAN.", snapshot=snap["id"], progress={"phase": "apply", "label": "Preparing CKAN", "percent": None})
             installed_before = self.installed_metadata(p)
             modules = [m["id"] + ("=" + m["version"] if plan["action"] == "install" else "") for m in plan["changes"]]
             def approve(output):
@@ -480,7 +481,11 @@ class Engine:
                 managed_root(p, self.home)
                 if running_in(root): raise ManagerError("KSP started while the plan was resolving. Operation declined.")
             try:
-                self.ckan.execute(root, plan["action"], modules, approve=approve, report=lambda output: report("CKAN is applying your reviewed plan", log=output), cancelled=cancelled)
+                def ckan_report(output):
+                    progress = operation_progress(output, job.get("progress"))
+                    report(progress["label"], log=output, progress=progress)
+                self.ckan.execute(root, plan["action"], modules, approve=approve, report=ckan_report, cancelled=cancelled)
+                report("Verifying installed files", progress={"phase": "verify", "label": "Verifying installed files", "percent": None})
                 installed = self.installed_metadata(p)
                 for change in plan["changes"]:
                     if plan["action"] == "install" and (change["id"] not in installed or str(installed[change["id"]]["version"]) != change["version"]): raise ManagerError("Post-install verification did not find the expected mod version.")
@@ -500,7 +505,7 @@ class Engine:
                     p["needsRecovery"] = True; self.store.put("profile", p["id"], p)
                     raise ManagerError(str(error) + " KSP is running, so automatic restore was deferred. Close it and restore the saved recovery point.") from error
                 try:
-                    report("Operation did not complete; restoring the recovery point.")
+                    report("Operation did not complete; restoring the recovery point.", progress={"phase": "restore", "label": "Restoring previous setup", "percent": None})
                     stage_restore(root, snap["path"])
                 except Exception as restore_error:
                     p["needsRecovery"] = True; self.store.put("profile", p["id"], p)

@@ -59,20 +59,27 @@ function actionTitle(action){
  const requests=action.requests||[],removal=requests[0]?.type==='remove',name=requests.length===1?(requests[0].name||requests[0].id):`${requests.length} mods`;
  return `${removal?'Remove':'Install'} ${name||'mods'}`;
 }
+function installProgress(progress,status,created){
+ const fallback={resolving:'Checking dependencies',starting:'Preparing installation',applying:'Applying changes',cancelling:'Stopping safely'};
+ const label=status==='cancelling'?'Stopping safely':progress?.label||fallback[status]||'Working';
+ const raw=progress?.percent,percent=typeof raw==='number'&&Number.isFinite(raw)?Math.max(0,Math.min(100,raw)):null;
+ const seconds=Math.max(0,Math.floor((Date.now()-Date.parse(created))/1000)),elapsed=Number.isFinite(seconds)?(seconds>=60?`${Math.floor(seconds/60)}m ${seconds%60}s`:`${seconds}s`):'';
+ return `<div class="install-progress"><div class="install-progress-heading"><span>${esc(label)}</span><small>${percent===null?esc(elapsed):`CKAN ${Math.round(percent)}%${elapsed?' · '+esc(elapsed):''}`}</small></div><div class="install-progress-track ${percent===null?'is-indeterminate':''}" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" ${percent===null?'':`aria-valuenow="${percent}"`}><span style="width:${percent===null?30:percent}%"></span></div>${progress?.detail?`<small class="install-progress-detail">${esc(progress.detail)}</small>`:''}</div>`;
+}
 function permissionCard(action){
  const status=action.status,pending=status==='awaiting_approval',active=ACTION_ACTIVE.includes(status),done=status==='completed';
  const labels={resolving:'Checking dependencies',starting:'Starting',applying:'Applying changes',cancelling:'Stopping safely',awaiting_approval:'Needs permission',completed:action.verified?'Applied and verified':'Completed',declined:'Declined',cancelled:'Stopped',failed:'Could not complete',interrupted:'Interrupted'};
  const changes=action.changes||[],dependencies=changes.filter(c=>!c.requested).length;
  const details=changes.length?`<details class="permission-details"><summary>${changes.length} change${changes.length===1?'':'s'}${dependencies?` · ${dependencies} related`:''}${action.downloadBytes?` · ${bytes(action.downloadBytes)}`:''}</summary><ul>${changes.map(c=>`<li><span><strong>${esc(c.name||c.id)}</strong><small>${c.type==='remove'?'Remove':'Install'}${c.version?' · '+esc(displayVersion(c.version)):''} · ${c.requested?'Requested':c.type==='install'?'Required dependency':'Dependent removal'}</small></span></li>`).join('')}</ul></details>`:'';
  const decisions=pending?`<button class="button button-text" data-mod-decision="decline" data-mod-action="${esc(action.id)}" data-owner="${esc(action.profile)}">Decline</button><button class="button button-primary" data-mod-decision="allow" data-mod-action="${esc(action.id)}" data-owner="${esc(action.profile)}">${action.origin==='manual'?'Continue':'Allow once'}</button>`:active?`<button class="button button-text" data-mod-decision="cancel" data-mod-action="${esc(action.id)}" data-owner="${esc(action.profile)}" ${status==='cancelling'?'disabled':''}>Stop</button>`:!done&&action.job?`<button class="button button-text" data-job="${esc(action.job)}">View details</button>`:'';
- return `<section class="permission-card ${pending?'needs-permission':''}" aria-label="${esc(actionTitle(action))}" data-permission-card="${esc(action.id)}"><header><span class="permission-status">${icon(done?'check':pending?'shield':active?'pulse':'alert')}${labels[status]||esc(status)}</span>${action.automatic?'<small>Automatic</small>':''}</header><h3 tabindex="-1">${esc(actionTitle(action))}</h3>${!done&&action.message?`<p>${esc(action.message)}</p>`:''}${details}${decisions?`<footer>${decisions}</footer>`:''}</section>`;
+ return `<section class="permission-card ${pending?'needs-permission':''}" aria-label="${esc(actionTitle(action))}" data-permission-card="${esc(action.id)}"><header><span class="permission-status">${icon(done?'check':pending?'shield':active?'pulse':'alert')}${labels[status]||esc(status)}</span>${action.automatic?'<small>Automatic</small>':''}</header><h3 tabindex="-1">${esc(actionTitle(action))}</h3>${active?installProgress(action.progress,status,action.created):!done&&action.message?`<p>${esc(action.message)}</p>`:''}${details}${decisions?`<footer>${decisions}</footer>`:''}</section>`;
 }
 function conversationActionCards(message){return actionsFor().filter(a=>a.origin==='chat'&&message.role==='assistant'&&message.id===a.run+'.assistant').map(permissionCard).join('');}
 function orphanActionCards(messages){const ids=new Set(messages.map(m=>m.id));return actionsFor().filter(a=>a.origin==='chat'&&!ids.has(a.run+'.assistant')&&([...ACTION_ACTIVE,'awaiting_approval'].includes(a.status))).map(permissionCard).join('');}
 function latestManualAction(mod){return [...actionsFor()].reverse().find(a=>a.origin==='manual'&&(a.requests||[]).some(r=>r.id===mod));}
 function modActionMarkup(mod){
  const action=latestManualAction(mod);if(!action||['completed','declined'].includes(action.status))return '';
- if(ACTION_ACTIVE.includes(action.status))return `<div class="mod-inline-progress" role="status"><span>${action.status==='resolving'?'Checking dependencies…':action.status==='cancelling'?'Stopping safely…':'Installing…'}</span><button class="button button-text" data-mod-decision="cancel" data-mod-action="${esc(action.id)}" data-owner="${esc(action.profile)}" ${action.status==='cancelling'?'disabled':''}>Stop</button></div>`;
+ if(ACTION_ACTIVE.includes(action.status))return `<div class="mod-inline-progress">${installProgress(action.progress,action.status,action.created)}<button class="button button-text" data-mod-decision="cancel" data-mod-action="${esc(action.id)}" data-owner="${esc(action.profile)}" ${action.status==='cancelling'?'disabled':''}>Stop</button></div>`;
  return permissionCard(action);
 }
 function refreshModActionSlots(){
