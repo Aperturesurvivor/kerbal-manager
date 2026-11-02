@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import threading
 import time
+import tomllib
 from urllib.parse import urlsplit
 import uuid
 
@@ -147,9 +148,18 @@ class GrokSubscription:
     def private_home(self):
         if self.home.is_symlink(): raise ManagerError('The Grok connection folder must be private, not a link.')
         self.home.mkdir(mode=0o700, exist_ok=True); self.home.chmod(0o700)
-        # The private home contains no user-editable configuration/plugins. Auth files
-        # are managed exclusively by Grok; Vector never reads or exports them.
-        for name in ('config.toml', 'config.json', '.grok'):
+        # Grok writes these benign housekeeping/auth preferences itself. No tool,
+        # endpoint, plugin or hook configuration is permitted in the isolated home.
+        config=self.home/'config.toml'
+        if config.exists() or config.is_symlink():
+            try:
+                if config.is_symlink() or not config.is_file() or config.stat().st_nlink!=1 or config.stat().st_size>4096:raise ValueError()
+                values=tomllib.loads(config.read_text())
+                allowed={'marketplace':{'default_skills_installs_purged':True},'grok_com_config':{'preferred_method':'oidc'}}
+                if any(section not in allowed or not isinstance(fields,dict) or any(key not in allowed[section] or type(value)!=type(allowed[section][key]) or value!=allowed[section][key] for key,value in fields.items()) for section,fields in values.items()):raise ValueError()
+            except (OSError,ValueError,UnicodeError):raise ManagerError('Unexpected Grok configuration. Reconnect using a clean Vector connection folder.') from None
+        # Auth files are managed exclusively by Grok; Vector never reads/exports them.
+        for name in ('config.json', '.grok'):
             if (self.home / name).exists(): raise ManagerError('Unexpected Grok configuration. Reconnect using a clean Vector connection folder.')
         return self.home
 

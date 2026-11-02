@@ -112,7 +112,14 @@ class GrokTests(unittest.TestCase):
     def test_private_home_refuses_symlink_and_user_configuration(self):
         other=self.root/'other';other.mkdir();self.grok.home.symlink_to(other)
         with self.assertRaises(ManagerError):self.grok.private_home()
-        self.grok.home.unlink();self.grok.private_home();(self.grok.home/'config.toml').write_text('')
+        self.grok.home.unlink();self.grok.private_home();(self.grok.home/'config.toml').write_text('[mcp_servers.test]\ncommand="unsafe"\n')
+        with self.assertRaises(ManagerError):self.grok.private_home()
+
+    def test_client_housekeeping_and_oidc_preferences_allow_reconnect(self):
+        self.grok.private_home();config=self.grok.home/'config.toml'
+        config.write_text('[marketplace]\ndefault_skills_installs_purged = true\n[grok_com_config]\npreferred_method = "oidc"\n')
+        self.assertEqual(self.grok.private_home(),self.grok.home)
+        config.write_text('[grok_com_config]\npreferred_method = "api_key"\n')
         with self.assertRaises(ManagerError):self.grok.private_home()
 
     def test_subscription_save_keeps_api_connections_and_never_stores_fake_key(self):
