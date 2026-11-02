@@ -353,3 +353,5 @@ input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-se
 .mod-initials.is-word{font-size:19px;letter-spacing:0}
 .chat-mods .mod-initials{font-size:25px}.chat-mods .mod-initials.is-word{font-size:16px}
 @media(max-width:700px){.mod-initials,.chat-mods .mod-initials{font-size:21px}.mod-initials.is-word,.chat-mods .mod-initials.is-word{font-size:11px}}
+
+.archive-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:flex-end}.archive-actions .button-text{font-size:12px}

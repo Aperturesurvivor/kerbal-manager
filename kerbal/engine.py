@@ -121,10 +121,80 @@ class Engine:
         return {"archived": identifier, "filesPreserved": True}
 
     def restore_profile(self, identifier):
-        self.idle(); p = self.store.get("profile", identifier)
-        if not p or not p.get("archived"): raise ManagerError("That archived profile was not found.")
-        p.pop("archived", None)
-        return self.store.put("profile", identifier, p)
+        with operation_lock(self.home):
+            self.idle(); p = self.store.get("profile", identifier)
+            if not p or not p.get("archived"): raise ManagerError("That archived profile was not found.")
+            if any(d['profile'] == identifier and not d.get('completed') for d in self.store.all('profile-delete')):
+                raise ManagerError('Deletion was interrupted. Finish deleting this archived profile before restoring it.')
+            p.pop("archived", None)
+            return self.store.put("profile", identifier, p)
+
+    def delete_archived_profile(self, identifier, request_id):
+        """Idempotent, explicit permanent deletion of only Vector-owned trees."""
+        if not isinstance(identifier,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',identifier) or not isinstance(request_id,str) or not re.fullmatch(r'[A-Za-z0-9-]{16,80}',request_id):
+            raise ManagerError('Invalid profile deletion request.')
+        with operation_lock(self.home):
+            self.idle()
+            receipt=self.store.get('profile-delete',request_id)
+            if receipt and receipt['profile'] != identifier: raise ManagerError('That deletion request belongs to another profile.')
+            if receipt and receipt.get('completed'): return receipt['result']
+            p=self.store.get('profile',identifier)
+            if not p or not p.get('archived'): raise ManagerError('Archive this profile before permanently deleting it.')
+            if any(r.get('profile')==identifier and r.get('status') in ('queued','running','stopping','resolving','starting','applying','cancelling') for kind in ('assistant-run','chat-action') for r in self.store.all(kind)):
+                raise ManagerError('Wait for this profile’s chat and mod operations to finish before deleting it.')
+            if p.get('path') and running_in(p['path']): raise ManagerError('Close this profile’s game before deleting it.')
+            def target(kind, key):
+                if not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',key): raise ManagerError('Invalid owned folder.')
+                parent=self.home/('profiles' if kind=='profile' else 'snapshots')
+                if parent.is_symlink() or parent.resolve()!=parent: raise ManagerError('The managed folder is linked; deletion is blocked.')
+                folder=parent/key
+                if folder.is_symlink() or (folder.exists() and not folder.is_dir()): raise ManagerError('The owned folder changed; deletion is blocked.')
+                return folder
+            if not receipt:
+                # Reuse ownership evidence from an interrupted attempt, without
+                # capturing a replacement folder's identity as a new target.
+                receipt=next((d for d in self.store.all('profile-delete') if d['profile']==identifier and not d.get('completed')),None)
+            if not receipt:
+                targets=[]
+                if p.get('managed') and p.get('path'):
+                    folder=target('profile',identifier)
+                    if Path(p['path'])!=folder: raise ManagerError('This profile is outside the owned workspace; deletion is blocked.')
+                    targets.append(('profile',identifier))
+                    for snap in self.snapshots_for_archive(identifier):
+                        folder=target('snapshot',snap['id'])
+                        if Path(snap['path'])!=folder: raise ManagerError('A recovery point is outside the owned workspace.')
+                        targets.append(('snapshot',snap['id']))
+                receipt={'profile':identifier,'revision':{k:p.get(k) for k in ('path','managed','draft','archived')},'targets':[{'kind':kind,'id':key,'identity':list((folder.lstat().st_dev,folder.lstat().st_ino)) if folder.exists() else None} for kind,key in targets for folder in [target(kind,key)]]}
+            if receipt['revision']!={k:p.get(k) for k in ('path','managed','draft','archived')}: raise ManagerError('The archived profile changed. Reopen Settings.')
+            self.store.put('profile-delete',request_id,receipt)
+            # Check every target before removing the first one.
+            for item in receipt['targets']:
+                folder=target(item['kind'],item['id'])
+                if folder.exists() and list((folder.lstat().st_dev,folder.lstat().st_ino))!=item['identity']:
+                    raise ManagerError('An owned folder was replaced. Deletion stopped to preserve the replacement.')
+            for item in receipt['targets']:
+                folder=target(item['kind'],item['id'])
+                if folder.exists():
+                    if list((folder.lstat().st_dev,folder.lstat().st_ino))!=item['identity']: raise ManagerError('An owned folder was replaced. Deletion stopped.')
+                    shutil.rmtree(folder)
+            result={'deleted':identifier,'externalFilesPreserved':not bool(p.get('managed'))}
+            with self.store.connection() as db:
+                db.execute('BEGIN IMMEDIATE')
+                for kind,key,value in db.execute('SELECT kind,id,value FROM records').fetchall():
+                    record=json.loads(value)
+                    if (kind in ('profile','conversation','queue','chat-permission') and key==identifier) or (kind in ('snapshot','plan','job','chat-action','assistant-run') and isinstance(record,dict) and record.get('profile')==identifier):
+                        db.execute('DELETE FROM records WHERE kind=? AND id=?',(kind,key))
+                receipt.update(completed=True,result=result)
+                for key,value in db.execute("SELECT id,value FROM records WHERE kind='profile-delete'").fetchall():
+                    old=json.loads(value)
+                    if old['profile']==identifier:
+                        old.update(completed=True,result=result)
+                        db.execute("UPDATE records SET value=? WHERE kind='profile-delete' AND id=?",(json.dumps(old),key))
+                db.execute('INSERT INTO records VALUES (?,?,?) ON CONFLICT(kind,id) DO UPDATE SET value=excluded.value',('profile-delete',request_id,json.dumps(receipt)))
+            return result
+
+    def snapshots_for_archive(self, identifier):
+        return [s for s in self.store.all('snapshot') if s.get('profile')==identifier]
 
     def writable(self, identifier, allow_recovery=False):
         p = self.profile(identifier)
@@ -191,7 +261,7 @@ class Engine:
         try:
             self.catalog.load(); catalog = {"total": len(self.catalog.modules), "updated": self.catalog.file.stat().st_mtime, "available": True}
         except (OSError, ValueError, ManagerError): catalog = {"total": 0, "available": False}
-        return {"name": "Vector", "version": "0.1.0", "profiles": profiles, "archivedProfiles": [{"id": q["id"], "name": q["name"], "version": q.get("version")} for q in self.store.all("profile") if q.get("archived")], "active": p["id"] if p else None, "inventory": self.inventory(p) if p and p.get("available") else {"managed": [], "unmanaged": []}, "catalog": catalog, "ckan": {"available": bool(self.ckan.executable)}, "queue": self.store.get("queue", p["id"], []) if p else [], "freeBytes": shutil.disk_usage(self.home).free, "activeJob": next((j["id"] for j in self.store.all("job") if j["status"] in ("running", "queued")), None), "recentJobs": [j for j in reversed(self.store.all("job")) if p and (j.get("profile") == p["id"] or (isinstance(j.get("result"), dict) and j["result"].get("id") == p["id"]))][:8]}
+        return {"name": "Vector", "version": "0.1.0", "profiles": profiles, "archivedProfiles": [{"id": q["id"], "name": q["name"], "version": q.get("version"), "managed": bool(q.get("managed")), "draft": bool(q.get("draft"))} for q in self.store.all("profile") if q.get("archived")], "active": p["id"] if p else None, "inventory": self.inventory(p) if p and p.get("available") else {"managed": [], "unmanaged": []}, "catalog": catalog, "ckan": {"available": bool(self.ckan.executable)}, "queue": self.store.get("queue", p["id"], []) if p else [], "freeBytes": shutil.disk_usage(self.home).free, "activeJob": next((j["id"] for j in self.store.all("job") if j["status"] in ("running", "queued")), None), "recentJobs": [j for j in reversed(self.store.all("job")) if p and (j.get("profile") == p["id"] or (isinstance(j.get("result"), dict) and j["result"].get("id") == p["id"]))][:8]}
 
     def switch(self, identifier):
         self.idle()
@@ -457,6 +527,7 @@ class Engine:
         self.check_recovery_coverage(p, plan.get('changes', []))
         def work(report, cancelled, job):
             p, root = self.writable(identifier)
+            report("Checking profile and available space", progress={"phase": "preflight", "label": "Checking profile", "percent": None})
             check_authorization()
             if cancelled(): raise ManagerError("Operation cancelled before changes.")
             self.catalog.load()

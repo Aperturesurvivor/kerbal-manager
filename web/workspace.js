@@ -109,7 +109,7 @@ function showProfileMenu(id,x,y,trigger){
  const p=state.profiles.find(p=>p.id===id);if(!p)return;
  closeProfileMenu();profileMenuReturn=trigger;
  const menu=$('#profile-context-menu');menu.setAttribute('aria-label',`Options for ${p.name}`);
- menu.innerHTML=[['duplicate','Duplicate'],['rename','Rename'],['delete','Delete']].map(([action,label])=>`<button role="menuitem" data-profile-command="${action}" data-profile-id="${esc(id)}" ${action==='delete'&&state.profiles.length===1?'disabled title="Keep at least one profile"':''}>${label}</button>`).join('');
+ menu.innerHTML=[['duplicate','Duplicate'],['rename','Rename'],['delete','Archive']].map(([action,label])=>`<button role="menuitem" data-profile-command="${action}" data-profile-id="${esc(id)}" ${action==='delete'&&state.profiles.length===1?'disabled title="Keep at least one profile"':''}>${label}</button>`).join('');
  menu.hidden=false;
  const rect=menu.getBoundingClientRect();
  menu.style.left=`${Math.max(8,Math.min(x,window.innerWidth-rect.width-8))}px`;

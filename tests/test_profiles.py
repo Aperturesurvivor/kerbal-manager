@@ -11,6 +11,58 @@ from test_manager import game, metadata
 
 
 class ProfileTests(unittest.TestCase):
+    def archived_managed(self, identifier='purge-test'):
+        folder=game(self.engine.home/'profiles'/identifier)
+        p={'id':identifier,'name':'Purge test','path':str(folder),'version':'1.12.5','managed':True,'archived':True}
+        self.engine.store.put('profile',identifier,p)
+        return p,folder
+
+    def test_permanent_deletion_removes_owned_files_and_recovery_but_preserves_other_profiles(self):
+        p,folder=self.archived_managed()
+        snap=self.engine.snapshot(p)
+        other,other_folder=self.archived_managed('preserved')
+        result=self.engine.delete_archived_profile(p['id'],'delete-request-001')
+        self.assertFalse(folder.exists());self.assertFalse(Path(snap['path']).exists())
+        self.assertTrue(other_folder.exists());self.assertTrue(Path(self.source['path']).exists())
+        self.assertIsNone(self.engine.store.get('profile',p['id']))
+        self.assertEqual(self.engine.delete_archived_profile(p['id'],'delete-request-001'),result)
+        with self.assertRaises(ManagerError):self.engine.delete_archived_profile(other['id'],'delete-request-001')
+
+    def test_forgetting_external_profile_does_not_delete_game(self):
+        self.engine.archive_profile(self.source['id'])
+        result=self.engine.delete_archived_profile(self.source['id'],'delete-external-001')
+        self.assertTrue(result['externalFilesPreserved'])
+        self.assertTrue(Path(self.source['path']).exists())
+
+    def test_active_profile_and_changed_owned_root_cannot_be_deleted(self):
+        with self.assertRaises(ManagerError):self.engine.delete_archived_profile(self.source['id'],'delete-external-002')
+        p,folder=self.archived_managed()
+        moved=folder.with_name('moved');folder.rename(moved);folder.symlink_to(Path(self.source['path']),target_is_directory=True)
+        with self.assertRaises(ManagerError):self.engine.delete_archived_profile(p['id'],'delete-request-002')
+        self.assertTrue(moved.exists());self.assertTrue(Path(self.source['path']).exists())
+
+    def test_interrupted_deletion_retries_and_cannot_restore_partially_deleted_profile(self):
+        p,folder=self.archived_managed();snap=self.engine.snapshot(p)
+        from kerbal import engine as module
+        remove=module.shutil.rmtree
+        def interrupted(target):
+            if Path(target)==Path(snap['path']):raise OSError('Fixture interruption')
+            remove(target)
+        with patch('kerbal.engine.shutil.rmtree',side_effect=interrupted),self.assertRaises(OSError):
+            self.engine.delete_archived_profile(p['id'],'delete-retry-001')
+        with self.assertRaises(ManagerError):self.engine.restore_profile(p['id'])
+        self.engine.delete_archived_profile(p['id'],'delete-retry-002')
+        self.assertEqual(self.engine.delete_archived_profile(p['id'],'delete-retry-001')['deleted'],p['id'])
+
+    def test_replaced_folder_after_interruption_is_preserved(self):
+        p,folder=self.archived_managed()
+        with patch('kerbal.engine.shutil.rmtree',side_effect=OSError('Fixture interruption')),self.assertRaises(OSError):
+            self.engine.delete_archived_profile(p['id'],'delete-replace-001')
+        folder.rename(folder.with_name('original'))
+        folder.mkdir();(folder/'keep').write_text('replacement')
+        with self.assertRaises(ManagerError):self.engine.delete_archived_profile(p['id'],'delete-replace-002')
+        self.assertEqual((folder/'keep').read_text(),'replacement')
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)

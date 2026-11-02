@@ -166,6 +166,9 @@ def make_server(engine, port=8908, identity=None, assistant=None):
                 if route == '/api/game-version-delete':
                     if set(data) != {'version', 'requestId'}: raise ManagerError('Send only the cached game version and request identifier.')
                     return self.json(engine.delete_game_version(data['version'], data['requestId']))
+                if route == '/api/profile-delete':
+                    if set(data) != {'profile', 'requestId'}: raise ManagerError('Send only the archived profile and deletion request identifier.')
+                    return self.json(engine.delete_archived_profile(data['profile'], data['requestId']))
                 if route == "/api/profile-rename": return self.json(engine.edit_profile(data["profile"], data["name"]))
                 if route == "/api/profile-order": return self.json(engine.order_profiles(data["order"]))
                 if route == "/api/profile-archive": return self.json(engine.archive_profile(data["profile"]))
