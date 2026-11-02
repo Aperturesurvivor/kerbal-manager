@@ -1,10 +1,18 @@
 # Vector
 
-A local KSP 1 workspace with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and Chat / Mods / Config workspace share the real manager engine. Optional OpenRouter or OpenAI chat uses that same catalog and CKAN executor, with profile-scoped permission modes.
+A local KSP 1 workspace with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and Chat / Mods / Config workspace share the real manager engine. Optional multi-provider AI chat uses that same catalog and CKAN executor, with profile-scoped permission modes.
 
 Vector is intended to grow into a modern KSP superapp. Josiah chose the name for its flight meaning and connection to the KSP Vector engine. A header matching the main panel groups the native window-control area, rocket, Vector name and sidebar toggle. Its lower-right curve joins the main panel like the selected-profile connection. The native control strip matches the 60-point tab header. Its 28-point app controls have 16 points above and below; AppKit’s traffic-light buttons share the same vertical center with a 16-point left inset. Collapsing hides the entire sidebar while retaining the header controls. Hidden sidebar controls leave the keyboard focus order; collapse state is remembered locally, and narrow browser windows retain the full overlay sidebar.
 
 This is a working macOS alpha, not a public release. It uses the installed official CKAN client as its package engine. It does not bundle KSP, CKAN, a model, or credentials.
+
+## November 2 release preparation
+
+Build 31 adds install-stage feedback (dependency checks, recovery, CKAN byte progress, verification), compact bounded CKAN output, additional API providers, explicit archive/permanent deletion, and absolute native traffic-light positioning. CKAN’s percentage covers its own byte work; it is not a fabricated percentage for the whole operation. Stages without a measurable total use an indeterminate bar. No dependency checks, recovery steps or shared archive caching were removed.
+
+Archived profiles retain real files. Settings distinguishes Restore from permanent deletion of Vector-owned profile files, saves, chat history and recovery points; external installations can only be forgotten. Deletion uses a durable, profile-bound request and filesystem identities, supports interrupted retries, and preserves other profiles, game bases and shared mod archives.
+
+See [first-release readiness and subscription integration](docs/release-readiness.md). API-key support is implemented; ChatGPT/Grok subscription sign-in is a separate, unfinished integration. The repository remains private and no public release has been published.
 
 ## Current increment — October 31, 2026
 
@@ -109,9 +117,9 @@ The sidebar and browser icon use the unboxed rocket-arrow mark in `web/icon.svg`
 
 ## AI connection
 
-The server-side adapter supports OpenAI and [OpenRouter’s compatible Responses API](https://openrouter.ai/docs/api_reference/responses/overview), with strict function schemas, sequential calls, a bounded action/time budget and `store: false`. Default models are `gpt-6-luna` and `openai/gpt-6-luna`, respectively; choose a model with tool-calling support. No SDK or new dependency is required.
+The server supports OpenAI and OpenRouter (Responses), Anthropic (native Messages), and Google Gemini, xAI/Grok, DeepSeek, Mistral, Groq, Together AI, Fireworks AI and Cerebras (Chat Completions). Custom OpenAI-compatible endpoints also support hosted services and local servers such as Ollama/LM Studio. Choose an exact model ID with text/tool-calling support; provider access and model compatibility vary. All adapters use the same bounded host tool loop and profile permission checks. No SDK or new dependency was added.
 
-Open **Settings → AI connection → Set up**. Select OpenRouter or OpenAI, enter its model ID and API key, then **Save connection**. A blank key field preserves the current key when updating the same provider; changing provider requires its key. Reopen this dialog to replace or remove a saved key. Saving verifies the settings locally, not provider access; send a chat message to try it.
+Open **Settings → AI connection → Set up**. Select a provider, enter its model ID and API key, then **Save connection**. Keys and model settings are retained separately for each provider. A blank field retains that provider’s saved key; a custom endpoint change requires a new key. Custom connections take an API base URL: HTTPS is required except for loopback HTTP, where the key can be omitted. Redirects are rejected to prevent credential forwarding. Removing saved connections clears all saved keys. Reopen this dialog to replace or remove a saved key. Saving verifies the settings locally, not provider access; send a chat message to try it.
 
 The backend writes `assistant.env` atomically with owner-only permissions under its private manager home, outside the project. It refuses symlink/hard-link targets and never returns a saved key in API responses or browser fields. No key enters browser storage or source control. Saved settings take precedence over an inherited `OPENAI_API_KEY` or `OPENROUTER_API_KEY`; `ASSISTANT_PROVIDER`, `OPENAI_MODEL` and `OPENROUTER_MODEL` support environment configuration. Removing saved settings can reveal an existing server environment configuration again. Provider URLs are fixed, not user-supplied. An unconfigured assistant is labeled as such and does not simulate replies. Live provider verification remains pending until the owner supplies a usable key.
 
