@@ -91,6 +91,8 @@ def make_server(engine, port=8908, identity=None, assistant=None):
                 if route == "/api/health": return self.json({"name": "Vector", "version": "0.1.0", "pid": os.getpid()})
                 if route == "/api/bootstrap": return self.json({**(engine.bootstrap(query["profile"]) if query.get("profile") else engine.bootstrap()), "csrf": token, "assistant": assistant.status() if assistant else {"configured": False}})
                 if route == "/api/game-versions": return self.json(engine.game_versions())
+                if route == '/api/assistant/grok' and assistant: return self.json(assistant.grok.status())
+                if route == '/api/assistant/configuration' and assistant: return self.json(assistant.status())
                 if route == "/api/catalog-filters":
                     p = engine.profile_record(query.get("profile"))
                     return self.json(engine.catalog.filter_options())
@@ -139,6 +141,9 @@ def make_server(engine, port=8908, identity=None, assistant=None):
                 if route == "/api/assistant/configuration":
                     if not assistant: raise ManagerError("Assistant unavailable")
                     return self.json(assistant.save_configuration(data))
+                if route in ('/api/assistant/grok/connect', '/api/assistant/grok/cancel', '/api/assistant/grok/disconnect') and assistant:
+                    method={'connect':assistant.grok.connect,'cancel':assistant.grok.cancel,'disconnect':assistant.grok.disconnect}[route.split('/')[-1]]
+                    return self.json(method(data))
                 if route == '/api/assistant/permission' and conversations:
                     if set(data) != {'profile', 'mode'}: raise ManagerError('Send only a profile and permission mode.')
                     return self.json(conversations.actions.set_policy(data['profile'], data['mode']))

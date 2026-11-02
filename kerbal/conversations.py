@@ -73,7 +73,7 @@ class Conversations:
                     raise ManagerError('That request identifier belongs to a different assistant request.')
             else:
                 if not self.assistant.status()['configured']:
-                    raise ManagerError('Add an API key in Settings → AI connection.')
+                    raise ManagerError('Connect an AI provider in Settings → AI connection.')
                 thread = self.read(db, 'conversation', profile, {'messages': []})
                 previous = self.read(db, 'assistant-run', thread.get('run'))
                 if previous and previous['status'] in ACTIVE:

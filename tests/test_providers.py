@@ -27,6 +27,7 @@ class ProviderTests(unittest.TestCase):
 
     def test_all_presets_complete_real_adapter_tool_roundtrip_without_network(self):
         for provider, (_, endpoint, protocol, _, _) in PROVIDERS.items():
+            if protocol=='subscription':continue
             with self.subTest(provider=provider):
                 self.save(provider,**({'baseUrl':'http://127.0.0.1:9999/v1'} if provider=='custom' else {}))
                 requests=[]
@@ -63,7 +64,7 @@ class ProviderTests(unittest.TestCase):
         self.save('anthropic','')
         self.assertEqual(self.assistant.configuration()['key'],'fixture-only-private-key')
         status=self.assistant.status()
-        self.assertEqual(len(status['providers']),12)
+        self.assertEqual(len(status['providers']),13)
         self.assertEqual(status['connections']['xai']['keySource'],'saved')
         self.assertNotIn('fixture-only',json.dumps(status))
         self.assertEqual((self.engine.home/'assistant.env').stat().st_mode&0o777,0o600)

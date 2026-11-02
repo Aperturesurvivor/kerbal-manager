@@ -7,6 +7,7 @@ from .files import ManagerError
 
 # name, fixed endpoint, protocol, environment prefix, suggested model
 PROVIDERS = {
+    'grok-subscription': ('Grok subscription', '', 'subscription', 'GROK_SUBSCRIPTION', 'grok-4.6'),
     'openai': ('OpenAI', 'https://api.openai.com/v1/responses', 'responses', 'OPENAI', 'gpt-6-luna'),
     'openrouter': ('OpenRouter', 'https://openrouter.ai/api/v1/responses', 'responses', 'OPENROUTER', 'openai/gpt-6-luna'),
     'anthropic': ('Anthropic / Claude', 'https://api.anthropic.com/v1/messages', 'anthropic', 'ANTHROPIC', ''),

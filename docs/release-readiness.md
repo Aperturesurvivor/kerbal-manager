@@ -80,7 +80,18 @@ subscription allowance including Build. An adapter still needs verified login,
 model access/usage attribution, interruption, expiry, isolated configuration and
 explicit denial of unwanted built-in tools. Keep “Grok subscription” distinct
 from “Grok API key”; API access alone does not establish subscription billing.
-The local CLI's presence/version is not a completed Vector sign-in integration.
+Build 32 implements a browser connection/cancel/logout adapter using the installed
+Grok Build 1.0.41 client in an isolated private GROK_HOME. It strips inherited API
+keys, disables compatibility discovery/managed MCPs/telemetry, and supplies a
+tool-free profile with no skills, hooks or MCP servers. Reverse filesystem and
+terminal requests are denied. Structured text/tool proposals feed Vector's
+existing bounded harness; subscription mode never falls back to API billing.
+Connect requests are idempotent; a cross-process lease prevents concurrent auth,
+logout and inference. Browser authorization URLs are held only in worker memory.
+The real provider URL and cancellation were exercised without completing account
+authorization. Live subscription inference, model access, refresh/expiry behavior
+and provider-side usage attribution remain pending account verification. This is
+not a bundled or generally qualified distribution of the Grok client.
 
 [Grok Build](https://docs.x.ai/build/overview),
 [ACP/headless integration](https://docs.x.ai/build/cli/headless-scripting),

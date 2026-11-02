@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from kerbal.server import make_server
@@ -48,6 +49,18 @@ class HTTPTests(unittest.TestCase):
             self.assertIn("frame-ancestors 'none'", headers['Content-Security-Policy'])
         for route in ['/kerbal/SPEC.md', '/kerbal/../kerbal/server.py', '/state.sqlite3']:
             self.assertEqual(self.request(route)[0], 404)
+
+    def test_subscription_signin_requires_same_origin_csrf_and_status_exports_no_secrets(self):
+        self.assertEqual(self.request('/api/assistant/grok/connect',{'requestId':'fixture'})[0],403)
+        token=json.loads(self.request('/api/bootstrap')[1])['csrf']
+        headers={'Origin':self.url,'X-Kerbal-CSRF':token,'Content-Type':'application/json'}
+        with patch('kerbal.grok.GrokSubscription.connect',return_value={'status':'starting','requestId':'fixture'}) as connect:
+            code,body,_=self.request('/kerbal-next/api/assistant/grok/connect',{'requestId':'fixture'},headers)
+            self.assertEqual(code,200);self.assertEqual(json.loads(body)['status'],'starting')
+            connect.assert_called_once_with({'requestId':'fixture'})
+        code,body,_=self.request('/api/assistant/configuration')
+        self.assertEqual(code,200);self.assertIn('grok-subscription',[p['id'] for p in json.loads(body)['providers']])
+        self.assertNotIn('API_KEY',body.decode())
     def test_catalog_filters_reach_ckan_release_selection(self):
         from kerbal.catalog import Catalog
         from test_manager import metadata

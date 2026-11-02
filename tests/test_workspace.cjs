@@ -343,6 +343,25 @@ test('custom localhost connection can omit a key while hosted endpoints require 
  vm.runInContext(`fields['#ai-base-url'].value='https://hosted.example/v1';updateConnectionProvider(false)`,context);
  assert.equal(vm.runInContext(`fields['#ai-key'].required`,context),true);
 });
+test('Grok subscription hides API key entry and does not navigate when connection completes',async()=>{
+ const {context}=renderer();context.URL=URL;
+ vm.runInContext(`B={assistant:{providers:[],connections:{},grok:{status:'disconnected'}}};fields={'#ai-provider':{value:'grok-subscription'},'#ai-key':{},'#ai-key-field':{},'#ai-key-note':{},'#ai-base-url':{},'#ai-base-field':{},'#ai-save-status':{}};$=s=>fields[s];updateConnectionProvider(false)`,context);
+ assert.equal(vm.runInContext(`fields['#ai-key'].disabled`,context),true);
+ assert.equal(vm.runInContext(`fields['#ai-key'].required`,context),false);
+ assert.equal(vm.runInContext(`fields['#ai-key-field'].hidden`,context),true);
+ vm.runInContext(`modalKind='ai-connection';page='chat';fields['#grok-connection']={};api=async route=>route==='assistant/grok'?{status:'connected',available:true,models:['grok-4.6']}:{configured:true,grok:{status:'connected'}}`,context);
+ await vm.runInContext('pollGrokConnection()',context);
+ assert.equal(vm.runInContext('page',context),'chat');
+ assert.equal(vm.runInContext('B.assistant.configured',context),true);
+ assert.match(vm.runInContext(`fields['#grok-connection'].innerHTML`,context),/Disconnect/);
+});
+test('a late Grok status response cannot overwrite another Settings section',async()=>{
+ const {context}=renderer();context.URL=URL;
+ vm.runInContext(`B={assistant:{grok:{status:'disconnected'}}};modalKind='ai-connection';fields={'#ai-provider':{value:'grok-subscription'},'#grok-connection':{innerHTML:'initial'}};$=s=>fields[s];api=()=>new Promise(resolve=>{finishGrok=resolve});pendingGrok=pollGrokConnection();modalKind='settings';finishGrok({status:'connected'})`,context);
+ await vm.runInContext('pendingGrok',context);
+ assert.equal(vm.runInContext(`fields['#grok-connection'].innerHTML`,context),'initial');
+ assert.equal(vm.runInContext('B.assistant.grok.status',context),'disconnected');
+});
 test('direct Install sends one typed action and leaves the manual queue untouched',async()=>{
  const {context}=renderer();
  vm.runInContext(`state.active='one';state.profiles=[{id:'one',name:'One',managed:true,available:true}];page='discover';B={queue:[{id:'Old',type:'install'}],inventory:{managed:[]}};calls=[];api=async (route,data)=>{calls.push({route,data});return {id:'manual-action',profile:'one',origin:'manual',status:'resolving',requests:[{id:'Waterfall',type:'install'}]}};refreshModActionSlots=()=>{};`,context);

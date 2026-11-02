@@ -12,7 +12,9 @@ Build 31 adds install-stage feedback (dependency checks, recovery, CKAN byte pro
 
 Archived profiles retain real files. Settings distinguishes Restore from permanent deletion of Vector-owned profile files, saves, chat history and recovery points; external installations can only be forgotten. Deletion uses a durable, profile-bound request and filesystem identities, supports interrupted retries, and preserves other profiles, game bases and shared mod archives.
 
-See [first-release readiness and subscription integration](docs/release-readiness.md). API-key support is implemented; ChatGPT/Grok subscription sign-in is a separate, unfinished integration. The repository remains private and no public release has been published.
+Build 32 adds a separate **Grok subscription** connection in Settings → AI connection. Install the official Grok Build 1.0.41 client on the serving Mac, select Grok subscription, choose Connect Grok and complete xAI's browser authorization on that same Mac. Then save the connection. Vector isolates the client's session from your normal Grok configuration, never reads or exports its token files, and retains its own typed tools, validation and permissions. Cancel/Disconnect are available in Settings. The local client handles token refresh; account eligibility and usage limits remain xAI's. New client versions fail closed until qualified. Live subscription inference and usage attribution still require an authorized account verification; offline adapter tests do not establish them.
+
+See [first-release readiness and subscription integration](docs/release-readiness.md). ChatGPT subscription sign-in remains unfinished. The repository remains private and no public release has been published.
 
 ## Current increment — October 31, 2026
 

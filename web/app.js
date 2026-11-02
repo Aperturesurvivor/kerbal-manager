@@ -483,27 +483,64 @@ function confirmProfilePurge(identifier){
 }
 function connectionSettings(saved=false){
  const a=B.assistant||{},provider=a.configured?(a.providerId||'openai'):'openrouter',model=a.configured?a.model:'openai/gpt-6-luna',providers=a.providers||[{id:'openrouter',name:'OpenRouter'},{id:'openai',name:'OpenAI'}];
- openSettingsContent('AI connection','Applies to all profiles',`<form id="connection-form" method="post" autocomplete="off"><label class="field">Provider<select name="provider" id="ai-provider" aria-label="Provider">${providers.map(p=>`<option value="${esc(p.id)}" ${provider===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label class="field" id="ai-base-field" ${provider==='custom'?'':'hidden'}>API base URL<input name="baseUrl" id="ai-base-url" value="${esc(a.connections?.custom?.baseUrl||'')}" placeholder="https://your-provider.example/v1" spellcheck="false" autocomplete="off"><small>HTTPS for hosted providers; HTTP is allowed for localhost.</small></label><label class="field">Model<input name="model" id="ai-model" placeholder="Exact model ID from your provider" value="${esc(model)}" required maxlength="120" spellcheck="false" autocapitalize="none" autocomplete="off"></label><label class="field">API key<input type="password" name="key" id="ai-key" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="4096" aria-describedby="ai-key-note"></label><p id="ai-key-note" class="info-note">Keys are stored privately on the serving Mac, separately for each provider. Saved keys are never sent back to the browser.</p><p id="ai-save-status" class="connection-status" role="status">${saved?'Saved. Send a chat message to try the connection.':a.configured?(a.keySource==='environment'?'A key is available from the server environment.':'A key is saved. Leave the key field blank to keep it.')+' Saving does not test provider access. Choose a model that supports tool calling.':'Add your key and save to enable chat.'}</p><p class="info-note">Chat sends your messages, profile name, game version and mod summaries to the selected provider. Paths, saves and raw logs stay on this Mac. Chat changes follow the permission setting in the composer.</p></form>`,`${a.saved||a.keySource==='saved'?'<button class="button button-plain" data-action="remove-ai-key">Remove saved connections</button>':'<span></span>'}<div class="connection-actions"><button class="button button-outline" data-action="settings">Back</button><button class="button button-primary" type="submit" form="connection-form">Save connection</button></div>`,'ai-connection');
+ openSettingsContent('AI connection','Applies to all profiles',`<form id="connection-form" method="post" autocomplete="off"><label class="field">Provider<select name="provider" id="ai-provider" aria-label="Provider">${providers.map(p=>`<option value="${esc(p.id)}" ${provider===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label class="field" id="ai-base-field" ${provider==='custom'?'':'hidden'}>API base URL<input name="baseUrl" id="ai-base-url" value="${esc(a.connections?.custom?.baseUrl||'')}" placeholder="https://your-provider.example/v1" spellcheck="false" autocomplete="off"><small>HTTPS for hosted providers; HTTP is allowed for localhost.</small></label><label class="field">Model<input name="model" id="ai-model" placeholder="Exact model ID from your provider" value="${esc(model)}" required maxlength="120" spellcheck="false" autocapitalize="none" autocomplete="off"></label><section id="grok-connection" hidden></section><label class="field" id="ai-key-field">API key<input type="password" name="key" id="ai-key" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="4096" aria-describedby="ai-key-note"></label><p id="ai-key-note" class="info-note">Keys are stored privately on the serving Mac, separately for each provider. Saved keys are never sent back to the browser.</p><p id="ai-save-status" class="connection-status" role="status">${saved?'Saved. Send a chat message to try the connection.':a.configured?(a.keySource==='environment'?'A key is available from the server environment.':'A key is saved. Leave the key field blank to keep it.')+' Saving does not test provider access. Choose a model that supports tool calling.':'Add your key and save to enable chat.'}</p><p class="info-note">Chat sends your messages, profile name, game version and mod summaries to the selected provider. Paths, saves and raw logs stay on this Mac. Chat changes follow the permission setting in the composer.</p></form>`,`${a.saved||a.keySource==='saved'?'<button class="button button-plain" data-action="remove-ai-key">Remove saved connections</button>':'<span></span>'}<div class="connection-actions"><button class="button button-outline" data-action="settings">Back</button><button class="button button-primary" type="submit" form="connection-form">Save connection</button></div>`,'ai-connection');
  updateConnectionProvider(false);
 }
 function updateConnectionProvider(resetModel=true){
  const provider=$('#ai-provider').value,a=B.assistant||{},saved=a.connections?.[provider]||(a.providerId===provider?a:{}),input=$('#ai-key'),base=$('#ai-base-url');
  if(resetModel){$('#ai-model').value=saved.model||a.providers?.find(p=>p.id===provider)?.defaultModel||'';input.value='';if(base)base.value=saved.baseUrl||'';$('#ai-save-status').textContent='Provider changed. Save to use these settings.';}
  $('#ai-base-field').hidden=provider!=='custom';
+ const subscription=provider==='grok-subscription';
+ if($('#ai-key-field'))$('#ai-key-field').hidden=subscription;
+ if($('#ai-key-note'))$('#ai-key-note').hidden=subscription;
+ input.disabled=subscription;
+ const panel=$('#grok-connection');if(panel){panel.hidden=!subscription;if(subscription){paintGrokConnection(a.grok||{});pollGrokConnection();}}
+ if(subscription){input.required=false;$('#ai-save-status').textContent='Sign in, then save to use Grok for chat.';return;}
  let local=false;try{const host=new URL(base?.value||'').hostname;local=host==='localhost'||host==='[::1]'||/^127\./.test(host);}catch{}
  const keep=saved.keySource&&saved.keySource!=='none'&&(provider!=='custom'||base?.value.replace(/\/$/,'')===saved.baseUrl);
  input.required=!keep&&!(provider==='custom'&&local);input.placeholder=keep?'Leave blank to keep this provider’s key':provider==='custom'&&local?'Optional for a local server':'Paste your API key';
 }
 
+let grokPollTimer=null,grokPollSequence=0,grokConnectRequest=null;
+function paintGrokConnection(status){
+ const panel=$('#grok-connection');if(!panel||$('#ai-provider')?.value!=='grok-subscription')return;
+ const pending=['starting','waiting'].includes(status.status),connected=status.status==='connected';
+ const validUrl=(()=>{try{const u=new URL(status.authUrl);return u.protocol==='https:'&&['auth.x.ai','accounts.x.ai','grok.com'].includes(u.hostname)&&!u.username&&!u.password;}catch{return false;}})();
+ panel.innerHTML=`<p class="connection-status" role="status">${connected?`Connected${status.email?' as '+esc(status.email):''}.`:pending?'Waiting for Grok sign-in…':esc(status.message||'Connect using your Grok subscription.')}</p><p class="info-note">Sign in on xAI’s website in your browser. Vector uses the official Grok Build client and its account permissions. Your password is never entered in Vector. Sign-in must finish on this computer; subscription eligibility and limits are set by xAI.</p><div class="connection-actions">${pending?`${validUrl?`<a class="button button-primary" href="${esc(status.authUrl)}" target="_blank" rel="noopener noreferrer">Open Grok sign-in</a>`:''}<button type="button" class="button button-outline" data-action="grok-cancel">Cancel</button>`:`<button type="button" class="button button-outline" data-action="grok-connect" ${status.available===false?'disabled':''}>${connected?'Reconnect':'Connect Grok'}</button>${connected?'<button type="button" class="button button-text" data-action="grok-disconnect">Disconnect</button>':''}`}</div>${status.available===false?'<p class="info-note">Grok Build is not installed on the serving computer. <a href="https://grok.com/build" target="_blank" rel="noopener noreferrer">Get Grok Build from xAI</a>. Vector does not install it automatically.</p>':''}${status.models?.length?`<p class="info-note">Available models: ${status.models.map(esc).join(', ')}</p>`:''}`;
+}
+async function pollGrokConnection(){
+ clearTimeout(grokPollTimer);const sequence=++grokPollSequence;
+ if(modalKind!=='ai-connection'||$('#ai-provider')?.value!=='grok-subscription')return;
+ try{
+  const status=await api('assistant/grok');
+  if(sequence!==grokPollSequence||modalKind!=='ai-connection'||$('#ai-provider')?.value!=='grok-subscription')return;
+  B.assistant.grok=status;paintGrokConnection(status);
+  if(['starting','waiting'].includes(status.status))grokPollTimer=setTimeout(pollGrokConnection,1000);
+  else {grokConnectRequest=null;B.assistant=await api('assistant/configuration');if(sequence===grokPollSequence)renderChat();}
+ }catch(error){if(sequence===grokPollSequence&&$('#grok-connection')&&$('#ai-provider')?.value==='grok-subscription')$('#grok-connection').textContent=error.message;}
+}
+async function grokConnectionAction(action){
+ const panel=$('#grok-connection');if(!panel)return;
+ panel.querySelectorAll('button').forEach(button=>button.disabled=true);
+ try{
+  let payload={};
+  if(action==='connect'){grokConnectRequest ||= crypto.randomUUID();payload={requestId:grokConnectRequest};}
+  if(action==='cancel')payload={requestId:B.assistant.grok?.requestId};
+  const status=await api('assistant/grok/'+action,payload);B.assistant.grok=status;
+  if(action!=='connect'||!['starting','waiting'].includes(status.status))grokConnectRequest=null;
+  paintGrokConnection(status);await pollGrokConnection();
+ }catch(error){toast(error.message);paintGrokConnection(B.assistant.grok||{});}
+}
+
 async function saveConnection(form){
  const data=new FormData(form),input=$('#ai-key'),submit=document.querySelector('button[form="connection-form"][type="submit"]');
- const payload={provider:data.get('provider'),model:String(data.get('model')).trim(),key:String(data.get('key')).trim()};
+ const payload={provider:data.get('provider'),model:String(data.get('model')).trim(),key:data.get('provider')==='grok-subscription'?'':String(data.get('key')).trim()};
  if(payload.provider==='custom')payload.baseUrl=String(data.get('baseUrl')).trim();
  input.value='';submit.disabled=true;$('#ai-save-status').textContent='Saving…';
  try{
   B.assistant=await api('assistant/configuration',payload);renderChat();
   if(form.isConnected&&modalKind==='ai-connection')connectionSettings(true);
- }catch(error){if(form.isConnected){$('#ai-save-status').textContent=error.message;updateConnectionProvider(false);}else handleError(error);}
+ }catch(error){if(form.isConnected){updateConnectionProvider(false);$('#ai-save-status').textContent=error.message;}else handleError(error);}
  finally{if(submit.isConnected)submit.disabled=false;}
 }
 async function ask(text){
@@ -578,6 +615,9 @@ async function dispatch(button){
   case 'settings':settings();break;
   case 'settings-close':closeSettings();break;
   case 'ai-connection':connectionSettings();break;
+  case 'grok-connect':await grokConnectionAction('connect');break;
+  case 'grok-cancel':await grokConnectionAction('cancel');break;
+  case 'grok-disconnect':await grokConnectionAction('disconnect');break;
   case 'remove-ai-key':B.assistant=await api('assistant/configuration',{remove:true});renderChat();connectionSettings();toast('Saved key removed.');break;
   case 'activity':showActivity();break;
   case 'new-profile':showNewProfile();break;

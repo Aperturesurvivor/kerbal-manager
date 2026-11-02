@@ -14,6 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 from .files import ManagerError
 from .providers import PROVIDERS, custom_endpoint, encode, decode
+from .grok import GrokSubscription
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl): return None
@@ -40,6 +41,7 @@ INSTRUCTIONS='''You help manage the selected Kerbal Space Program profile. Use t
 class Assistant:
     def __init__(self, engine, transport=None):
         self.engine=engine;self.transport=transport;self.lock=threading.Lock()
+        self.grok=GrokSubscription(engine)
 
     def saved_values(self):
         file=self.engine.home/'assistant.env'
@@ -68,16 +70,17 @@ class Assistant:
                 url,local=custom_endpoint(base)
                 base=url[:-len('/chat/completions')]
             except ManagerError: key='';url='';base=''
-        return {'key':key,'model':model,'providerId':provider,'provider':name,'url':url,'protocol':protocol,'local':local,'baseUrl':base,'keySource':'saved' if saved else 'environment' if key else 'none'}
+        if protocol=='subscription':key=''
+        return {'key':key,'model':model,'providerId':provider,'provider':name,'url':url,'protocol':protocol,'local':local,'baseUrl':base,'keySource':'subscription' if protocol=='subscription' else 'saved' if saved else 'environment' if key else 'none'}
 
     def status(self):
-        values=self.saved_values();config=self.configuration(values=values)
+        values=self.saved_values();config=self.configuration(values=values);grok=self.grok.status()
         connections={}
         for identifier in PROVIDERS:
             item=self.configuration(identifier,values)
             connections[identifier]={k:item[k] for k in ('model','keySource','baseUrl')}
-            connections[identifier]['configured']=bool(item['model'] and (item['key'] or item['local']))
-        return {k:config[k] for k in ('model','providerId','provider','keySource','baseUrl')}|{'saved':bool(values),'configured':bool((config['model'] and (config['key'] or config['local'])) or self.transport),'connections':connections,'providers':[{'id':identifier,'name':item[0],'defaultModel':item[4]} for identifier,item in PROVIDERS.items()]}
+            connections[identifier]['configured']=bool(item['model'] and (grok['status']=='connected' and grok['available'] if item['protocol']=='subscription' else item['key'] or item['local']))
+        return {k:config[k] for k in ('model','providerId','provider','keySource','baseUrl')}|{'saved':bool(values),'configured':bool(connections[config['providerId']]['configured'] or self.transport),'connections':connections,'grok':grok,'providers':[{'id':identifier,'name':item[0],'defaultModel':item[4]} for identifier,item in PROVIDERS.items()]}
 
     def save_configuration(self,data):
         if not self.lock.acquire(blocking=False):raise ManagerError('Wait for the assistant request to finish before changing its connection.')
@@ -97,15 +100,23 @@ class Assistant:
             if not isinstance(model,str) or not re.fullmatch(r'[A-Za-z0-9_.:/-]{1,120}',model):raise ManagerError('Enter a valid model ID.')
             if provider=='openrouter' and '/' not in model:raise ManagerError('OpenRouter model IDs include the provider, for example openai/gpt-6-luna.')
             if not isinstance(key,str):raise ManagerError('Enter a valid API key.')
+            subscription=provider=='grok-subscription'
+            if subscription:
+                status=self.grok.status()
+                if key:raise ManagerError('Grok subscriptions use browser sign-in, not an API key.')
+                if status['status']!='connected' or not status['available']:raise ManagerError('Connect your Grok subscription before saving.')
+                if model not in status.get('models',[]):raise ManagerError('Choose a model offered by the connected Grok client.')
             current=self.configuration(provider);local=False;base=''
             if provider=='custom':
                 endpoint,local=custom_endpoint(data.get('baseUrl',current['baseUrl']))
                 base=endpoint[:-len('/chat/completions')]
-            if not key and (provider!='custom' or base==current['baseUrl']):key=current['key']
-            if not (local and not key) and not re.fullmatch(r'[A-Za-z0-9._~+\-]{16,4096}',key):raise ManagerError('Enter an API key without spaces or line breaks.')
+            if not subscription and not key and (provider!='custom' or base==current['baseUrl']):key=current['key']
+            if not subscription and not (local and not key) and not re.fullmatch(r'[A-Za-z0-9._~+\-]{16,4096}',key):raise ManagerError('Enter an API key without spaces or line breaks.')
             prefix=PROVIDERS[provider][3]
             values=self.saved_values()
-            values.update(ASSISTANT_PROVIDER=provider,**{prefix+'_MODEL':model,prefix+'_API_KEY':key})
+            values.update(ASSISTANT_PROVIDER=provider,**{prefix+'_MODEL':model})
+            if not subscription:values[prefix+'_API_KEY']=key
+            else:values.pop(prefix+'_API_KEY',None)
             if provider=='custom':values['CUSTOM_BASE_URL']=base
             with tempfile.NamedTemporaryFile(mode='w',dir=self.engine.home,prefix='.assistant-',delete=False) as file:
                 temporary=Path(file.name);os.fchmod(file.fileno(),0o600)
@@ -119,9 +130,10 @@ class Assistant:
             if temporary is not None:temporary.unlink(missing_ok=True)
             self.lock.release()
 
-    def request(self,payload,timeout,config=None):
+    def request(self,payload,timeout,config=None,cancelled=lambda:False):
         if self.transport:return self.transport(payload)
         config=config or self.configuration();name=config['provider']
+        if config.get('protocol')=='subscription':return self.grok.request(payload,timeout,cancelled)
         if not config['key'] and not config.get('local'):raise ManagerError('Add an API key in Settings → AI connection.')
         protocol=config.get('protocol','responses')
         headers={'Content-Type':'application/json'}
@@ -194,7 +206,7 @@ class Assistant:
 
     def run(self,identifier,messages,progress=lambda event,effects:None,cancelled=lambda:False,request_change=None,permission=None):
         history=self.validate_messages(messages)
-        if not self.status()['configured']:raise ManagerError('Add an API key in Settings → AI connection.')
+        if not self.status()['configured']:raise ManagerError('Connect an AI provider in Settings → AI connection.')
         if not self.lock.acquire(blocking=False):raise ManagerError('Another assistant request is still running.')
         effects=[];reference_candidates={}
         def stopped():
@@ -213,7 +225,7 @@ class Assistant:
                 if remaining<1:break
                 payload={'model':model,'instructions':instructions+'\nSelected profile: '+json.dumps(context),'input':list(history),'tools':TOOLS,'parallel_tool_calls':False,'store':False,'include':['reasoning.encrypted_content'],'reasoning':{'effort':'low'},'max_output_tokens':3000}
                 progress({'label':'Thinking…'},effects)
-                try:response=self.request(payload,min(45,remaining),config)
+                try:response=self.request(payload,min(45,remaining),config,cancelled)
                 except ManagerError:
                     if cancelled():return stopped()
                     if effects:return {'text':'The provider connection stopped after some actions completed. Review the current page and any queued requests before continuing.','effects':effects,'partial':True}
