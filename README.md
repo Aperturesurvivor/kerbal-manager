@@ -1,6 +1,6 @@
 # Vector
 
-Build 35 separates editable prompt files, bounded context, a shared tool registry and the provider-independent runner. Chat shows real activity stages, elapsed time and a durable recent-step trail; runs finish naturally without default round/call/time caps and condense older tool rounds while retaining verified mod cards. External MCP clients use the same registered controls, with idempotent proposals that require approval in Vector. See [the harness](docs/agent-harness.md) and [MCP setup](docs/mcp.md). The build 34 notarized artifact remains a separate release.
+Build 35 separates editable prompt files, bounded context, a shared tool registry and the provider-independent runner. Chat shows real activity stages, elapsed time and a durable recent-step trail; runs finish naturally without default round/call/time caps and condense older tool rounds while retaining verified mod cards. External MCP clients use the same registered controls, with idempotent proposals that require approval in Vector. See [the harness](docs/agent-harness.md) and [MCP setup](docs/mcp.md). The installed build and notarized `0.1.0-alpha.2` installer are build 35; the earlier alpha.1 artifact is preserved.
 
 
 Build 34 adds a relocatable, Developer ID signed Apple Silicon installer with pinned Python and CKAN runtimes. See [installer build and verification](docs/macos-installer.md). Apple accepted and the stapled DMG and packaged app pass Gatekeeper as of November 3, 2026. Windows packaging and filesystem/launch qualification are not implemented.

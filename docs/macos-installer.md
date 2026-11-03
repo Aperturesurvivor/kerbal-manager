@@ -1,5 +1,32 @@
 # macOS installer
 
+## Latest artifact — build 35, November 3, 2026
+
+`Vector-0.1.0-alpha.2-macos-arm64.dmg` contains source
+`3c654d8` and the structured agent harness. Runs finish naturally by default;
+Stop, per-request connection timeouts and deterministic validation remain.
+The existing approved Python/CKAN runtime pins are unchanged.
+
+Apple accepted submission `2503f9c3-60ad-4a48-8f38-cb093ae95ad6` with no issues.
+The stapled DMG and contained app pass Gatekeeper as Notarized Developer ID;
+nested strict signatures and the final copied checksum pass.
+
+- Bytes: `81747442`.
+- SHA-256: `cb0806617c7db9aced12e5216750bd8fb6e6fa462da37126c18b71c9c72ebb0f`.
+- Local handoff: `Documents/ChatGPT/Vector/Releases/0.1.0-alpha.2/`.
+- Qualification: 188 Python and 79 Node tests, natural completion after 30
+  offline tool rounds, cancellation after the former total deadline, ten-step
+  real-renderer completion/reload, and packaged stdio MCP discovery (13 tools).
+
+Build 35 is installed locally with the existing manager data preserved. The
+previous build 33 app and a private database backup are retained outside the
+source checkout. A real Grok research request completed naturally after seven
+tools and 120 seconds, rendering recommendations and mod cards without creating
+jobs, queues or actions or changing profile records. No public release has been published. Second-Mac, macOS 14
+hardware and Windows qualification remain pending.
+
+## Previous artifact — build 34
+
 Vector 0.1.0-alpha.1, native build 34, targets **Apple Silicon, macOS 14+**.
 The local DMG is Developer ID signed with hardened runtime and notarized by
 Apple. Its stapled ticket and Gatekeeper checks for both the DMG and packaged

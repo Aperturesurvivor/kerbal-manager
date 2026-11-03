@@ -85,7 +85,10 @@ compaction, Stop after the former deadline, optional time/call limits,
 malformed calls, partial cards, cancellation, provider contracts and MCP replay/
 approval boundaries. Fixture browser QA covers active elapsed time, disclosure,
 final answer/card, reload, profile isolation, external approval and narrow light
-mode. A fixture is not live provider or gameplay qualification.
+mode. The installed notarized build 35 also completed a real Grok Starship research
+request: seven tools over 120 seconds, `stopReason: complete`, recommendations
+and six referenced mod cards. Jobs, queues, actions and profile records matched
+the pre-update backup. No install or gameplay qualification was performed.
 
 See [MCP setup](mcp.md) for external clients and [the original capability sketch](agent-harness-capabilities.md)
 for capabilities still deferred.

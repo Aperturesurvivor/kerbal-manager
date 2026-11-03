@@ -6,7 +6,7 @@ changing its visibility.
 
 ## Distribution work before handing a build to testers
 
-1. Build 34 bundles pinned CPython 3.14.10 and official CKAN 1.36.4, with
+1. Build 35 (`0.1.0-alpha.2`) bundles pinned CPython 3.14.10 and official CKAN 1.36.4, with
    redistribution notices. Its signed DMG has no owner state, games or keys.
    The relocated app was launched with a minimal PATH and isolated manager home.
 2. The release targets Apple Silicon and macOS 14+. Intel Mac and Windows builds
@@ -14,7 +14,7 @@ changing its visibility.
 3. Developer ID signing, hardened runtime, nested runtime signatures and DMG
    checksum verification pass. Apple accepted the installer on November 3; its
    stapled ticket and Gatekeeper checks for the DMG and contained app pass. See
-   [the installer receipt](macos-installer.md#notarized-artifact-receipt--november-3-2026).
+   [the installer receipt](macos-installer.md#latest-artifact--build-35-november-3-2026).
    A quarantined download test on another Mac/account remains pending.
 4. Exercise a fresh install: detect/import KSP, create an isolated profile,
    install a representative dependency-heavy mod, launch, stop/cancel an install,
