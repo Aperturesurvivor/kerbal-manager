@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import re
 import shutil
 import subprocess
 import tarfile
@@ -50,9 +51,11 @@ def is_macho(file):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--release-version',default='0.1.0-alpha.2',help='Unique prerelease version used in the artifact name')
     parser.add_argument('--identity',required=True,help='Developer ID Application certificate hash or name')
     parser.add_argument('--notices',type=Path,required=True,help='Prepared redistribution notices folder')
     args=parser.parse_args()
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.]+)?',args.release_version):raise SystemExit('Choose a semantic release version.')
     if shutil.disk_usage(ROOT).free<5*1024**3:raise SystemExit('Packaging needs at least 5 GiB free.')
     if os.uname().machine!='arm64':raise SystemExit('This release target is Apple Silicon only.')
     inputs=json.loads((ROOT/'script/release-inputs.json').read_text())
@@ -60,6 +63,7 @@ def main():
     ckan=acquire(inputs['ckan'],'CKAN-1.36.4.dmg')
     source=ROOT/'dist/Vector.app'
     if not source.is_dir():raise SystemExit('Run script/build_and_run.sh --build first.')
+    info=plistlib.loads((source/'Contents/Info.plist').read_bytes())
     output=ROOT/'dist/release';output.mkdir(parents=True,exist_ok=True)
     staging=ROOT/'.build/release-staging'
     if staging.exists():shutil.rmtree(staging)
@@ -114,13 +118,13 @@ def main():
         linked='\n'.join(subprocess.check_output(['/usr/bin/otool','-L',file],text=True).splitlines()[1:])
         if '/opt/homebrew/' in linked or '/Users/' in linked:raise RuntimeError('An executable links to the build machine: '+str(file.relative_to(bundle)))
     (staging/'Applications').symlink_to('/Applications')
-    (staging/'Install Vector.txt').write_text('Vector 0.1.0 alpha — Apple Silicon, macOS 14 or later\n\nDrag Vector into Applications, then open it from Applications.\nKSP is not included; Vector finds your own installation.\nPython and CKAN are included. The catalog downloads on first launch.\nAI is optional. API providers need a key; Grok subscription sign-in additionally needs the official Grok Build 1.0.41 client.\n\nThis alpha does not include an automatic updater. Finish any running operation before replacing an older copy.\n')
-    dmg=output/'Vector-0.1.0-alpha.1-macos-arm64.dmg'
+    (staging/'Install Vector.txt').write_text('Vector '+args.release_version+' — Apple Silicon, macOS 14 or later\n\nDrag Vector into Applications, then open it from Applications.\nKSP is not included; Vector finds your own installation.\nPython and CKAN are included. The catalog downloads on first launch.\nAI is optional. API providers need a key; Grok subscription sign-in additionally needs the official Grok Build 1.0.41 client.\n\nThis alpha does not include an automatic updater. Finish any running operation before replacing an older copy.\n')
+    dmg=output/('Vector-'+args.release_version+'-macos-arm64.dmg')
     if dmg.exists():dmg.unlink()
     run(['/usr/bin/hdiutil','create','-volname','Vector','-srcfolder',staging,'-format','UDZO','-ov',dmg],stdout=subprocess.DEVNULL)
     run(['/usr/bin/codesign','--force','--timestamp','--sign',args.identity,dmg])
     run(['/usr/bin/hdiutil','verify',dmg],stdout=subprocess.DEVNULL)
-    manifest={'version':'0.1.0-alpha.1','build':34,'architecture':'arm64','minimumMacOS':'14.0','source':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'python':inputs['python'],'ckan':inputs['ckan'],'machOFilesSigned':len(executables),'bundledPython':True,'bundledCKAN':True,'ownerDataIncluded':False,'notarized':False,'sha256':digest(dmg),'bytes':dmg.stat().st_size}
+    manifest={'version':args.release_version,'artifact':dmg.name,'build':int(info['CFBundleVersion']),'architecture':'arm64','minimumMacOS':'14.0','source':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'python':inputs['python'],'ckan':inputs['ckan'],'machOFilesSigned':len(executables),'bundledPython':True,'bundledCKAN':True,'ownerDataIncluded':False,'notarized':False,'sha256':digest(dmg),'bytes':dmg.stat().st_size}
     (output/'release-manifest.json').write_text(json.dumps(manifest,indent=2))
     (output/'SHA256SUMS').write_text(manifest['sha256']+'  '+dmg.name+'\n')
     shutil.copy2(ROOT/'script/notarize_macos.sh',output/'notarize_macos.sh')
