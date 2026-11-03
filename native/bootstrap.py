@@ -4,4 +4,7 @@ import runpy
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-runpy.run_module('kerbal', run_name='__main__')
+module='kerbal'
+if sys.argv[1:2]==['--mcp']:
+    del sys.argv[1];module='kerbal.mcp'
+runpy.run_module(module, run_name='__main__')

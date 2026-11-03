@@ -2,6 +2,16 @@
 
 Status: **capability sketch with approved recovery/chat increment**, October 31, 2026. The baseline inventory below audits `711d60f`; build 20 implements the recovery and durable-chat increments described in [README](../README.md#current-increment--october-31-2026). Other proposed capabilities remain future work. Build 23 adds host-owned Chat permission modes and inline approval, plus one-click manual additions. The model still has no direct Apply, restore or launch tool. Historical baseline sections below describe the earlier manual workflow.
 
+## Structured harness increment — November 3, 2026
+
+Build 35 implements the shared registry, Markdown prompts, bounded context,
+answer-only finalization and observable activity trail described in
+[the implemented harness](agent-harness.md). [MCP](mcp.md) exposes the same
+controls, plus profile discovery/action observation. External proposals are
+idempotent and always require UI approval. Typed mod references now work in Chat,
+including partial runs. Historical baseline descriptions below remain an audit
+of their named builds; unimplemented future capabilities stay deferred.
+
 ## Follow-up requirements and implemented boundary
 
 Chat defaults to Ask for approval. Approve for me automatically applies only validated additions of previously absent mods; Full profile access covers validated profile mod installs/removals. The host resolves each run-owned batch, checks current policy revision and profile state, and either applies or presents a durable Allow once / Decline card. Manual additions use the same coordinator independently of Chat policy. Existing queues remain separate. Cancellation and request replay are durable across the two local servers; interrupted work is observed, never blindly resubmitted. This authority excludes saves, credentials, source installations and unrelated files.

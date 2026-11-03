@@ -271,19 +271,21 @@ function renderChat(){
  log.setAttribute('aria-label',`${state.chatEnabled?(expanded?'Full conversation':'Latest exchange'):'Changes'} for ${(profile()?.name||'Your workspace')}`);
  const input=$('#chat-input');input.setAttribute('aria-label',`Message for ${(profile()?.name||'Your workspace')}`);
  if(document.activeElement!==input)input.value=chatDrafts[state.active]||'';
- const activity=chatRuns[state.active]?.activity||'Thinking…';
+ const activityRun=chatRuns[state.active]||(thinking?{status:'queued'}:null);
  $('.chat-note').textContent=thinking?'Stop prevents further actions; an active provider request may take a moment to return.':B?.assistant?.configured?'AI uses recent messages and live profile tools · History is saved on this Mac':'AI connection is not set up · Open Settings';
  const first=expanded?0:Math.max(0,messages.length-(thinking?1:2)),sameThread=renderedChatThread===messages;
- const signature=JSON.stringify([messages[0]?.id,messages.at(-1)?.id,messages.at(-1)?.text,messages.map(m=>m.mods),B?.inventory?.managed?.map(m=>[m.id,m.installedVersion||m.version]),busy,actionsFor()]);
+ const signature=JSON.stringify([messages[0]?.id,messages.at(-1)?.id,messages.at(-1)?.text,messages.map(m=>m.mods),B?.inventory?.managed?.map(m=>[m.id,m.installedVersion||m.version]),busy,actionsFor(),activityRun?.id,activityRun?.status,activityRun?.ended]);
  if(!sameThread||renderedChatCount!==messages.length||renderedChatMode!==mode||renderedChatThinking!==thinking||renderedChangeCard!==card||renderedChatEnabled!==state.chatEnabled||renderedChatSignature!==signature){
   const active=document.activeElement,inCard=!!active?.closest('.change-card,.permission-card'),focusAttributes=inCard?['data-action','data-cancel','data-unqueue','data-apply','data-review-plan','data-mod-decision','data-mod-action','data-owner','aria-label'].map(key=>[key,active.getAttribute(key)]):null;
   const follow=chatFollowLatest||!sameThread||renderedChatMode!==mode||(!renderedChangeCard&&!!card),scroll=log.scrollTop;
-  log.innerHTML=(!hasContent?chatWelcome():'')+(chatOlderCounts[state.active]?'<p class="info-note">Showing the 200 most recent messages. Earlier history is retained locally.</p>':'')+(state.chatEnabled?messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'',first+i)+conversationActionCards(m)).join(''):'')+orphaned+card+(thinking?`<div class="assistant-thinking" role="status" aria-live="polite"><span>${esc(activity)}</span><span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`:'');
+  const previousActivity=log.querySelector('.assistant-activity'),activityOpen=previousActivity?.dataset.runId===activityRun?.id&&previousActivity?.querySelector('.activity-history')?.open;
+  log.innerHTML=(!hasContent?chatWelcome():'')+(chatOlderCounts[state.active]?'<p class="info-note">Showing the 200 most recent messages. Earlier history is retained locally.</p>':'')+(state.chatEnabled?messages.slice(first).map((m,i)=>chatMessage(m,sameThread&&first+i>=renderedChatCount?'is-new':'',first+i)+conversationActionCards(m)).join(''):'')+orphaned+card+(state.chatEnabled?ChatActivity.render(activityRun):'');
+  if(activityOpen){const details=log.querySelector('.activity-history');if(details)details.open=true;}
   if(follow){chatFollowLatest=true;log.scrollTop=log.scrollHeight;}else log.scrollTop=scroll;
   if(typeof restoreInlineDetail==='function')restoreInlineDetail();
   if(inCard){const target=active.id==='change-card-title'?null:[...log.querySelectorAll('.change-card button,.permission-card button')].find(button=>focusAttributes.every(([key,value])=>button.getAttribute(key)===value));(target||log.querySelector('.permission-card h3,#change-card-title'))?.focus({preventScroll:true});}
  }
- const activityLabel=log.querySelector('.assistant-thinking>span');if(activityLabel)activityLabel.textContent=activity;
+ ChatActivity.update(log.querySelector('.assistant-activity'),activityRun);
  renderedChatThread=messages;renderedChatCount=messages.length;renderedChatMode=mode;renderedChatThinking=thinking;renderedChangeCard=card;renderedChatEnabled=state.chatEnabled;
  renderedChatSignature=signature;
  log.toggleAttribute('data-scrolled',log.scrollTop>0);

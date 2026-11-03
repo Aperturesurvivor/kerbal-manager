@@ -164,6 +164,14 @@ class GrokTests(unittest.TestCase):
         for value in ('{"text":"x","tool":{"name":"shell","arguments":"{}"}}','{"text":"x","tool":{"name":"installed_mods","arguments":"[]"}}','{"text":"x","tool":null,"extra":true}','not-json'):
             with self.assertRaises(ManagerError):decode_reply(value,TOOLS)
 
+    def test_answer_only_phase_has_no_tool_schema_and_reports_safe_provider_stages(self):
+        self.connected();stages=[]
+        payload={'model':'grok-4.6','instructions':'Summarize verified results','input':[{'role':'user','content':'Summarize'}],'tools':[]}
+        self.grok.request(payload,5,activity=stages.append)
+        params=next(params for method,params in Client.instances[-1].calls if method=='session/prompt')
+        self.assertEqual(params['_meta']['outputSchema']['properties']['tool'],{'type':'null'})
+        self.assertEqual(stages,['connecting','authenticating','preparing','waiting'])
+
     def test_transport_drops_inherited_auth_and_denies_native_requests(self):
         # A real stdio child simulates a faulty provider requesting filesystem access.
         script=self.root/'client.py'

@@ -78,6 +78,10 @@ class ChatActions:
         if action == 'install' and version is not None: request['version'] = version
         return self.begin(profile, [request], request_id, self.policy(profile), origin='manual')
 
+    def begin_external(self,profile,requests,request_id):
+        policy=self.policy(profile)
+        return self.begin(profile,requests,request_id,{'mode':'ask','revision':policy['revision']},origin='mcp')
+
     def begin(self, profile, requests, run, policy, origin='chat'):
         self.identifier(run); self.identifier(profile)
         selected = self.engine.profile_record(profile)
@@ -166,6 +170,7 @@ class ChatActions:
             time.sleep(.08)
 
     def eligible(self, action, plan):
+        if action.get('origin')=='mcp':return False
         if action.get('origin') == 'manual':
             installed = self.engine.installed_metadata(self.engine.profile(action['profile']))
             return bool(plan['changes']) and all(c['type'] == 'install' and c['id'] not in installed for c in plan['changes'])

@@ -25,6 +25,11 @@ class ProviderTests(unittest.TestCase):
     def save(self, provider, key='fixture-only-private-key', **extra):
         return self.assistant.save_configuration({'provider':provider,'model':'vendor/test-model' if provider=='openrouter' else 'test-model','key':key,**extra})
 
+    def test_answer_only_adapters_omit_empty_tool_declarations(self):
+        payload={'model':'test-model','instructions':'Answer now','input':[{'role':'user','content':'Summarize'}],'tools':[],'max_output_tokens':100}
+        for protocol in ('chat','anthropic'):
+            with self.subTest(protocol=protocol):self.assertNotIn('tools',encode(payload,protocol))
+
     def test_all_presets_complete_real_adapter_tool_roundtrip_without_network(self):
         for provider, (_, endpoint, protocol, _, _) in PROVIDERS.items():
             if protocol=='subscription':continue

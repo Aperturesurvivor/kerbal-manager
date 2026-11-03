@@ -479,3 +479,24 @@ test('mods without publisher images use distinct named icons instead of generic 
  const card=vm.runInContext(`catalogCard({id:'SkyhawkScienceSystem',name:'Skyhawk Science System',version:'1'})`,context);
  assert.match(card,/class="mod-initials/);assert.match(card,/>SS<\/span>/);assert.match(card,/Publisher image unavailable/);
 });
+
+test('idle workspace discovers MCP proposals and presents the normal permission card',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';B={activeJob:null};pending=null;setTimeout=fn=>{pending=fn;return 1};
+ fixture={id:'external-one',run:'external-one',profile:'one',origin:'mcp',status:'awaiting_approval',requests:[{id:'Waterfall',type:'install'}],changes:[]};
+ api=async()=>({profile:'one',permission:{mode:'full',revision:3},actions:[fixture]});refreshModActionSlots=()=>{};
+ acceptActionSnapshot({profile:'one',permission:{mode:'full',revision:3},actions:[]})`,context);
+ assert.equal(vm.runInContext('typeof pending',context),'function');
+ await vm.runInContext('pending()',context);
+ const html=vm.runInContext('orphanActionCards([])',context);
+ assert.match(html,/External agent/);assert.match(html,/Allow once/);assert.match(html,/Waterfall/);
+});
+
+test('an unchanged idle action poll leaves the focused workspace mounted',async()=>{
+ const {context}=renderer();
+ vm.runInContext(`state.active='one';B={activeJob:null};busy=false;redraws=0;renderChrome=()=>{redraws++};refreshModActionSlots=()=>{};
+ profileActions.one=[];profilePermissions.one={mode:'ask',revision:0};
+ api=async()=>({profile:'one',permission:{mode:'ask',revision:0},actions:[]})`,context);
+ await vm.runInContext('pollModActions("one")',context);
+ assert.equal(vm.runInContext('redraws',context),0);
+});

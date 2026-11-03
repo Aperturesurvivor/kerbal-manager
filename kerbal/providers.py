@@ -63,9 +63,12 @@ def encode(payload, protocol):
     if protocol == 'responses': return payload
     common = {'model':payload['model'], 'messages':messages(payload['input'], protocol), 'max_tokens':payload['max_output_tokens']}
     if protocol == 'anthropic':
-        return {**common, 'system':payload['instructions'], 'tools':[{'name':t['name'],'description':t['description'],'input_schema':t['parameters']} for t in payload['tools']]}
+        result={**common, 'system':payload['instructions']}
+        if payload['tools']:result['tools']=[{'name':t['name'],'description':t['description'],'input_schema':t['parameters']} for t in payload['tools']]
+        return result
     common['messages'].insert(0, {'role':'system','content':payload['instructions']})
-    return {**common, 'tools':[{'type':'function','function':{k:t[k] for k in ('name','description','parameters')}} for t in payload['tools']]}
+    if payload['tools']:common['tools']=[{'type':'function','function':{k:t[k] for k in ('name','description','parameters')}} for t in payload['tools']]
+    return common
 
 
 def decode(data, protocol):

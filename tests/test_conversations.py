@@ -81,6 +81,15 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(self.service.thread('one')['messages'][0]['mods'],[])
         self.assertEqual(self.service.thread('one')['messages'][0]['text'],saved['messages'][0]['text'])
 
+    def test_partial_research_retains_real_mod_cards_after_reload(self):
+        self.responses=[{'output':[{'type':'function_call','name':'inspect_mod','arguments':'{"id":"Waterfall"}','call_id':'read-'+str(i)}]} for i in range(6)]+[ManagerError('provider unavailable')]
+        run=self.wait(self.service.start('one','Find visual mods','request-partial-cards-001'))
+        self.assertEqual(run['status'],'partial')
+        self.assertEqual(run['stopReason'],'provider_error')
+        self.assertEqual(run['completedSteps'],6)
+        thread=self.Conversations(self.engine,self.service.assistant).thread('one')
+        self.assertEqual(thread['messages'][-1]['mods'][0]['id'],'Waterfall')
+
     def test_history_and_result_survive_service_recreation_and_replay(self):
         run=self.wait(self.service.start('one','Hello','request-persist-001'))
         self.assertEqual(run['status'],'succeeded')

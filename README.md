@@ -1,5 +1,8 @@
 # Vector
 
+Build 35 separates editable prompt files, bounded context, a shared tool registry and the provider-independent runner. Chat shows real activity stages, elapsed time and a durable recent-step trail; runs finish naturally without default round/call/time caps and condense older tool rounds while retaining verified mod cards. External MCP clients use the same registered controls, with idempotent proposals that require approval in Vector. See [the harness](docs/agent-harness.md) and [MCP setup](docs/mcp.md). The build 34 notarized artifact remains a separate release.
+
+
 Build 34 adds a relocatable, Developer ID signed Apple Silicon installer with pinned Python and CKAN runtimes. See [installer build and verification](docs/macos-installer.md). Apple accepted and the stapled DMG and packaged app pass Gatekeeper as of November 3, 2026. Windows packaging and filesystem/launch qualification are not implemented.
 
 A local KSP 1 workspace with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and Chat / Mods / Config workspace share the real manager engine. Optional multi-provider AI chat uses that same catalog and CKAN executor, with profile-scoped permission modes.
@@ -133,7 +136,7 @@ Only the selected profile's name/version, your conversation and bounded mod/chec
 
 The [agent capability and validation sketch](docs/agent-harness-capabilities.md) inventories current tools, proposed workflows, CKAN coverage limits and validation stages. It is a discussion draft, not an implemented expansion of agent permissions.
 
-A read-only MCP stdio adapter exposes profiles, inventory, catalog search, release details, diagnostics, and recovery-point listings. It reads the same running local manager; no model integration or key is needed. Filesystem changes remain in the app's review flow for this alpha.
+The MCP stdio adapter exposes the shared `vector_*` controls and legacy `ksp_*` readers over the running local manager. No Vector model connection or key is needed. External mod proposals are validated by the same coordinator and always require approval in Vector. See [the MCP guide](docs/mcp.md).
 
 ```sh
 python3 -m kerbal.mcp

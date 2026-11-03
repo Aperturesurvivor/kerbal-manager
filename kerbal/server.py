@@ -15,9 +15,10 @@ from .engine import Engine
 from .assistant import Assistant
 from .conversations import Conversations
 from .files import ManagerError
+from .harness.tools import ToolRegistry
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icons.js": "icons.js", "/markdown.js": "markdown.js", "/workspace.js": "workspace.js", "/controls.js": "controls.js", "/actions.js": "actions.js", "/icon.svg": "icon.svg", "/assets/app-icon.png": "assets/app-icon.png"}
+STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/icons.js": "icons.js", "/markdown.js": "markdown.js", "/workspace.js": "workspace.js", "/controls.js": "controls.js", "/actions.js": "actions.js", "/activity.js": "activity.js", "/icon.svg": "icon.svg", "/assets/app-icon.png": "assets/app-icon.png"}
 
 
 def tailnet_identity():
@@ -153,6 +154,10 @@ def make_server(engine, port=8908, identity=None, assistant=None):
                 if route == '/api/mod-action' and conversations:
                     if set(data) != {'profile', 'id', 'action', 'version', 'requestId'}: raise ManagerError('Send only a typed mod request and request identifier.')
                     return self.json(conversations.actions.begin_manual(data['profile'], data['id'], data['action'], data['version'], data['requestId']), 202)
+                if route == '/api/agent/tool' and conversations:
+                    expected={'profile','name','arguments'}|({'requestId'} if data.get('name')=='queue_mod' else set())
+                    if set(data)!=expected:raise ManagerError('Send only the profile, registered tool, arguments and required request identifier.')
+                    return self.json(ToolRegistry(engine).external(data['name'],data['arguments'],data['profile'],conversations.actions,data.get('requestId')))
                 if route == '/api/assistant/runs' and conversations:
                     if set(data) != {'profile', 'text', 'requestId'}:raise ManagerError('Send only a profile, message and request identifier.')
                     return self.json(conversations.start(data['profile'], data['text'], data['requestId']), 202)

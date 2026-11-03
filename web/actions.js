@@ -12,7 +12,7 @@ function acceptActionSnapshot(data,revision){
  const owner=data.profile;if(!owner||revision!==undefined&&revision!==actionRevision(owner))return false;
  profileActions[owner]=data.actions||[];
  if(data.permission&&!permissionSaving[owner])profilePermissions[owner]=data.permission;
- if(hasActiveModActions(owner))scheduleActionPoll(owner);
+ if(hasActiveModActions(owner))scheduleActionPoll(owner);else if(owner===state.active)scheduleActionPoll(owner,2500);
  return true;
 }
 function acceptModAction(action){
@@ -23,15 +23,18 @@ function acceptModAction(action){
 }
 function scheduleActionPoll(owner,delay=700){clearTimeout(actionPolls[owner]);actionPolls[owner]=setTimeout(()=>pollModActions(owner).catch(handleError),delay);}
 async function pollModActions(owner){
- const revision=actionRevision(owner),hadActive=hasActiveModActions(owner);
+ const revision=actionRevision(owner),hadActive=hasActiveModActions(owner),before=JSON.stringify([actionsFor(owner),permissionFor(owner)]);
  try{
   const data=await api('mod-actions?'+new URLSearchParams({profile:owner}));
   if(!acceptActionSnapshot(data,revision))return;
-  if(owner===state.active){busy=!!B?.activeJob||hasActiveModActions(owner);renderChrome();refreshModActionSlots();}
+  if(owner===state.active){
+   const nextBusy=!!B?.activeJob||hasActiveModActions(owner),changed=before!==JSON.stringify([actionsFor(owner),permissionFor(owner)])||busy!==nextBusy;
+   busy=nextBusy;if(changed||hadActive){renderChrome();refreshModActionSlots();}
+  }
   if(!hasActiveModActions(owner)&&(hadActive||B?.activeJob)){
    await refreshActionInventory(state.active,profileGeneration);
   }
- }catch(error){if(hasActiveModActions(owner))scheduleActionPoll(owner,2500);else throw error;}
+ }catch(error){if(hasActiveModActions(owner)||owner===state.active)scheduleActionPoll(owner,2500);else throw error;}
 }
 async function refreshActionInventory(owner,generation){
  const updated=await api(bootstrapPath(owner));
@@ -72,10 +75,10 @@ function permissionCard(action){
  const changes=action.changes||[],dependencies=changes.filter(c=>!c.requested).length;
  const details=changes.length?`<details class="permission-details"><summary>${changes.length} change${changes.length===1?'':'s'}${dependencies?` · ${dependencies} related`:''}${action.downloadBytes?` · ${bytes(action.downloadBytes)}`:''}</summary><ul>${changes.map(c=>`<li><span><strong>${esc(c.name||c.id)}</strong><small>${c.type==='remove'?'Remove':'Install'}${c.version?' · '+esc(displayVersion(c.version)):''} · ${c.requested?'Requested':c.type==='install'?'Required dependency':'Dependent removal'}</small></span></li>`).join('')}</ul></details>`:'';
  const decisions=pending?`<button class="button button-text" data-mod-decision="decline" data-mod-action="${esc(action.id)}" data-owner="${esc(action.profile)}">Decline</button><button class="button button-primary" data-mod-decision="allow" data-mod-action="${esc(action.id)}" data-owner="${esc(action.profile)}">${action.origin==='manual'?'Continue':'Allow once'}</button>`:active?`<button class="button button-text" data-mod-decision="cancel" data-mod-action="${esc(action.id)}" data-owner="${esc(action.profile)}" ${status==='cancelling'?'disabled':''}>Stop</button>`:!done&&action.job?`<button class="button button-text" data-job="${esc(action.job)}">View details</button>`:'';
- return `<section class="permission-card ${pending?'needs-permission':''}" aria-label="${esc(actionTitle(action))}" data-permission-card="${esc(action.id)}"><header><span class="permission-status">${icon(done?'check':pending?'shield':active?'pulse':'alert')}${labels[status]||esc(status)}</span>${action.automatic?'<small>Automatic</small>':''}</header><h3 tabindex="-1">${esc(actionTitle(action))}</h3>${active?installProgress(action.progress,status,action.created):!done&&action.message?`<p>${esc(action.message)}</p>`:''}${details}${decisions?`<footer>${decisions}</footer>`:''}</section>`;
+ return `<section class="permission-card ${pending?'needs-permission':''}" aria-label="${esc(actionTitle(action))}" data-permission-card="${esc(action.id)}"><header><span class="permission-status">${icon(done?'check':pending?'shield':active?'pulse':'alert')}${labels[status]||esc(status)}</span>${action.origin==='mcp'?'<small>External agent</small>':action.automatic?'<small>Automatic</small>':''}</header><h3 tabindex="-1">${esc(actionTitle(action))}</h3>${active?installProgress(action.progress,status,action.created):!done&&action.message?`<p>${esc(action.message)}</p>`:''}${details}${decisions?`<footer>${decisions}</footer>`:''}</section>`;
 }
 function conversationActionCards(message){return actionsFor().filter(a=>a.origin==='chat'&&message.role==='assistant'&&message.id===a.run+'.assistant').map(permissionCard).join('');}
-function orphanActionCards(messages){const ids=new Set(messages.map(m=>m.id));return actionsFor().filter(a=>a.origin==='chat'&&!ids.has(a.run+'.assistant')&&([...ACTION_ACTIVE,'awaiting_approval'].includes(a.status))).map(permissionCard).join('');}
+function orphanActionCards(messages){const ids=new Set(messages.map(m=>m.id));return actionsFor().filter(a=>['chat','mcp'].includes(a.origin)&&!ids.has(a.run+'.assistant')&&([...ACTION_ACTIVE,'awaiting_approval'].includes(a.status))).map(permissionCard).join('');}
 function latestManualAction(mod){return [...actionsFor()].reverse().find(a=>a.origin==='manual'&&(a.requests||[]).some(r=>r.id===mod));}
 function modActionMarkup(mod){
  const action=latestManualAction(mod);if(!action||['completed','declined'].includes(action.status))return '';

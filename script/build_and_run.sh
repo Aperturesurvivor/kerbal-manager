@@ -21,7 +21,7 @@ for name in ('kerbal','web','media'):
 shutil.copy2('.build/AppIcon.icns',resources/'AppIcon.icns')
 shutil.copy2('native/bootstrap.py',resources/'bootstrap.py')
 with (bundle/'Contents/Info.plist').open('wb') as f:
- plistlib.dump({'CFBundleExecutable':'KerbalManager','CFBundleIdentifier':'dev.kerbal.manager','CFBundleName':'Vector','CFBundleDisplayName':'Vector','CFBundleShortVersionString':'0.1.0','CFBundleVersion':'34','CFBundleIconFile':'AppIcon','CFBundlePackageType':'APPL','LSMinimumSystemVersion':'14.0','NSPrincipalClass':'NSApplication','NSAppTransportSecurity':{'NSAllowsLocalNetworking':True}},f)
+ plistlib.dump({'CFBundleExecutable':'KerbalManager','CFBundleIdentifier':'dev.kerbal.manager','CFBundleName':'Vector','CFBundleDisplayName':'Vector','CFBundleShortVersionString':'0.1.0','CFBundleVersion':'35','CFBundleIconFile':'AppIcon','CFBundlePackageType':'APPL','LSMinimumSystemVersion':'14.0','NSPrincipalClass':'NSApplication','NSAppTransportSecurity':{'NSAllowsLocalNetworking':True}},f)
 with (resources/'runtime.plist').open('wb') as f:plistlib.dump({'Python':sys.argv[2]},f)
 PY
 /usr/bin/codesign --force --deep --sign - "$APP_BUNDLE"

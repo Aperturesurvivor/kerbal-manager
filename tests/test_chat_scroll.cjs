@@ -3,14 +3,16 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
 const {render}=require('../web/markdown.js');
+const ChatActivity=require('../web/activity.js');
 
 test('activity updates and new answers preserve a conversation scrolled away from the bottom',()=>{
  const node=()=>({hidden:false,dataset:{},style:{setProperty(){},removeProperty(){}},setAttribute(){},toggleAttribute(){}});
  const elements={},label={textContent:''};let writes=0,html='';
- const log={...node(),scrollTop:0,scrollHeight:2000,querySelector:selector=>selector==='.assistant-thinking>span'?label:null,querySelectorAll:()=>[]};
+ const activityNode={dataset:{},querySelector:selector=>selector==='[data-activity-label]'?label:null};
+ const log={...node(),scrollTop:0,scrollHeight:2000,querySelector:selector=>selector==='.assistant-activity'?activityNode:null,querySelectorAll:()=>[]};
  Object.defineProperty(log,'innerHTML',{get:()=>html,set:value=>{writes++;html=value;}});
  elements['#chat-messages']=log;elements['#chat-input']={...node(),value:''};
- const context=vm.createContext({busy:false,page:'chat',state:{active:'one',chatEnabled:true},messages:[{role:'user',text:'Question'}],chatRuns:{one:{activity:'Thinking…'}},chatSizes:{},chatDrafts:{},chatOlderCounts:{},B:{assistant:{configured:true}},renderedChatThread:null,renderedChatCount:0,renderedChatMode:null,renderedChatThinking:false,renderedChangeCard:'',renderedChatEnabled:true,renderedChatSignature:'',chatFollowLatest:true,thinkingInProfile:()=>true,changeCardMarkup:()=>'',syncPermissionPicker:()=>{},actionsFor:()=>[],orphanActionCards:()=>'',conversationActionCards:()=>'',profile:()=>({name:'One'}),icon:()=>'',esc:value=>String(value),ChatMarkdown:{render},document:{activeElement:null},$:selector=>elements[selector]||(elements[selector]=node()),updateDrawerBounds(){}});
+ const context=vm.createContext({busy:false,page:'chat',state:{active:'one',chatEnabled:true},messages:[{role:'user',text:'Question'}],chatRuns:{one:{status:'running',activity:'Thinking…'}},chatSizes:{},chatDrafts:{},chatOlderCounts:{},B:{assistant:{configured:true}},renderedChatThread:null,renderedChatCount:0,renderedChatMode:null,renderedChatThinking:false,renderedChangeCard:'',renderedChatEnabled:true,renderedChatSignature:'',chatFollowLatest:true,thinkingInProfile:()=>true,changeCardMarkup:()=>'',syncPermissionPicker:()=>{},actionsFor:()=>[],orphanActionCards:()=>'',conversationActionCards:()=>'',profile:()=>({name:'One'}),icon:()=>'',esc:value=>String(value),ChatMarkdown:{render},ChatActivity,document:{activeElement:null},$:selector=>elements[selector]||(elements[selector]=node()),updateDrawerBounds(){}});
  const source=readFileSync(require.resolve('../web/workspace.js'),'utf8');
  vm.runInContext(source.slice(source.indexOf('function chatMessage('),source.indexOf('function showConversation(')),context);
  vm.runInContext('renderChat();chatFollowLatest=false',context);

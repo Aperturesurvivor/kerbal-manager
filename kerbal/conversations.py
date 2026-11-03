@@ -161,12 +161,13 @@ class Conversations:
             run = self.read(db, 'assistant-run', identifier)
             if run['status'] not in ACTIVE:return
             run['effects'] = list(effects)
-            run['events'] = [*run['events'], {**event, 'at': now()}][-40:]
+            if event.get('phase')=='tool_complete':run['completedSteps']=event.get('step',run.get('completedSteps',0)+1)
+            run['events'] = [*run['events'], {**event, 'at': now()}][-80:]
             if run['status'] != 'stopping':run['activity'] = event['label']
             run['updated'] = now()
             self.write(db, 'assistant-run', identifier, run)
 
-    def finish(self, identifier, status, text, effects=None, references=None):
+    def finish(self, identifier, status, text, effects=None, references=None, stop_reason=None):
         with self.store.connection() as db:
             db.execute('BEGIN IMMEDIATE')
             run = self.read(db, 'assistant-run', identifier)
@@ -174,11 +175,11 @@ class Conversations:
             # A Stop racing the final response wins; completed effects still matter.
             if run['status'] == 'stopping' and status != 'interrupted':
                 status, text = 'cancelled', 'Stopped. Review any completed actions and queued requests before continuing.'
-            run.update(status=status, text=text, activity='', updated=now(), ended=now())
+            run.update(status=status, text=text, activity='', updated=now(), ended=now(), stopReason='cancelled' if status=='cancelled' else stop_reason or status)
             if effects is not None:run['effects'] = list(effects)
             thread = self.read(db, 'conversation', run['profile'], {'messages': []})
             message = {'id': identifier+'.assistant', 'role': 'assistant', 'text': text, 'status': status, 'created': now()}
-            if references is not None and status == 'succeeded':message['modReferences'] = references
+            if references is not None and status in ('succeeded','partial'):message['modReferences'] = references
             thread['messages'].append(message)
             self.write(db, 'conversation', run['profile'], thread)
             self.write(db, 'assistant-run', identifier, run)
@@ -217,7 +218,7 @@ class Conversations:
                         action = self.actions.begin(run['profile'], current['requests'], identifier, captured)
                         result['effects'].append({'type':'action', 'id':action['id']})
                     status = 'cancelled' if result.get('cancelled') else 'partial' if result.get('partial') else 'succeeded'
-                    self.finish(identifier, status, result['text'], result['effects'], result.get('modReferences'))
+                    self.finish(identifier, status, result['text'], result['effects'], result.get('modReferences'), result.get('stopReason'))
                 finally:fcntl.flock(file, fcntl.LOCK_UN)
         except ManagerError as error:
             run = self.store.get('assistant-run', identifier)
