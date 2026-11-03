@@ -1,6 +1,6 @@
 # First tester release
 
-Status reviewed November 2, 2026. Target: a macOS 0.1 tester release. The source
+Status reviewed November 3, 2026. Target: a macOS 0.1 tester release. The source
 repository remains private. This document does not authorize publication or
 changing its visibility.
 
@@ -12,10 +12,10 @@ changing its visibility.
 2. The release targets Apple Silicon and macOS 14+. Intel Mac and Windows builds
    remain unimplemented.
 3. Developer ID signing, hardened runtime, nested runtime signatures and DMG
-   checksum verification pass. Apple notarization needs owner credential setup;
-   no saved Keychain profile was found. Use the secure Terminal helper described
-   in [the installer guide](macos-installer.md). A quarantined download test on
-   another Mac/account remains pending.
+   checksum verification pass. Apple accepted the installer on November 3; its
+   stapled ticket and Gatekeeper checks for the DMG and contained app pass. See
+   [the installer receipt](macos-installer.md#notarized-artifact-receipt--november-3-2026).
+   A quarantined download test on another Mac/account remains pending.
 4. Exercise a fresh install: detect/import KSP, create an isolated profile,
    install a representative dependency-heavy mod, launch, stop/cancel an install,
    recover from failure, restart during progress and restore/delete an archived

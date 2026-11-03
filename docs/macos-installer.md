@@ -1,9 +1,11 @@
 # macOS installer
 
 Vector 0.1.0-alpha.1, native build 34, targets **Apple Silicon, macOS 14+**.
-The local DMG is Developer ID signed with hardened runtime; Apple notarization
-is pending owner credential setup. Do not describe it as notarized or publish it
-as a completed public release yet. The source repository remains private.
+The local DMG is Developer ID signed with hardened runtime and notarized by
+Apple. Its stapled ticket and Gatekeeper checks for both the DMG and packaged
+app pass as of November 3, 2026. A quarantined download test on another Mac
+remains pending. The source repository remains private; no public release has
+been published.
 
 Open the DMG and drag Vector to Applications. KSP is not included. Internet is
 needed for the initial CKAN catalog, publisher images and uncached mod archives.
@@ -74,3 +76,18 @@ through this particular bundle, and broad gameplay compatibility remain pending.
 Prior owner KSP launch success remains separate evidence. Test copies and data
 are retained outside the source checkout; the owner app and live backends were
 not replaced.
+
+## Notarized artifact receipt — November 3, 2026
+
+- Artifact: `Vector-0.1.0-alpha.1-macos-arm64.dmg` (build 34).
+- App source: `ea9679c7656fc9cd8bca48a5c621020d74355380`.
+- Apple submission: `9bc88e52-8b1d-47a7-929b-9beed8b3d7a4`, Accepted, status code 0, no issues.
+- Ticket validation, nested code signatures, and Gatekeeper assessment of the
+  DMG and the app mounted from it all pass (`Notarized Developer ID`).
+- Final bytes: `81478511`.
+- SHA-256: `03e32e3f353782f712f6719dd1e01ce001bc0fd0b72ca25f1d009738d9a828c4`.
+
+The final DMG, receipt, Apple scan log, manifest and `SHA256SUMS` are retained in
+`Documents/ChatGPT/Vector/Releases/0.1.0-alpha.1/`. The checksum changed when
+Apple's ticket was stapled; use this final value. The owner configured the
+credential directly in Apple's prompt; no credential is part of this receipt.

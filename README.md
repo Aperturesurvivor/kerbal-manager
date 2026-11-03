@@ -1,6 +1,6 @@
 # Vector
 
-Build 34 adds a relocatable, Developer ID signed Apple Silicon installer with pinned Python and CKAN runtimes. See [installer build and verification](docs/macos-installer.md). Notarization is pending owner credential setup; Windows packaging and filesystem/launch qualification are not implemented.
+Build 34 adds a relocatable, Developer ID signed Apple Silicon installer with pinned Python and CKAN runtimes. See [installer build and verification](docs/macos-installer.md). Apple accepted and the stapled DMG and packaged app pass Gatekeeper as of November 3, 2026. Windows packaging and filesystem/launch qualification are not implemented.
 
 A local KSP 1 workspace with a monochrome desktop interface, independent game profiles, reviewed CKAN change plans, recovery points, and actual file/log diagnostics. The profile sidebar and Chat / Mods / Config workspace share the real manager engine. Optional multi-provider AI chat uses that same catalog and CKAN executor, with profile-scoped permission modes.
 
@@ -157,7 +157,7 @@ Live evidence on the development Mac: a clean independent 1.12.5 profile; actual
 
 ## Current limits
 
-- The signed release installer targets macOS 14+ on Apple Silicon. Apple notarization and a quarantined download test on another Mac remain pending. Intel Mac and Windows installers are not produced.
+- The signed release installer targets macOS 14+ on Apple Silicon. Apple notarization and ticket/Gatekeeper checks pass; a quarantined download test on another Mac remains pending. Intel Mac and Windows installers are not produced.
 - In-place upgrades, automatic unmanaged-mod adoption, save backups, provider-choice dialogs, modpack import/export, and recovery-point deletion are not implemented. To change a managed mod's version, review removal and then install the desired release.
 - Recovery points cover mods and configuration, not saves. An interrupted operation with a recovery point blocks further mutations until restored. A machine failure during the final directory swap may require manual recovery; this is not a crash-atomic filesystem transaction.
 - Checking version bounds is for display/filtering. Package solving, conflict checks, checksums, and extraction belong to CKAN.
@@ -177,6 +177,6 @@ Markdown verification: 29 Node checks (22 workspace plus seven formatting/integr
 
 ## Open-source preparation
 
-The source is kept in the private `kerbal-manager` repository. License choice and public publication remain decisions for the owner. The local release installer uses Developer ID signing; notarization is pending credential setup. No license grant or public publication is implied yet. See `THIRD_PARTY.md` for upstream attribution.
+The source is kept in the private `kerbal-manager` repository. License choice and public publication remain decisions for the owner. The local release installer uses Developer ID signing and completed Apple notarization on November 3, 2026. No license grant or public publication is implied yet. See `THIRD_PARTY.md` for upstream attribution.
 
 The Vector rename preserves the existing application bundle identifier, Python module, private routes and `KerbalManager` data directory so profiles, history and saved credentials continue to use the same state.
