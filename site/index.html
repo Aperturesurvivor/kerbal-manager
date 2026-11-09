@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vector is a macOS desktop app for browsing CKAN mods, managing isolated profiles, and launching Kerbal Space Program.">
+  <meta name="theme-color" content="#090c12">
+  <title>Vector — A mod manager for Kerbal Space Program</title>
+  <link rel="icon" href="assets/vector.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header frame" id="top">
+    <a class="brand" href="#top">
+      <img src="assets/vector.svg" width="34" height="34" alt="">
+      <span>Vector</span>
+    </a>
+    <nav aria-label="Site navigation">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#release-notes">Release notes</a>
+      <a class="button button-outline" href="downloads/Vector-0.1.0-alpha.2-macos-arm64.dmg" download>Download</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <img class="hero-art" src="assets/orbital-dawn.jpg" width="1536" height="1024" fetchpriority="high" alt="">
+      <div class="frame hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Your KSP setup,<br>under control.</h1>
+          <p>Browse CKAN mods, build isolated profiles, and launch Kerbal Space Program from one desktop app.</p>
+          <a class="button button-primary" href="downloads/Vector-0.1.0-alpha.2-macos-arm64.dmg" download aria-describedby="download-requirements">
+            <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            Download for macOS
+          </a>
+          <p class="release-meta" id="download-requirements">Apple Silicon <span aria-hidden="true">·</span> macOS 14+ <span aria-hidden="true">·</span> 0.1.0-alpha.2</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="features frame" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Set up your next flight.</h2>
+      <div class="feature-grid">
+        <article>
+          <svg viewBox="0 0 32 32" width="42" height="42" aria-hidden="true"><path d="m16 3 13 7-13 7-13-7 13-7Zm-10 12-3 2 13 7 13-7-3-2M6 22l-3 2 13 7 13-7-3-2"/></svg>
+          <h3>Browse mods</h3>
+          <p>Find KSP mods in the CKAN catalog. Check supported versions and dependencies before you install.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 32 32" width="42" height="42" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h8l4 4h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+          <h3>Keep profiles separate</h3>
+          <p>Create isolated profiles for different playthroughs, mod setups, or KSP versions.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 32 32" width="42" height="42" aria-hidden="true"><rect x="6" y="3" width="20" height="26" rx="2"/><path d="M11 10h10m-10 6h10m-10 6h7"/></svg>
+          <h3>Review changes</h3>
+          <p>See which mods and dependencies Vector will install or remove before you apply a plan.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="install frame" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Install Vector</h2>
+      <ol>
+        <li>Download the macOS disk image.</li>
+        <li>Open the DMG and drag Vector into Applications.</li>
+        <li>Open Vector, select your KSP installation, and create a profile.</li>
+      </ol>
+    </section>
+
+    <div class="frame">
+      <details class="release-notes" id="release-notes">
+        <summary>
+          <span>Release notes</span>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </summary>
+        <div class="notes-body">
+          <h2>0.1.0-alpha.2 <span>Build 35</span></h2>
+          <p>This signed and notarized alpha includes CKAN and Python. Bring your own copy of Kerbal Space Program. Vector uses the internet to fetch catalog data and uncached mods.</p>
+          <ul>
+            <li>Optional AI chat can research mods and show its progress as it works.</li>
+            <li>With a hosted AI provider configured, Vector sends recent chat, selected profile details, and relevant tool results to that provider.</li>
+            <li>Supported platform for this build is Apple Silicon with macOS 14 or later.</li>
+          </ul>
+          <a class="text-link" href="downloads/SHA256SUMS" download>Download SHA-256 checksum</a>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="site-footer frame">
+    <a href="#top">Vector</a>
+    <span aria-hidden="true">/</span>
+    <span>A desktop tool for Kerbal Space Program</span>
+  </footer>
+</body>
+</html>
