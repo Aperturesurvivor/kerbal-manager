@@ -92,6 +92,7 @@ def main():
     licenses=resources/'Licenses';shutil.copytree(args.notices,licenses)
     if not (licenses/'CKAN-MIT.txt').is_file() or not (licenses/'python/LICENSE.cpython.txt').is_file():raise RuntimeError('Redistribution notices are missing')
     shutil.copy2(ROOT/'THIRD_PARTY.md',licenses/'THIRD_PARTY.md')
+    shutil.copy2(ROOT/'LICENSE',licenses/'Vector-LICENSE.txt')
     # Signing cannot include generated caches, state, credentials or development data.
     forbidden=[]
     for file in bundle.rglob('*'):
@@ -118,7 +119,8 @@ def main():
         linked='\n'.join(subprocess.check_output(['/usr/bin/otool','-L',file],text=True).splitlines()[1:])
         if '/opt/homebrew/' in linked or '/Users/' in linked:raise RuntimeError('An executable links to the build machine: '+str(file.relative_to(bundle)))
     (staging/'Applications').symlink_to('/Applications')
-    (staging/'Install Vector.txt').write_text('Vector '+args.release_version+' — Apple Silicon, macOS 14 or later\n\nDrag Vector into Applications, then open it from Applications.\nKSP is not included; Vector finds your own installation.\nPython and CKAN are included. The catalog downloads on first launch.\nAI is optional. API providers need a key; Grok subscription sign-in additionally needs the official Grok Build 1.0.41 client.\n\nThis alpha does not include an automatic updater. Finish any running operation before replacing an older copy.\n')
+    shutil.copy2(ROOT/'LICENSE',staging/'LICENSE.txt')
+    (staging/'Install Vector.txt').write_text('Vector '+args.release_version+' — Apple Silicon, macOS 14 or later\n\nDrag Vector into Applications, then open it from Applications.\nKSP is not included; Vector finds your own installation.\nPython and CKAN are included. The catalog downloads on first launch.\nAI is optional. API providers need a key; Grok subscription sign-in additionally needs the official Grok Build 1.0.41 client.\n\nThis alpha does not include an automatic updater. Finish any running operation before replacing an older copy.\n\nLicense: MIT. See LICENSE.txt in this disk image for the full text.\nBundled Python, CKAN and .NET notices are in Vector.app/Contents/Resources/Licenses/.\n')
     dmg=output/('Vector-'+args.release_version+'-macos-arm64.dmg')
     if dmg.exists():dmg.unlink()
     run(['/usr/bin/hdiutil','create','-volname','Vector','-srcfolder',staging,'-format','UDZO','-ov',dmg],stdout=subprocess.DEVNULL)

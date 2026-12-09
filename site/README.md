@@ -1,6 +1,6 @@
 # Vector download page
 
-This static page requires no build tools. The source lives here in the private Vector repository. Use a separate folder to stage the files for preview or hosting.
+This static page requires no build tools. The source lives in the Vector repository. Use a separate folder to stage the files for preview or hosting.
 
 1. Copy `index.html`, `styles.css`, and `assets/` into the staging folder.
 2. Create `downloads/` and add the signed `Vector-0.1.0-alpha.2-macos-arm64.dmg` and its `SHA256SUMS` from the approved release folder. Run `shasum -a 256 -c SHA256SUMS` in `downloads/` to verify the staged bytes.
