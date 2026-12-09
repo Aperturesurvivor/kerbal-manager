@@ -3,97 +3,131 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Vector is a macOS desktop app for browsing CKAN mods, managing isolated profiles, and launching Kerbal Space Program.">
-  <meta name="theme-color" content="#090c12">
-  <title>Vector — A mod manager for Kerbal Space Program</title>
-  <link rel="icon" href="assets/vector.svg" type="image/svg+xml">
+  <title>Vector — a Kerbal Space Program manager for macOS</title>
+  <meta name="description" content="Vector manages Kerbal Space Program 1 profiles and CKAN mods on macOS, with an optional AI assistant. Free and open source under the MIT License.">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta property="og:title" content="Vector — KSP manager for macOS">
+  <meta property="og:description" content="Profiles, CKAN mods and an optional AI assistant for Kerbal Space Program 1. MIT licensed.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script src="squircle.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link sq" data-r="12" href="#main">Skip to content</a>
+
   <header class="site-header frame" id="top">
-    <a class="brand" href="#top">
-      <img src="assets/vector.svg" width="34" height="34" alt="">
+    <a class="brand" href="#top" aria-label="Vector home">
+      <img src="assets/icon.svg" width="32" height="32" alt="">
       <span>Vector</span>
     </a>
-    <nav aria-label="Site navigation">
+    <nav aria-label="Site">
       <a href="#features">Features</a>
       <a href="#install">Install</a>
-      <a href="#release-notes">Release notes</a>
-      <a class="button button-outline" href="downloads/Vector-0.1.0-alpha.2-macos-arm64.dmg" download>Download</a>
+      <a href="https://github.com/Aperturesurvivor/kerbal-manager">GitHub</a>
+      <a class="button button-small sq" data-r="10" href="https://github.com/Aperturesurvivor/kerbal-manager/releases/latest/download/Vector-0.1.0-alpha.2-macos-arm64.dmg">Download</a>
     </nav>
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <img class="hero-art" src="assets/orbital-dawn.jpg" width="1536" height="1024" fetchpriority="high" alt="">
-      <div class="frame hero-inner">
-        <div class="hero-copy">
-          <h1 id="hero-title">Your KSP setup,<br>under control.</h1>
-          <p>Browse CKAN mods, build isolated profiles, and launch Kerbal Space Program from one desktop app.</p>
-          <a class="button button-primary" href="downloads/Vector-0.1.0-alpha.2-macos-arm64.dmg" download aria-describedby="download-requirements">
-            <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+    <section class="hero frame" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pill sq" data-r="99">Alpha</span> 0.1.0-alpha.2 · build 35</p>
+        <h1 id="hero-title">Kerbal Space Program,<br>managed.</h1>
+        <p class="lede">Vector keeps each KSP install in its own profile, handles mods through CKAN, and launches the game. An optional assistant can change a profile’s mods for you, with the level of approval you choose.</p>
+        <div class="cta">
+          <a class="button button-primary sq" data-r="14" href="https://github.com/Aperturesurvivor/kerbal-manager/releases/latest/download/Vector-0.1.0-alpha.2-macos-arm64.dmg" aria-describedby="download-meta">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
             Download for macOS
           </a>
-          <p class="release-meta" id="download-requirements">Apple Silicon <span aria-hidden="true">·</span> macOS 14+ <span aria-hidden="true">·</span> 0.1.0-alpha.2</p>
+          <a class="button button-quiet sq" data-r="14" href="https://github.com/Aperturesurvivor/kerbal-manager/releases/tag/v0.1.0-alpha.2">Release notes</a>
         </div>
+        <p class="meta" id="download-meta">Apple silicon · macOS 14 or later · 81.7 MB · MIT License</p>
       </div>
+
+      <figure class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 640 640" class="orbits">
+          <ellipse cx="320" cy="320" rx="300" ry="118" transform="rotate(-24 320 320)"/>
+          <ellipse cx="320" cy="320" rx="236" ry="236" class="faint"/>
+          <ellipse cx="320" cy="320" rx="300" ry="168" transform="rotate(32 320 320)" class="faint"/>
+          <circle cx="594" cy="198" r="7" class="body accent-fill"/>
+          <circle cx="94" cy="450" r="4.5" class="body"/>
+        </svg>
+        <img class="hero-icon" src="assets/icon.svg" width="240" height="240" alt="">
+      </figure>
     </section>
 
     <section class="features frame" id="features" aria-labelledby="features-title">
-      <h2 id="features-title">Set up your next flight.</h2>
+      <h2 id="features-title">One app for your installs, mods and launches.</h2>
       <div class="feature-grid">
-        <article>
-          <svg viewBox="0 0 32 32" width="42" height="42" aria-hidden="true"><path d="m16 3 13 7-13 7-13-7 13-7Zm-10 12-3 2 13 7 13-7-3-2M6 22l-3 2 13 7 13-7-3-2"/></svg>
-          <h3>Browse mods</h3>
-          <p>Find KSP mods in the CKAN catalog. Check supported versions and dependencies before you install.</p>
+        <article class="card sq" data-r="22">
+          <p class="card-kicker">Profiles</p>
+          <h3>Separate installs, one Play button</h3>
+          <p>Create and manage KSP installs as profiles. Pick the game version for each, keep playthroughs apart, and launch the one you want.</p>
         </article>
-        <article>
-          <svg viewBox="0 0 32 32" width="42" height="42" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h8l4 4h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
-          <h3>Keep profiles separate</h3>
-          <p>Create isolated profiles for different playthroughs, mod setups, or KSP versions.</p>
+        <article class="card sq" data-r="22">
+          <p class="card-kicker">Mods</p>
+          <h3>CKAN, built in</h3>
+          <p>Vector includes CKAN 1.36.4. Install and remove mods per profile, with dependency checks, validation and recovery if something fails.</p>
         </article>
-        <article>
-          <svg viewBox="0 0 32 32" width="42" height="42" aria-hidden="true"><rect x="6" y="3" width="20" height="26" rx="2"/><path d="M11 10h10m-10 6h10m-10 6h7"/></svg>
-          <h3>Review changes</h3>
-          <p>See which mods and dependencies Vector will install or remove before you apply a plan.</p>
+        <article class="card sq" data-r="22">
+          <p class="card-kicker">Assistant</p>
+          <h3>Ask for a mod setup</h3>
+          <p>An optional AI conversation that can change a profile’s mods. You set how much it may do:</p>
+          <ul class="modes">
+            <li class="sq" data-r="10">Install and remove automatically</li>
+            <li class="sq" data-r="10">Install new mods only</li>
+            <li class="sq" data-r="10">Ask before every change</li>
+          </ul>
+          <p class="fine">Uses your own AI provider connection.</p>
         </article>
       </div>
+      <p class="support sq" data-r="16"><strong>Game support:</strong> Kerbal Space Program 1, versions 1.0.5 to 1.12.5. KSP 2 is not supported.</p>
     </section>
 
     <section class="install frame" id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Install Vector</h2>
-      <ol>
-        <li>Download the macOS disk image.</li>
-        <li>Open the DMG and drag Vector into Applications.</li>
-        <li>Open Vector, select your KSP installation, and create a profile.</li>
-      </ol>
+      <div>
+        <h2 id="install-title">Install</h2>
+        <ol class="steps">
+          <li>Download the disk image.</li>
+          <li>Open it and drag <strong>Vector</strong> into <strong>Applications</strong>.</li>
+          <li>Open Vector from Applications. macOS asks to confirm the first launch; choose <strong>Open</strong>.</li>
+          <li>Select your KSP installation and create a profile.</li>
+        </ol>
+      </div>
+      <div class="side">
+        <div class="panel sq" data-r="22">
+          <h3>Requirements</h3>
+          <ul class="reqs">
+            <li><span>Mac</span>Apple silicon</li>
+            <li><span>System</span>macOS 14 Sonoma or later</li>
+            <li><span>Game</span>Your own copy of KSP 1</li>
+            <li><span>Network</span>For the CKAN catalog and mod downloads</li>
+          </ul>
+          <p class="fine">Python 3.14 and CKAN are included. No Homebrew, Python or Mono setup needed. Signed with Developer ID and notarized by Apple.</p>
+        </div>
+        <div class="panel sq" data-r="22">
+          <h3>Verify the download</h3>
+          <p class="fine">SHA-256 of <code>Vector-0.1.0-alpha.2-macos-arm64.dmg</code></p>
+          <div class="hash sq" data-r="12">
+            <code id="sha">cb0806617c7db9aced12e5216750bd8fb6e6fa462da37126c18b71c9c72ebb0f</code>
+            <button type="button" class="copy sq" data-r="9" data-copy="sha">Copy</button>
+          </div>
+          <p class="fine"><code>shasum -a 256 Vector-0.1.0-alpha.2-macos-arm64.dmg</code> · <a href="https://github.com/Aperturesurvivor/kerbal-manager/releases/latest/download/SHA256SUMS">SHA256SUMS</a></p>
+        </div>
+      </div>
     </section>
 
-    <div class="frame">
-      <details class="release-notes" id="release-notes">
-        <summary>
-          <span>Release notes</span>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
-        </summary>
-        <div class="notes-body">
-          <h2>0.1.0-alpha.2 <span>Build 35</span></h2>
-          <p>This signed and notarized alpha includes CKAN and Python. Bring your own copy of Kerbal Space Program. Vector uses the internet to fetch catalog data and uncached mods.</p>
-          <ul>
-            <li>Optional AI chat can research mods and show its progress as it works.</li>
-            <li>With a hosted AI provider configured, Vector sends recent chat, selected profile details, and relevant tool results to that provider.</li>
-            <li>Supported platform for this build is Apple Silicon with macOS 14 or later.</li>
-          </ul>
-          <a class="text-link" href="downloads/SHA256SUMS" download>Download SHA-256 checksum</a>
-        </div>
-      </details>
-    </div>
+    <section class="roadmap frame" aria-labelledby="roadmap-title">
+      <h2 id="roadmap-title" class="small-title">What’s next</h2>
+      <p>The next planned step is a deterministic ship-building optimizer, which we will compare against learned-model approaches using short, inexpensive in-game flight tests.</p>
+    </section>
   </main>
 
   <footer class="site-footer frame">
-    <a href="#top">Vector</a>
-    <span aria-hidden="true">/</span>
-    <span>A desktop tool for Kerbal Space Program</span>
+    <p><strong>Vector</strong> is free and open source under the <a href="https://github.com/Aperturesurvivor/kerbal-manager/blob/main/LICENSE">MIT License</a>. © 2026 Josiah Wilson.</p>
+    <p>Source and releases on <a href="https://github.com/Aperturesurvivor/kerbal-manager">GitHub</a>. Bundled components keep their own licenses; see <a href="https://github.com/Aperturesurvivor/kerbal-manager/blob/main/THIRD_PARTY.md">third-party notices</a>.</p>
+    <p class="fine">Not affiliated with Squad, Private Division or Take-Two Interactive. Kerbal Space Program is a trademark of its owners.</p>
   </footer>
 </body>
 </html>
