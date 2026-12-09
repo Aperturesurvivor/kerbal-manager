@@ -9,7 +9,7 @@ A local KSP 1 workspace with a monochrome desktop interface, independent game pr
 
 Vector is intended to grow into a modern KSP superapp. Josiah chose the name for its flight meaning and connection to the KSP Vector engine. A header matching the main panel groups the native window-control area, rocket, Vector name and sidebar toggle. Its lower-right curve joins the main panel like the selected-profile connection. The native control strip matches the 60-point tab header. Its 28-point app controls have 16 points above and below; AppKit’s traffic-light buttons share the same vertical center with a 16-point left inset. Collapsing hides the entire sidebar while retaining the header controls. Hidden sidebar controls leave the keyboard focus order; collapse state is remembered locally, and narrow browser windows retain the full overlay sidebar.
 
-This is a working macOS alpha, not a public release. The release installer bundles the official CKAN command-line client and Python. Development builds can discover an installed CKAN client. KSP, models, user profiles and credentials are not included.
+This is a working macOS alpha. `0.1.0-alpha.2` is published on [GitHub Releases](https://github.com/Aperturesurvivor/kerbal-manager/releases) as an early alpha, not a stable release. The release installer bundles the official CKAN command-line client and Python. Development builds can discover an installed CKAN client. KSP, models, user profiles and credentials are not included.
 
 ## November 2 release preparation
 
@@ -164,7 +164,7 @@ Live evidence on the development Mac: a clean independent 1.12.5 profile; actual
 - In-place upgrades, automatic unmanaged-mod adoption, save backups, provider-choice dialogs, modpack import/export, and recovery-point deletion are not implemented. To change a managed mod's version, review removal and then install the desired release.
 - Recovery points cover mods and configuration, not saves. An interrupted operation with a recovery point blocks further mutations until restored. A machine failure during the final directory swap may require manual recovery; this is not a crash-atomic filesystem transaction.
 - Checking version bounds is for display/filtering. Package solving, conflict checks, checksums, and extraction belong to CKAN.
-- Live AI access requires a saved key or server environment configuration; provider-free tool-loop tests are not live API verification. No telemetry, public release, or automatic game repair is connected. Mod imagery comes from credited publishers; the app icon is generated artwork.
+- Live AI access requires a saved key or server environment configuration; provider-free tool-loop tests are not live API verification. No telemetry or automatic game repair is connected. Mod imagery comes from credited publishers; the app icon is generated artwork.
 
 ## Integrated workspace verification
 
