@@ -8,7 +8,7 @@ October 29, 2026. Josiah requested a localhost prototype of the profile-as-proje
 python3 server.py
 ```
 
-Open `http://127.0.0.1:8910/` on the Mac running the server. It binds only to loopback. On another device connected to Josiah’s Tailscale network, use [the private preview](https://josiahs-mac-mini.tail3242b3.ts.net/kerbal-prototype/) with the trailing slash. Tailscale Serve proxies that path to port 8910; the Mac and preview server must remain running. This replaces the older prototype route to port 8907 and leaves production `/kerbal` unchanged. The server allows only preview files and never lists directories.
+Open `http://127.0.0.1:8910/` on the Mac running the server. It binds only to loopback. On another device connected to Josiah’s Tailscale network, use the private preview at `/kerbal-prototype/` on the serving Mac's Tailscale hostname, with the trailing slash. Tailscale Serve proxies that path to port 8910; the Mac and preview server must remain running. This replaces the older prototype route to port 8907 and leaves production `/kerbal` unchanged. The server allows only preview files and never lists directories.
 
 ## What to click
 
