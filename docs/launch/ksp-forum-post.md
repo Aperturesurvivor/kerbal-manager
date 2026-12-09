@@ -13,7 +13,7 @@
 
 **License: MIT** — the full license text is included with the download (`LICENSE.txt` on the release) and in the source repository.
 
-**Download:** https://github.com/Aperturesurvivor/kerbal-manager/releases/latest
+**Download:** https://github.com/Aperturesurvivor/kerbal-manager/releases/tag/v0.1.0-alpha.2
 **Website:** https://aperturesurvivor.github.io/kerbal-manager/
 **Source:** https://github.com/Aperturesurvivor/kerbal-manager
 
